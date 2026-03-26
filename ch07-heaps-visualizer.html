@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 07: Heaps & Priority Queues — Interactive visualizer with dual tree/array views, Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 07 - Heaps &amp; Priority Queues | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    /* ── PAGE LAYOUT ── */
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+
+    /* ── HERO ── */
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    /* ── STATS ── */
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    /* ── SECTION ── */
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    /* ── VISUALIZER CONTAINER ── */
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;
+      font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar select{padding:7px 10px;border:1px solid var(--rule);border-radius:8px;
+      font-family:'Outfit',sans-serif;font-size:12px;background:var(--white);outline:none;cursor:pointer;}
+    .viz-toolbar select:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+
+    /* ── STATUS + PLAYBACK ── */
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    /* ── CANVAS ── */
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    /* ── SPEED SLIDER ── */
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    /* ── CODE BLOCK ── */
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;
+      color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}.code-body .hl{background:rgba(201,107,30,.15);display:inline-block;width:100%;padding:0 4px;margin:0 -4px;border-radius:3px;}
+
+    /* ── CONTENT CARDS ── */
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    /* ── GRID ── */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    /* ── COMPLEXITY TABLE ── */
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;
+      text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    /* ── EDGE CASE BADGES ── */
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+      padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    /* ── FOOTER ── */
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+  .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 07 — Heaps &amp; Priority Queues</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 07</em></div>
+    <h1>Heaps &amp; Priority <em>Queues</em></h1>
+    <p class="lead">A heap is a complete binary tree that maintains the heap property — every parent is either greater (max-heap) or less (min-heap) than its children. This enables O(log n) insertion and extraction, and O(1) peek operations, making heaps ideal for priority-based access, task scheduling, and efficient sorting.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">O(1)</div><div class="label">Peek</div></div>
+    <div class="stat"><div class="num">O(log n)</div><div class="label">Insert</div></div>
+    <div class="stat"><div class="num">O(log n)</div><div class="label">Extract</div></div>
+    <div class="stat"><div class="num">O(n)</div><div class="label">Build</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 01 — Interactive Visualizer              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive Heap Visualizer</h2>
+    <p class="sec-lead">Build a min-heap or max-heap in real-time with dual tree and array representations. Watch bubble-up and sift-down animations as elements are inserted and extracted. Use playback controls to inspect each step.</p>
+
+    <div class="viz-container">
+      <!-- TOOLBAR -->
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="number" id="insertVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-primary" onclick="doInsert()">Insert</button>
+        </div>
+        <div class="input-group">
+          <button class="btn btn-red" onclick="doExtract()">Extract</button>
+        </div><button class="btn btn-blue btn-sm" onclick="doBuildHeap()">Build Heap</button>
+        <button class="btn btn-green btn-sm" onclick="doHeapSort()">Heap Sort</button><label>
+          <select id="heapType" onchange="changeHeapType()">
+            <option value="min">Min-Heap</option>
+            <option value="max">Max-Heap</option>
+          </select>
+        </label>
+        <button class="btn btn-green btn-sm" onclick="doRandom()">Random Heap</button>
+        <button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+      </div>
+
+      <!-- STATUS + PLAYBACK -->
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — insert a value or generate a random heap to begin.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-area">
+        <canvas id="heapCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">⬤</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section">
+            <div class="debug-section-title">Variables</div>
+            <div id="debugVars"><span class="debug-empty">waiting…</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Comparisons</div>
+            <div id="debugComps"><span class="debug-empty">no comparisons yet</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Call Stack / State</div>
+            <div id="debugStack"><span class="debug-empty">no active operation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER BAR -->
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Size: <b id="infoSize">0</b></span>
+          <span class="info-pill">Height: <b id="infoHeight">0</b></span>
+          <span class="info-pill">Top: <b id="infoTop">—</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 02 — How Heaps Work                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>How Heaps Work</h2>
+    <p class="sec-lead">A heap is a complete binary tree stored in an array where parent-child relationships are implicitly defined by array indices. The heap property is maintained by "bubbling up" on insertion and "sifting down" on extraction.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Complete Binary Tree Property</h3>
+        <p>A heap must be a complete binary tree: all levels are filled except possibly the last, which is filled left-to-right. This ensures O(log n) height and allows storage in a contiguous array without gaps.</p>
+        <div class="formula">A complete tree with n nodes has height ⌊log₂ n⌋.
+A tree with h levels can hold 2^h - 1 nodes fully filled.</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Heap Property</h3>
+        <p>Min-Heap: each parent is ≤ all descendants. Max-Heap: each parent is ≥ all descendants. Only the root satisfies the extremal property; other nodes may not be ordered.</p>
+        <div class="formula">Min-Heap: ∀parent p, ∀child c: p.val ≤ c.val
+Max-Heap: ∀parent p, ∀child c: p.val ≥ c.val</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Array Indexing</h3>
+        <p>Given a node at index i (0-indexed):</p>
+        <div class="formula">parent(i)    = ⌊(i - 1) / 2⌋
+left(i)     = 2i + 1
+right(i)    = 2i + 2</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Heap Sort Algorithm</h3>
+        <p>Build a max-heap, then repeatedly extract the root (max element) and place it at the end of the array. This sorts the array in ascending order using O(n log n) time in-place.</p>
+        <div class="formula">1. Build max-heap from array    [O(n)]
+2. For i = n-1 to 1:
+     swap(heap[0], heap[i])      [max to end]
+     siftDown(0, i)              [restore heap property]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 03 — Operations & Complexity             -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Operations &amp; Complexity Analysis</h2>
+    <p class="sec-lead">Heap operations are defined by their interaction with the array and the height of the tree, which is always O(log n) due to the complete binary tree structure.</p>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Operation</th><th>Time</th><th>Space</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Peek / Top</strong></td><td>O(1)</td><td>O(1)</td><td>Return root element without removing</td></tr>
+          <tr><td><strong>Insert</strong></td><td>O(log n)</td><td>O(1)</td><td>Add to end, bubble up to restore heap</td></tr>
+          <tr><td><strong>Extract Min/Max</strong></td><td>O(log n)</td><td>O(1)</td><td>Remove root, move last to root, sift down</td></tr>
+          <tr><td><strong>Build Heap</strong></td><td>O(n)</td><td>O(1)</td><td>Heapify from bottom-up (not n log n!)</td></tr>
+          <tr><td><strong>Heap Sort</strong></td><td>O(n log n)</td><td>O(1)</td><td>In-place sorting via repeated extraction</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> BuildHeap is O(n) because most nodes are near the leaves and perform minimal work. Only a few high nodes do O(log n) sift-down work.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 04 — Mathematical Proofs                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Rigorous analysis of heap properties and performance characteristics.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — BuildHeap O(n) Analysis by Level</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Amortized Cost Tree</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">HEAP STRUCTURE (12 nodes):</span>
+
+                    ┌─────1─────┐
+                    │           │
+              ┌─────2─────┐   ┌─3┐
+              │           │   │  │
+          ┌───4───┐   ┌───5───┐ ┌6┐
+          │       │   │       │ │ │
+        ┌─7┐   ┌─8┐ ┌9┐ ┌10┐ 11 12
+
+Height:  4    3    3    2   2  2  1  1   0  0  0  0
+Level:   1    2         3                  4
+
+<span style="color:#f5c99a;">HEAPIFY COST BY LEVEL:</span>
+
+Level  Nodes  Max Depth  Per-Node Cost  Total
+──────────────────────────────────────────────
+ 1      1      3         3 swaps        <span style="color:#afc8ef;">3</span>
+ 2      2      2         2 swaps        <span style="color:#afc8ef;">4</span>
+ 3      4      1         1 swap         <span style="color:#afc8ef;">4</span>
+ 4      8      0         0 swaps        <span style="color:#afc8ef;">0</span>
+─────────────────────────────────────────────
+Total:  15 nodes        Total cost    <span style="color:#9fd9bc;">11</span>
+
+<span style="color:#f5c99a;">GENERAL FORMULA:</span>
+
+Sum = Σ (nodes at level i) × (depth i)
+    = 1×log(n) + 2×log(n-1) + 4×log(n-2) + ...
+    = <span style="color:#afc8ef;">O(n)</span>
+
+<span style="color:#f5c99a;">INTUITION:</span>
+Most nodes are at bottom (cost 0-1 swap)
+Few nodes at top (cost 3-4 swaps)
+<span style="color:#9fd9bc;">Weighted average: O(1) per node → O(n) total ✓</span>
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 05 — Implementation                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Complete heap implementation in multiple languages with detailed explanations of core operations.</p>
+
+    <!-- INSERT (BUBBLE UP) -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'insert','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-insert-csharp">
+<pre><span class="cm">// Insert element and bubble up to maintain heap property</span>
+<span class="kw">public void</span> <span class="fn">Insert</span>(<span class="kw">int</span> val) {
+    arr.Add(val);                               <span class="cm">// Add to end</span>
+    <span class="kw">int</span> i = arr.Count - 1;
+    <span class="kw">while</span> (i &gt; 0) {                          <span class="cm">// Bubble up</span>
+        <span class="kw">int</span> parent = (i - 1) / 2;
+<span class="hl">        <span class="kw">if</span> (isMinHeap &amp;&amp; arr[i] &lt; arr[parent]) {</span>
+<span class="hl">            Swap(i, parent);</span>
+<span class="hl">            i = parent;</span>
+<span class="hl">        } <span class="kw">else if</span> (!isMinHeap &amp;&amp; arr[i] &gt; arr[parent]) {</span>
+<span class="hl">            Swap(i, parent);</span>
+<span class="hl">            i = parent;</span>
+<span class="hl">        } <span class="kw">else</span> <span class="kw">break</span>;                        <span class="cm">// Heap restored</span>
+    }
+}</pre>
+      </div>
+      <div class="code-body" id="code-insert-python" style="display:none;">
+<pre><span class="cm"># Insert element and bubble up</span>
+<span class="kw">def</span> <span class="fn">insert</span>(self, val):
+    self.arr.append(val)                       <span class="cm"># Add to end</span>
+    i = len(self.arr) - 1
+    <span class="kw">while</span> i &gt; 0:                             <span class="cm"># Bubble up</span>
+        parent = (i - 1) // 2
+<span class="hl">        <span class="kw">if</span> self.is_min_heap <span class="kw">and</span> self.arr[i] &lt; self.arr[parent]:</span>
+<span class="hl">            self.arr[i], self.arr[parent] = self.arr[parent], self.arr[i]</span>
+<span class="hl">            i = parent</span>
+<span class="hl">        <span class="kw">elif</span> <span class="kw">not</span> self.is_min_heap <span class="kw">and</span> self.arr[i] &gt; self.arr[parent]:</span>
+<span class="hl">            self.arr[i], self.arr[parent] = self.arr[parent], self.arr[i]</span>
+<span class="hl">            i = parent</span>
+<span class="hl">        <span class="kw">else</span>:</span>
+<span class="hl">            <span class="kw">break</span>                              <span class="cm"># Heap restored</span></span></pre>
+      </div>
+      <div class="code-body" id="code-insert-java" style="display:none;">
+<pre><span class="cm">// Insert element and bubble up</span>
+<span class="kw">public void</span> <span class="fn">insert</span>(<span class="kw">int</span> val) {
+    arr.add(val);
+    <span class="kw">int</span> i = arr.size() - 1;
+    <span class="kw">while</span> (i &gt; 0) {
+        <span class="kw">int</span> parent = (i - 1) / 2;
+<span class="hl">        <span class="kw">if</span> (isMinHeap &amp;&amp; arr.get(i) &lt; arr.get(parent)) {</span>
+<span class="hl">            swap(i, parent);</span>
+<span class="hl">            i = parent;</span>
+<span class="hl">        } <span class="kw">else if</span> (!isMinHeap &amp;&amp; arr.get(i) &gt; arr.get(parent)) {</span>
+<span class="hl">            swap(i, parent);</span>
+<span class="hl">            i = parent;</span>
+<span class="hl">        } <span class="kw">else</span> <span class="kw">break</span>;</span>
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- EXTRACT (SIFT DOWN) -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'extract','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'extract','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'extract','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-extract-csharp">
+<pre><span class="cm">// Extract root and sift down last element</span>
+<span class="kw">public int</span> <span class="fn">Extract</span>() {
+    <span class="kw">if</span> (arr.Count == 0) <span class="kw">throw new</span> InvalidOperationException();
+
+    <span class="kw">int</span> root = arr[0];
+    arr[0] = arr[arr.Count - 1];               <span class="cm">// Move last to root</span>
+    arr.RemoveAt(arr.Count - 1);
+    SiftDown(0);                               <span class="cm">// Restore heap</span>
+    <span class="kw">return</span> root;
+}
+
+<span class="kw">private void</span> <span class="fn">SiftDown</span>(<span class="kw">int</span> i) {
+    <span class="kw">while</span> (2*i + 1 &lt; arr.Count) {
+        <span class="kw">int</span> smallest = i, left = 2*i + 1, right = 2*i + 2;
+<span class="hl">        <span class="kw">if</span> (isMinHeap) {</span>
+<span class="hl">            <span class="kw">if</span> (arr[left] &lt; arr[smallest]) smallest = left;</span>
+<span class="hl">            <span class="kw">if</span> (right &lt; arr.Count &amp;&amp; arr[right] &lt; arr[smallest]) smallest = right;</span>
+<span class="hl">        } <span class="kw">else</span> {</span>
+<span class="hl">            <span class="kw">if</span> (arr[left] &gt; arr[smallest]) smallest = left;</span>
+<span class="hl">            <span class="kw">if</span> (right &lt; arr.Count &amp;&amp; arr[right] &gt; arr[smallest]) smallest = right;</span>
+<span class="hl">        }</span>
+        <span class="kw">if</span> (smallest == i) <span class="kw">break</span>;               <span class="cm">// Heap restored</span>
+        Swap(i, smallest);
+        i = smallest;
+    }
+}</pre>
+      </div>
+      <div class="code-body" id="code-extract-python" style="display:none;">
+<pre><span class="cm"># Extract root and sift down</span>
+<span class="kw">def</span> <span class="fn">extract</span>(self):
+    <span class="kw">if</span> <span class="kw">not</span> self.arr:
+        <span class="kw">raise</span> IndexError(<span class="str">"Empty heap"</span>)
+
+    root = self.arr[0]
+    self.arr[0] = self.arr[-1]                 <span class="cm"># Move last to root</span>
+    self.arr.pop()
+    self.<span class="fn">sift_down</span>(0)
+    <span class="kw">return</span> root
+
+<span class="kw">def</span> <span class="fn">sift_down</span>(self, i):
+    <span class="kw">while</span> 2*i + 1 &lt; len(self.arr):
+        smaller = i
+        left, right = 2*i + 1, 2*i + 2
+<span class="hl">        <span class="kw">if</span> self.is_min_heap:</span>
+<span class="hl">            <span class="kw">if</span> self.arr[left] &lt; self.arr[smaller]:</span>
+<span class="hl">                smaller = left</span>
+<span class="hl">            <span class="kw">if</span> right &lt; len(self.arr) <span class="kw">and</span> self.arr[right] &lt; self.arr[smaller]:</span>
+<span class="hl">                smaller = right</span>
+<span class="hl">        <span class="kw">else</span>:</span>
+<span class="hl">            <span class="kw">if</span> self.arr[left] &gt; self.arr[smaller]:</span>
+<span class="hl">                smaller = left</span>
+<span class="hl">            <span class="kw">if</span> right &lt; len(self.arr) <span class="kw">and</span> self.arr[right] &gt; self.arr[smaller]:</span>
+<span class="hl">                smaller = right</span>
+        <span class="kw">if</span> smaller == i:
+            <span class="kw">break</span>
+        self.arr[i], self.arr[smaller] = self.arr[smaller], self.arr[i]
+        i = smaller</pre>
+      </div>
+      <div class="code-body" id="code-extract-java" style="display:none;">
+<pre><span class="cm">// Extract root and sift down</span>
+<span class="kw">public int</span> <span class="fn">extract</span>() {
+    <span class="kw">if</span> (arr.isEmpty()) <span class="kw">throw new</span> NoSuchElementException();
+
+    <span class="kw">int</span> root = arr.get(0);
+    arr.set(0, arr.get(arr.size() - 1));
+    arr.remove(arr.size() - 1);
+    siftDown(0);
+    <span class="kw">return</span> root;
+}
+
+<span class="kw">private void</span> <span class="fn">siftDown</span>(<span class="kw">int</span> i) {
+    <span class="kw">while</span> (2*i + 1 &lt; arr.size()) {
+        <span class="kw">int</span> smaller = i, left = 2*i + 1, right = 2*i + 2;
+<span class="hl">        <span class="kw">if</span> (isMinHeap) {</span>
+<span class="hl">            <span class="kw">if</span> (arr.get(left) &lt; arr.get(smaller)) smaller = left;</span>
+<span class="hl">            <span class="kw">if</span> (right &lt; arr.size() &amp;&amp; arr.get(right) &lt; arr.get(smaller)) smaller = right;</span>
+<span class="hl">        } <span class="kw">else</span> {</span>
+<span class="hl">            <span class="kw">if</span> (arr.get(left) &gt; arr.get(smaller)) smaller = left;</span>
+<span class="hl">            <span class="kw">if</span> (right &lt; arr.size() &amp;&amp; arr.get(right) &gt; arr.get(smaller)) smaller = right;</span>
+<span class="hl">        }</span>
+        <span class="kw">if</span> (smaller == i) <span class="kw">break</span>;
+        swap(i, smaller);
+        i = smaller;
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- BUILD HEAP -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'build','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'build','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'build','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-build-csharp">
+<pre><span class="cm">// Build heap from arbitrary array in O(n) — bottom-up heapify</span>
+<span class="kw">public void</span> <span class="fn">BuildHeap</span>(List&lt;<span class="kw">int</span>&gt; input) {
+    arr = <span class="kw">new</span> List&lt;<span class="kw">int</span>&gt;(input);
+<span class="hl">    <span class="cm">// Start from last non-leaf node and sift down</span></span>
+<span class="hl">    <span class="kw">for</span> (<span class="kw">int</span> i = arr.Count / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="hl">        SiftDown(i);</span>
+<span class="hl">    }</span>
+}</pre>
+      </div>
+      <div class="code-body" id="code-build-python" style="display:none;">
+<pre><span class="cm"># Build heap from arbitrary array in O(n)</span>
+<span class="kw">def</span> <span class="fn">build_heap</span>(self, input_arr):
+    self.arr = input_arr[:]
+<span class="hl">    <span class="cm"># Start from last non-leaf and sift down</span></span>
+<span class="hl">    <span class="kw">for</span> i <span class="kw">in</span> range(len(self.arr) // 2 - 1, -1, -1):</span>
+<span class="hl">        self.<span class="fn">sift_down</span>(i)</span></pre>
+      </div>
+      <div class="code-body" id="code-build-java" style="display:none;">
+<pre><span class="cm">// Build heap from arbitrary array in O(n)</span>
+<span class="kw">public void</span> <span class="fn">buildHeap</span>(List&lt;Integer&gt; input) {
+    arr = <span class="kw">new</span> ArrayList&lt;&gt;(input);
+<span class="hl">    <span class="kw">for</span> (<span class="kw">int</span> i = arr.size() / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="hl">        siftDown(i);</span>
+<span class="hl">    }</span>
+}</pre>
+      </div>
+    </div>
+
+    <!-- HEAP SORT -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'sort','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'sort','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'sort','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-sort-csharp">
+<pre><span class="cm">// In-place heap sort via max-heap extraction — O(n log n)</span>
+<span class="kw">public void</span> <span class="fn">HeapSort</span>(List&lt;<span class="kw">int</span>&gt; arr) {
+    isMinHeap = <span class="kw">false</span>;                      <span class="cm">// Use max-heap for ascending sort</span>
+    BuildHeap(arr);
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = this.arr.Count - 1; i &gt; 0; i--) {
+<span class="hl">        Swap(0, i);                            <span class="cm">// Move max to end</span></span>
+<span class="hl">        SiftDown_Limited(0, i);                <span class="cm">// Sift within heap boundary</span></span>
+    }
+}
+
+<span class="kw">private void</span> <span class="fn">SiftDown_Limited</span>(<span class="kw">int</span> i, <span class="kw">int</span> heapSize) {
+    <span class="kw">while</span> (2*i + 1 &lt; heapSize) {
+        <span class="kw">int</span> largest = i, left = 2*i + 1, right = 2*i + 2;
+        <span class="kw">if</span> (arr[left] &gt; arr[largest]) largest = left;
+        <span class="kw">if</span> (right &lt; heapSize &amp;&amp; arr[right] &gt; arr[largest]) largest = right;
+        <span class="kw">if</span> (largest == i) <span class="kw">break</span>;
+        Swap(i, largest);
+        i = largest;
+    }
+}</pre>
+      </div>
+      <div class="code-body" id="code-sort-python" style="display:none;">
+<pre><span class="cm"># In-place heap sort via max-heap extraction — O(n log n)</span>
+<span class="kw">def</span> <span class="fn">heap_sort</span>(self, arr):
+    self.is_min_heap = <span class="kw">False</span>               <span class="cm"># Use max-heap</span>
+    self.<span class="fn">build_heap</span>(arr)
+
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(self.arr) - 1, 0, -1):
+<span class="hl">        self.arr[0], self.arr[i] = self.arr[i], self.arr[0]  <span class="cm"># Max to end</span></span>
+<span class="hl">        self.<span class="fn">sift_down_limited</span>(0, i)      <span class="cm"># Within boundary</span></span>
+
+<span class="kw">def</span> <span class="fn">sift_down_limited</span>(self, i, heap_size):
+    <span class="kw">while</span> 2*i + 1 &lt; heap_size:
+        larger = i
+        left, right = 2*i + 1, 2*i + 2
+        <span class="kw">if</span> self.arr[left] &gt; self.arr[larger]:
+            larger = left
+        <span class="kw">if</span> right &lt; heap_size <span class="kw">and</span> self.arr[right] &gt; self.arr[larger]:
+            larger = right
+        <span class="kw">if</span> larger == i:
+            <span class="kw">break</span>
+        self.arr[i], self.arr[larger] = self.arr[larger], self.arr[i]
+        i = larger</pre>
+      </div>
+      <div class="code-body" id="code-sort-java" style="display:none;">
+<pre><span class="cm">// In-place heap sort via max-heap extraction — O(n log n)</span>
+<span class="kw">public void</span> <span class="fn">heapSort</span>(List&lt;Integer&gt; arr) {
+    isMinHeap = <span class="kw">false</span>;
+    buildHeap(arr);
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = this.arr.size() - 1; i &gt; 0; i--) {
+<span class="hl">        swap(0, i);</span>
+<span class="hl">        siftDownLimited(0, i);</span>
+    }
+}
+
+<span class="kw">private void</span> <span class="fn">siftDownLimited</span>(<span class="kw">int</span> i, <span class="kw">int</span> heapSize) {
+    <span class="kw">while</span> (2*i + 1 &lt; heapSize) {
+        <span class="kw">int</span> larger = i, left = 2*i + 1, right = 2*i + 2;
+        <span class="kw">if</span> (arr.get(left) &gt; arr.get(larger)) larger = left;
+        <span class="kw">if</span> (right &lt; heapSize &amp;&amp; arr.get(right) &gt; arr.get(larger)) larger = right;
+        <span class="kw">if</span> (larger == i) <span class="kw">break</span>;
+        swap(i, larger);
+        i = larger;
+    }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 06 — Edge Cases                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+    <p class="sec-lead">These scenarios test implementation robustness. Handle each carefully to avoid silent correctness errors.</p>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Extract from Empty Heap</h3>
+      <p>Attempting to extract from an empty heap causes crashes or undefined behavior. Always check heap size before extraction. Throw an appropriate exception (EmptyHeapException, NoSuchElementException) rather than returning null or garbage.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Single Element Heap</h3>
+      <p>Edge case: a heap with n=1. Extract removes the only element. Insert into empty heap creates root. SiftDown on a single-element heap should be a no-op. Verify boundary conditions (2*i+1 &lt; size).</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Duplicate Priorities</h3>
+      <p>Heaps allow duplicates. The heap property only requires parent ≤ children, not strict inequality. Multiple copies of the same value are valid. Ensure comparisons use ≤ and ≥, not &lt; and &gt;.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Index Out of Bounds</h3>
+      <p>Array indexing errors are common: forgetting to check right child existence (2*i+2 &lt; size), off-by-one in parent calculation, or sifting beyond heap boundaries. Always validate indices before access.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Type Incompatibility</h3>
+      <p>If storing non-numeric types (custom objects, strings), ensure comparison operators are defined. Min/max heaps require a total ordering. Use comparator functions/lambda for flexibility.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> BuildHeap vs. N Inserts</h3>
+      <p>Building a heap from an array should use the O(n) heapify algorithm, not n separate inserts (O(n log n)). Using inserts in a "build" operation is a performance bug that passes tests but fails optimization interviews.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 07 — Interview Problems                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+    <p class="sec-lead">Classic heap-based problems that frequently appear in technical interviews with solution strategies.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Kth Largest Element</h3>
+        <p>Find the kth largest element in an unsorted array. Approach: build a min-heap of size k with the k largest elements. Root is the kth largest. Time: O(n log k).</p>
+        <div class="formula">MinHeap heap(k)
+for each num in array:
+  if num > heap.peek():
+    heap.extract()
+    heap.insert(num)
+return heap.peek()</div>
+      </div>
+      <div class="content-card">
+        <h3>Merge K Sorted Lists</h3>
+        <p>Combine k sorted linked lists into one. Approach: use a min-heap with k pointers, one for each list's head. Repeatedly extract min and add its next pointer to heap. Time: O(n log k) where n is total elements.</p>
+        <div class="formula">MinHeap heap
+for each list head:
+  heap.insert(list.val, listPtr)
+while heap not empty:
+  val, ptr = heap.extract()
+  result.append(val)
+  if ptr.next: heap.insert(ptr.next.val, ptr.next)</div>
+      </div>
+      <div class="content-card">
+        <h3>Find Median from Data Stream</h3>
+        <p>Support adding numbers and finding median efficiently. Approach: maintain two heaps — max-heap for small half, min-heap for large half. Balance sizes to ensure fast median access.</p>
+        <div class="formula">maxHeap (small half), minHeap (large half)
+addNum(x):
+  if empty or x < maxHeap.top(): maxHeap.insert(x)
+  else: minHeap.insert(x)
+  balance(|size difference| ≤ 1)
+findMedian(): return max(max, min) if odd, else avg</div>
+      </div>
+      <div class="content-card">
+        <h3>Top K Frequent Elements</h3>
+        <p>Find k most frequent elements. Approach: count frequencies in map, build min-heap of size k with (count, element) pairs. Elements outside top-k are rejected. Time: O(n log k).</p>
+        <div class="formula">freq = count all elements
+MinHeap heap(k) by frequency
+for each (elem, count):
+  if count > heap.peek().count():
+    heap.extract(); heap.insert((count, elem))
+return heap contents</div>
+      </div>
+      <div class="content-card">
+        <h3>Task Scheduler</h3>
+        <p>Schedule n tasks with cooldown. Given task frequencies, find minimum time to complete all tasks. Approach: greedy with max-heap — always schedule most frequent remaining task, respect cooldown. Time: O(n log n).</p>
+        <div class="formula">MaxHeap freq
+while heap not empty:
+  take top k+1 tasks (k = cooldown)
+  schedule most frequent, decrement all
+  if heap empty: done; else add idle slots</div>
+      </div>
+      <div class="content-card">
+        <h3>Reorganize String</h3>
+        <p>Rearrange string so no adjacent characters match. Approach: count character frequencies, build max-heap, greedily pick most frequent available chars ensuring alternation. Time: O(n log n).</p>
+        <div class="formula">freq = count chars
+MaxHeap by frequency
+result = ""
+while heap not empty:
+  take top char, use it, decrement
+  ensure next char != last used
+  re-insert if count > 0</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 07: Heaps &amp; Priority Queues</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT — Canvas Heap Visualizer Engine                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+const NODE_R = 20, H_SP = 50, V_SP = 60, TOP_PAD = 40, LERP = .08, ARRAY_PAD = 10;
+const C = {
+  fill:'#fff',stroke:'#dedad3',text:'#1c1a17',
+  hl:'#c96b1e',hlFill:'#fdf3eb',
+  found:'#1d6b45',foundFill:'#edf8f2',
+  cmp:'#1a4f8a',cmpFill:'#edf2fb',
+  del:'#9b2020',delFill:'#fdf0f0',
+  edge:'#a8a49e',edgeHl:'#c96b1e',
+  arrow:'#6b6760'
+};
+
+class N {
+  constructor(v) {
+    this.v = v; this.i = -1;
+    this.x = 0; this.y = 0; this.tx = 0; this.ty = 0;
+    this.sc = C.stroke; this.fc = C.fill; this.tc = C.text; this.ec = C.edge;
+    this.glow = 0; this.scale = 1; this.op = 1;this.label="";this.labelColor="";
+  }
+}
+
+let heap = [], nodes = [], canvas, ctx, dpr, steps = [], sIdx = -1, playing = false, spd = 5;
+let isMinHeap = true, sortedResult = [], debugOpen = false;
+
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+    else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+    else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+function qS(fn, st, dbg) { steps.push({fn, st, dbg:dbg||null}); }
+function clrS() {
+  steps = []; sIdx = -1; playing = false;
+  for(const n of nodes) { n.label = ''; n.labelColor = ''; }
+  dbgClear();
+  // Auto-open debug panel on new operation
+  if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';
+    document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}
+  updSC();
+}
+function resetNodeStyles() {
+  for(const n of nodes) {
+    n.sc = C.stroke; n.fc = C.fill; n.tc = C.text; n.ec = C.edge;
+    n.glow = 0; n.scale = 1; n.label = ''; n.labelColor = '';
+  }
+}
+function runS() {
+  if(!steps.length) return;
+  playing = true;
+  updPB();
+  sIdx = -1;
+  pN();
+}
+
+function init() {
+  canvas = document.getElementById('heapCanvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  document.getElementById('speedSlider').addEventListener('input', function() {
+    spd = +this.value;
+    document.getElementById('speedVal').textContent = spd + 'x';
+  });
+  document.getElementById('insertVal').addEventListener('keydown', e => {
+    if(e.key === 'Enter') doInsert();
+  });
+  document.getElementById('heapType').addEventListener('change', changeHeapType);
+  render();
+}
+
+function resize() {
+  const w = canvas.parentElement;
+  dpr = devicePixelRatio || 1;
+  canvas.width = w.clientWidth * dpr;
+  canvas.height = w.clientHeight * dpr;
+  ctx.scale(dpr, dpr);
+}
+
+function changeHeapType() {
+  const type = document.getElementById('heapType').value;
+  if (type === 'min') isMinHeap = true;
+  else isMinHeap = false;
+  if (heap.length > 0) {
+    clrS();
+    qS(() => {}, `Switched to ${isMinHeap ? 'Min' : 'Max'}-Heap`);
+    runS();
+  }
+}
+
+function doInsert() {
+  const val = +document.getElementById('insertVal').value;
+  if (isNaN(val) || val < 0) return;
+  clrS();
+  qS(() => {}, `Insert ${val}`);
+  heap.push(val);
+  bubbleUpWithSteps(heap.length - 1);
+  qS(() => {}, `Inserted ${val} ✓`);
+  document.getElementById('insertVal').value = '';
+  updateInfo();
+  runS();
+}
+
+function doExtract() {
+  if (heap.length === 0) return;
+  clrS();
+  const root = heap[0];
+  qS(() => {}, `Extract ${isMinHeap ? 'Min' : 'Max'} (${root})`);
+  heap[0] = heap[heap.length - 1];
+  heap.pop();
+  if (heap.length > 0) siftDownWithSteps(0);
+  qS(() => {}, `Extracted ${root} ✓`);
+  updateInfo();
+  runS();
+}
+
+function doBuildHeap() {
+  if (heap.length === 0) return;
+  clrS();
+  qS(() => {}, `Build Heap from array`);
+  for (let i = Math.floor(heap.length / 2) - 1; i >= 0; i--) {
+    siftDownWithSteps(i);
+  }
+  qS(() => {}, `Heap built ✓`);
+  updateInfo();
+  runS();
+}
+
+function doHeapSort() {
+  if (heap.length === 0) return;
+  clrS();
+  qS(() => {}, `Heap Sort (using Max-Heap)`);
+  const wasMin = isMinHeap;
+  isMinHeap = false;
+  const orig = [...heap];
+  heap = [...orig];
+  for (let i = Math.floor(heap.length / 2) - 1; i >= 0; i--) {
+    siftDownWithSteps(i);
+  }
+  sortedResult = [];
+  for (let i = heap.length - 1; i > 0; i--) {
+    qS(() => {}, `Extract max: ${heap[0]}`);
+    [heap[0], heap[i]] = [heap[i], heap[0]];
+    sortedResult.unshift(heap[i]);
+    siftDownLimited(0, i);
+  }
+  if (heap.length > 0) sortedResult.unshift(heap[0]);
+  qS(() => {}, `Sorted: ${sortedResult.join(', ')} ✓`);
+  isMinHeap = wasMin;
+  updateInfo();
+  runS();
+}
+
+function doRandom() {
+  clrS();
+  qS(() => {}, `Generate random heap`);
+  heap = [];
+  const n = Math.floor(Math.random() * 8) + 3;
+  for (let i = 0; i < n; i++) {
+    heap.push(Math.floor(Math.random() * 100));
+    bubbleUpWithSteps(i);
+  }
+  qS(() => {}, `Generated ${n} random elements ✓`);
+  updateInfo();
+  runS();
+}
+
+function doClear() {
+  heap = [];
+  clrS();
+  sortedResult = [];
+  updateInfo();
+  render();
+}
+
+function bubbleUp(i) {
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2);
+    const cmp = isMinHeap ? heap[i] < heap[parent] : heap[i] > heap[parent];
+    if (cmp) {
+      [heap[i], heap[parent]] = [heap[parent], heap[i]];
+      i = parent;
+    } else break;
+  }
+}
+
+function bubbleUpWithSteps(i) {
+  let step = 0;
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2);
+    const cmp = isMinHeap ? heap[i] < heap[parent] : heap[i] > heap[parent];
+    const op = isMinHeap ? '<' : '>';
+
+    qS(() => {
+      if (nodes[i] && nodes[parent]) {
+        nodes[i].sc = C.cmp;
+        nodes[i].fc = C.cmpFill;
+        nodes[i].glow = 6;
+        nodes[i].label = `${heap[i]} ${op} ${heap[parent]}`;
+        nodes[i].labelColor = C.cmp;
+        nodes[parent].sc = C.cmp;
+        nodes[parent].fc = C.cmpFill;
+        nodes[parent].glow = 6;
+        nodes[parent].label = `parent`;
+        nodes[parent].labelColor = C.cmp;
+      }
+    }, `Compare ${heap[i]} ${op} ${heap[parent]} (indices ${i} vs ${parent})`,
+    {vars:[{name:'value',val:heap[i]},{name:'parentIdx',val:parent,hl:true},{name:'currentIdx',val:i,hl:true},{name:'cmp',val:cmp}],
+     comps:[{left:heap[i],op:op,right:heap[parent],result:cmp,action:'swap'}],
+     stack:[{label:`Bubble-up step ${step++}`,active:true}]});
+
+    if (cmp) {
+      [heap[i], heap[parent]] = [heap[parent], heap[i]];
+      qS(() => {
+        if (nodes[i] && nodes[parent]) {
+          nodes[i].sc = C.hl;
+          nodes[i].fc = C.hlFill;
+          nodes[i].label = `SWAP ↑`;
+          nodes[i].labelColor = C.hl;
+          nodes[parent].sc = C.hl;
+          nodes[parent].fc = C.hlFill;
+          nodes[parent].label = `SWAP ↑`;
+          nodes[parent].labelColor = C.hl;
+        }
+      }, `Swap: ${heap[parent]} ↑ (heap property violated)`,
+      {vars:[{name:'swapped',val:true},{name:'newIdx',val:parent,hl:true}],
+       comps:[{left:'property',op:'violated',right:'true',result:true,action:'swap'}],
+       stack:[{label:`Swap at indices ${i} ↔ ${parent}`,active:true,done:false}]});
+      i = parent;
+    } else {
+      qS(() => {
+        if (nodes[i] && nodes[parent]) {
+          nodes[i].sc = C.found;
+          nodes[i].fc = C.foundFill;
+          nodes[i].label = `OK`;
+          nodes[i].labelColor = C.found;
+        }
+      }, `Heap property satisfied, bubble-up done ✓`,
+      {vars:[{name:'satisfied',val:true},{name:'finalIdx',val:i}],
+       comps:[{left:'property',op:'satisfied',right:'true',result:true,action:'done'}],
+       stack:[{label:'Bubble-up complete',active:false,done:true}]});
+      break;
+    }
+  }
+}
+
+function siftDown(i) {
+  while (2 * i + 1 < heap.length) {
+    let ext = i;
+    const l = 2 * i + 1, r = 2 * i + 2;
+    const cmpL = isMinHeap ? heap[l] < heap[ext] : heap[l] > heap[ext];
+    if (cmpL) ext = l;
+    if (r < heap.length) {
+      const cmpR = isMinHeap ? heap[r] < heap[ext] : heap[r] > heap[ext];
+      if (cmpR) ext = r;
+    }
+    if (ext === i) break;
+    [heap[i], heap[ext]] = [heap[ext], heap[i]];
+    i = ext;
+  }
+}
+
+function siftDownWithSteps(i) {
+  let step = 0;
+  while (2 * i + 1 < heap.length) {
+    let ext = i;
+    const l = 2 * i + 1, r = 2 * i + 2;
+    const cmpL = isMinHeap ? heap[l] < heap[ext] : heap[l] > heap[ext];
+    if (cmpL) ext = l;
+    const cmpR = r < heap.length && (isMinHeap ? heap[r] < heap[ext] : heap[r] > heap[ext]);
+    if (cmpR) ext = r;
+
+    qS(() => {
+      if (nodes[i] && nodes[l] && (r < heap.length && nodes[r])) {
+        nodes[i].sc = C.cmp;
+        nodes[i].fc = C.cmpFill;
+        nodes[i].glow = 6;
+        nodes[i].label = `SIFT?`;
+        nodes[i].labelColor = C.cmp;
+        nodes[l].sc = C.cmp;
+        nodes[l].fc = C.cmpFill;
+        nodes[l].label = `left`;
+        nodes[l].labelColor = C.cmp;
+        if (r < heap.length && nodes[r]) {
+          nodes[r].sc = C.cmp;
+          nodes[r].fc = C.cmpFill;
+          nodes[r].label = `right`;
+          nodes[r].labelColor = C.cmp;
+        }
+      }
+    }, `Compare children: left=${heap[l]}${r < heap.length ? `, right=${heap[r]}` : ''}`,
+    {vars:[{name:'currentIdx',val:i},{name:'left',val:heap[l]},{name:'right',val:r<heap.length?heap[r]:'—'},{name:'toSwap',val:ext===i?'none':ext===l?'left':'right',hl:true}],
+     comps:[{left:heap[l],op:'vs',right:r<heap.length?heap[r]:'—',result:cmpL||cmpR,action:'swap'}],
+     stack:[{label:`Sift-down step ${step++}`,active:true}]});
+
+    if (ext === i) {
+      qS(() => {
+        if (nodes[i]) {
+          nodes[i].sc = C.found;
+          nodes[i].fc = C.foundFill;
+          nodes[i].label = `DONE`;
+          nodes[i].labelColor = C.found;
+        }
+      }, `Heap property satisfied at index ${i} ✓`,
+      {vars:[{name:'satisfied',val:true},{name:'finalIdx',val:i}],
+       comps:[{left:heap[i],op:'<=',right:'children',result:true,action:'done'}],
+       stack:[{label:'Sift-down complete',active:false,done:true}]});
+      break;
+    }
+
+    [heap[i], heap[ext]] = [heap[ext], heap[i]];
+    qS(() => {
+      if (nodes[i] && nodes[ext]) {
+        nodes[i].sc = C.hl;
+        nodes[i].fc = C.hlFill;
+        nodes[i].label = `SWAP ↓`;
+        nodes[i].labelColor = C.hl;
+        nodes[ext].sc = C.hl;
+        nodes[ext].fc = C.hlFill;
+        nodes[ext].label = `SWAP ↓`;
+        nodes[ext].labelColor = C.hl;
+      }
+    }, `Swap ${heap[ext]} with ${heap[i]} (sift down)`,
+    {vars:[{name:'swapped',val:true},{name:'from',val:i},{name:'to',val:ext,hl:true}],
+     comps:[{left:heap[ext],op:'>',right:heap[i],result:true,action:'swap'}],
+     stack:[{label:`Swapped indices ${i} ↔ ${ext}`,active:true}]});
+    i = ext;
+  }
+}
+
+function siftDownLimited(i, n) {
+  while (2 * i + 1 < n) {
+    let ext = i;
+    const l = 2 * i + 1, r = 2 * i + 2;
+    if (heap[l] > heap[ext]) ext = l;
+    if (r < n && heap[r] > heap[ext]) ext = r;
+    if (ext === i) break;
+    [heap[i], heap[ext]] = [heap[ext], heap[i]];
+    i = ext;
+  }
+}
+
+function updateInfo() {
+  const h = heap.length === 0 ? 0 : Math.floor(Math.log2(heap.length));
+  document.getElementById('infoSize').textContent = heap.length;
+  document.getElementById('infoHeight').textContent = h;
+  document.getElementById('infoTop').textContent = heap.length > 0 ? heap[0] : '—';
+  updSC();
+}
+
+function apS(i){if(i<0||i>=steps.length)return;
+  for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;n.scale=1;n.label='';n.labelColor='';}
+  for(let j=0;j<=i;j++)if(steps[j].fn)steps[j].fn();sIdx=i;
+  document.getElementById('statusText').textContent=steps[i].st;
+  // Update debug panel
+  if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}
+  updSC();render();}
+function updSC() {
+  const msg = steps[sIdx] ? steps[sIdx].st : 'Ready — insert a value or generate a random heap to begin.';
+  document.getElementById('statusText').textContent = msg;
+  document.getElementById('stepCounter').textContent = (sIdx + 1) + ' / ' + steps.length;
+}
+
+function updPB() {
+  const b = document.getElementById('btnPlayPause');
+  if (playing) b.classList.add('active');
+  else b.classList.remove('active');
+}
+
+function togglePlay() {
+  playing = !playing;
+  updPB();
+  if (playing) pN();
+}
+
+function pN() {
+  if (!playing) return;
+  sIdx++;
+  if (sIdx >= steps.length) {
+    sIdx = steps.length - 1;
+    playing = false;
+    updPB();
+    return;
+  }
+  const st = steps[sIdx];
+  if (st.fn) st.fn();
+  updSC();
+  render();
+  setTimeout(pN, 1000 / spd);
+}
+
+function skipBack() {
+  playing = false;
+  updPB();
+  resetNodeStyles();
+  sIdx = -1;
+  updSC();
+  render();
+}
+
+function stepBack() {
+  playing = false;
+  updPB();
+  if (sIdx > 0) sIdx--;
+  resetNodeStyles();
+  if (sIdx >= 0 && steps[sIdx].fn) steps[sIdx].fn();
+  updSC();
+  render();
+}
+
+function stepForward() {
+  playing = false;
+  updPB();
+  if (sIdx < steps.length - 1) sIdx++;
+  resetNodeStyles();
+  if (sIdx >= 0 && steps[sIdx].fn) steps[sIdx].fn();
+  updSC();
+  render();
+}
+
+function skipForward() {
+  playing = false;
+  updPB();
+  sIdx = steps.length - 1;
+  resetNodeStyles();
+  if (sIdx >= 0 && steps[sIdx].fn) steps[sIdx].fn();
+  updSC();
+  render();
+}
+
+function render() {
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.fillStyle = C.fill;
+  ctx.fillRect(0, 0, w, h);
+
+  if (heap.length === 0) {
+    ctx.fillStyle = C.ink4;
+    ctx.font = '14px "Source Serif 4"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Empty heap — insert a value to begin', w / 2, h / 2);
+    requestAnimationFrame(render);
+    return;
+  }
+
+  // Draw tree representation (top half)
+  const treeH = h * 0.55;
+  drawHeapTree(w, treeH);
+
+  // Draw array representation (bottom half)
+  const arrY = treeH + 30;
+  drawHeapArray(w, arrY, h - arrY - 10);
+
+  requestAnimationFrame(render);
+}
+
+function drawHeapTree(w, h) {
+  // Layout heap nodes in tree structure
+  nodes = [];
+  for (let i = 0; i < heap.length; i++) {
+    nodes.push(new N(heap[i]));
+    nodes[i].i = i;
+  }
+
+  // Calculate positions using level-based layout
+  const levels = {};
+  for (let i = 0; i < nodes.length; i++) {
+    const level = Math.floor(Math.log2(i + 1));
+    if (!levels[level]) levels[level] = [];
+    levels[level].push(i);
+  }
+
+  const maxLevel = Math.max(...Object.keys(levels).map(Number));
+  for (const level in levels) {
+    const lv = parseInt(level);
+    const count = levels[level].length;
+    const spacing = w / (count + 1);
+    levels[level].forEach((idx, pos) => {
+      nodes[idx].tx = spacing * (pos + 1);
+      nodes[idx].ty = TOP_PAD + lv * V_SP;
+    });
+  }
+
+  nodes.forEach(n => {
+    n.x += (n.tx - n.x) * LERP;
+    n.y += (n.ty - n.y) * LERP;
+  });
+
+  // Draw edges
+  ctx.strokeStyle = C.edge;
+  ctx.lineWidth = 1.5;
+  for (let i = 1; i < nodes.length; i++) {
+    const parent = Math.floor((i - 1) / 2);
+    const n = nodes[i], p = nodes[parent];
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(n.x, n.y);
+    ctx.stroke();
+  }
+
+  // Draw nodes
+  nodes.forEach(n => {
+    ctx.fillStyle = n.fc;
+    ctx.strokeStyle = n.sc;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, NODE_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = n.tc;
+    ctx.font = 'bold 13px "JetBrains Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(n.v, n.x, n.y);
+
+    // Draw label badge on node
+    if (n.label) {
+      const tw = ctx.measureText(n.label).width + 12;
+      const lx = n.x + NODE_R + 6;
+      const ly = n.y - 8;
+      ctx.fillStyle = n.labelColor || C.hl;
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(lx, ly - 10, tw, 16);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px "JetBrains Mono"';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(n.label, lx + 6, ly);
+    }
+
+    // Draw parent index hint
+    if (n.i > 0) {
+      const parent = Math.floor((n.i - 1) / 2);
+      ctx.fillStyle = C.ink4;
+      ctx.font = '9px "JetBrains Mono"';
+      ctx.textAlign = 'center';
+      ctx.fillText(`p:${parent}`, n.x, n.y + NODE_R + 10);
+    }
+  });
+}
+
+function drawHeapArray(w, y, h) {
+  ctx.fillStyle = C.ink2;
+  ctx.font = 'bold 12px "JetBrains Mono"';
+  ctx.textAlign = 'left';
+  ctx.fillText('Array Representation:', ARRAY_PAD, y - 5);
+
+  const cellW = Math.max(35, (w - ARRAY_PAD * 2 - 20) / Math.min(heap.length, 12));
+  const cellH = 28;
+  const startX = ARRAY_PAD + 10;
+
+  heap.forEach((v, i) => {
+    const cx = startX + i * cellW;
+    const cy = y + cellH;
+
+    ctx.strokeStyle = C.rule;
+    ctx.lineWidth = 1;
+    ctx.fillStyle = C.white;
+    ctx.fillRect(cx, cy, cellW - 5, cellH);
+    ctx.strokeRect(cx, cy, cellW - 5, cellH);
+
+    ctx.fillStyle = C.text;
+    ctx.font = 'bold 12px "JetBrains Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(v, cx + (cellW - 5) / 2, cy + cellH / 2);
+
+    ctx.fillStyle = C.ink4;
+    ctx.font = '9px "JetBrains Mono"';
+    ctx.fillText(`[${i}]`, cx + (cellW - 5) / 2, cy + cellH + 10);
+  });
+
+  // Show parent/child formulas
+  ctx.fillStyle = C.ink3;
+  ctx.font = '10px "JetBrains Mono"';
+  ctx.textAlign = 'left';
+  const formulaY = y + cellH + 40;
+  ctx.fillText(`parent(i) = ⌊(i-1)/2⌋  |  left(i) = 2i+1  |  right(i) = 2i+2`, startX, formulaY);
+}
+
+function switchLang(tab, section, lang) {
+  const tabs = tab.parentElement.querySelectorAll('.code-tab');
+  const bodies = tab.parentElement.parentElement.querySelectorAll('.code-body');
+  tabs.forEach(t => t.classList.remove('active'));
+  bodies.forEach(b => b.style.display = 'none');
+  tab.classList.add('active');
+  document.getElementById('code-' + section + '-' + lang).style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

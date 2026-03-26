@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 14: Divide & Conquer — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 14 - Divide & Conquer | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;margin-bottom:32px;}
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:24px;line-height:1.8;}
+    .content-card h3{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--ink);}
+    .content-card p{color:var(--ink2);margin-bottom:12px;font-size:14px;}
+    .content-card ul{margin-left:24px;color:var(--ink2);font-size:14px;}
+    .content-card li{margin-bottom:8px;}
+    .formula{background:var(--bg);padding:12px 14px;border-left:3px solid var(--acc);font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:12px;line-height:1.6;color:var(--ink);border-radius:4px;overflow-x:auto;}
+    .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:14px 16px;border-radius:4px;margin-top:16px;}
+    .highlight p{margin:0;font-size:14px;color:var(--ink);}
+    .complexity-table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+    .complexity-table th,.complexity-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:13px;}
+    .complexity-table th{background:var(--bg);font-weight:700;color:var(--ink);}
+    .complexity-table td{color:var(--ink2);}
+    .code-block{background:var(--white);border:1px solid var(--rule);border-radius:12px;margin-bottom:24px;overflow:hidden;}
+    .code-header{display:flex;border-bottom:1px solid var(--rule);background:var(--bg);padding:0;}
+    .code-tab{padding:10px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink3);border-right:1px solid var(--rule);transition:all .15s;background:var(--bg);}
+    .code-tab:last-child{border-right:none;}
+    .code-tab.active{color:var(--acc);background:var(--white);border-bottom:2px solid var(--acc);margin-bottom:-1px;}
+    .code-tab:hover{color:var(--ink2);}
+    .code-body{padding:20px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;overflow-x:auto;}
+    .code-body pre{margin:0;color:var(--ink);}
+    .kw{color:var(--acc);font-weight:600;}
+    .fn{color:var(--blue);font-weight:600;}
+    .cm{color:var(--ink4);font-style:italic;}
+    .str{color:var(--green);font-weight:500;}
+    .edge-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em;margin-right:6px;}
+    .edge-badge.err{background:var(--red-l);color:var(--red);}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);}
+    footer{margin-top:80px;padding:40px 0;border-top:1px solid var(--rule);text-align:center;color:var(--ink3);font-size:13px;}
+    footer .inner p{margin:4px 0;}
+    footer .sm{font-size:11px;color:var(--ink4);}
+      .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+    </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">DSA Visualizer</a>
+    <span class="pill">Chapter 14</span>
+    <span class="sep">—</span>
+    <span class="chapter-title">Divide & Conquer</span>
+    <div class="spacer"></div>
+    <a class="back-link" href="index.html">← All Chapters</a>
+  </nav>
+
+  <div class="page">
+    <div class="hero">
+      <div class="eyebrow"><span></span><em>Chapter 14</em></div>
+      <h1>Divide &amp; <em>Conquer</em></h1>
+      <p class="lead">Breaking problems into subproblems, solving recursively, and combining results. The Master Theorem quantifies the efficiency of this recursive paradigm, making divide & conquer the foundation for sorting, searching, and optimization.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">T(n)=aT(n/b)+f(n)</div><div class="label">Recurrence</div></div>
+      <div class="stat"><div class="num">Master Theorem</div><div class="label">3 Cases</div></div>
+      <div class="stat"><div class="num">O(n log n)</div><div class="label">Typical</div></div>
+      <div class="stat"><div class="num">Recursive Tree</div><div class="label">Analysis</div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+      <h2>Interactive Visualizer</h2>
+      <p class="sec-lead">Watch a recursive divide-and-conquer algorithm unfold. The visualization shows the recursion tree expanding (dividing the array) and then combining results as the call stack unwinds.</p>
+
+      <div class="viz-container">
+        <div class="viz-toolbar">
+          <button class="btn btn-primary" onclick="doMergeSort()">Merge Sort</button><button class="btn btn-green btn-sm" onclick="doMaxSubarray()">Max Subarray</button>
+          <button class="btn btn-outline btn-sm" onclick="doReset()">Reset</button>
+        </div>
+
+        <div class="viz-status">
+          <div class="status-text" id="statusText">Ready — click Merge Sort or Max Subarray to visualize divide & conquer.</div>
+          <div class="playback">
+            <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+            <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+            <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+            <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+            <span class="step-counter" id="stepCounter">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="canvas-area">
+          <canvas id="dcCanvas"></canvas>
+        </div>
+
+        <div class="debug-panel" id="debugPanel">
+          <div class="debug-header" onclick="toggleDebug()">
+            <span class="debug-icon">⬤</span>
+            <span class="debug-title">DEBUG — Variable Inspector</span>
+            <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+          </div>
+          <div class="debug-body" id="debugBody" style="display:none;">
+            <div class="debug-section"><div class="debug-section-title">Variables</div><div id="debugVars"><span class="debug-empty">waiting…</span></div></div>
+            <div class="debug-section"><div class="debug-section-title">Comparisons</div><div id="debugComps"><span class="debug-empty">no comparisons yet</span></div></div>
+            <div class="debug-section"><div class="debug-section-title">Call Stack / State</div><div id="debugStack"><span class="debug-empty">no active operation</span></div></div>
+          </div>
+        </div>
+
+        <div class="viz-footer">
+          <span>Speed:</span>
+          <input type="range" id="speedSlider" min="1" max="10" value="5">
+          <span id="speedVal">5x</span>
+          <div class="info-pills">
+            <span class="info-pill">Elements: <b id="infoElements">0</b></span>
+            <span class="info-pill">Depth: <b id="infoDepth">0</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+      <h2>The Divide-Conquer-Combine Paradigm</h2>
+      <p class="sec-lead">Every divide-and-conquer algorithm follows three steps: divide the problem into smaller subproblems, solve them recursively (or using a base case), then combine solutions to get the final answer.</p>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <h3>Divide</h3>
+          <p>Break the problem into smaller subproblems of roughly equal size. The division should be efficient—ideally O(n) or O(n log n) to avoid overhead.</p>
+          <div class="formula">For array of size n:
+Divide into k subproblems
+each of size ≈ n/k</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Conquer</h3>
+          <p>Solve the subproblems recursively. When subproblems become small enough (base case), solve them directly without further recursion.</p>
+          <div class="formula">if size ≤ base_case:
+  solve directly
+else:
+  return conquer(subproblem)</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Combine</h3>
+          <p>Merge the solutions of subproblems into the solution of the original problem. This step's cost determines the overall time complexity.</p>
+          <div class="formula">result = combine(
+  conquer(left),
+  conquer(right)
+)</div>
+        </div>
+
+        <div class="content-card">
+          <h3>The Master Theorem</h3>
+          <p>For recurrences T(n) = aT(n/b) + f(n), the Master Theorem gives closed-form solutions in three cases based on how f(n) compares to n^(log_b a).</p>
+          <div class="formula">If f(n) = O(n^c) where c < log_b(a):
+  T(n) = Θ(n^(log_b a))</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+      <h2>Operations &amp; Complexity Analysis</h2>
+      <p class="sec-lead">Divide-and-conquer complexity depends on how the problem is divided and how solutions are combined. The Master Theorem systematizes this analysis.</p>
+
+      <div class="content-card">
+        <table class="complexity-table">
+          <thead>
+            <tr><th>Algorithm</th><th>Recurrence</th><th>Time</th><th>Space</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Merge Sort</strong></td><td>T(n) = 2T(n/2) + O(n)</td><td>O(n log n)</td><td>O(n)</td></tr>
+            <tr><td><strong>Quick Sort (avg)</strong></td><td>T(n) = 2T(n/2) + O(n)</td><td>O(n log n)</td><td>O(log n)</td></tr>
+            <tr><td><strong>Binary Search</strong></td><td>T(n) = T(n/2) + O(1)</td><td>O(log n)</td><td>O(log n)</td></tr>
+            <tr><td><strong>Max Subarray</strong></td><td>T(n) = 2T(n/2) + O(n)</td><td>O(n log n)</td><td>O(log n)</td></tr>
+            <tr><td><strong>Strassen (Matrix Mult)</strong></td><td>T(n) = 7T(n/2) + O(n²)</td><td>O(n^2.81)</td><td>O(n²)</td></tr>
+          </tbody>
+        </table>
+        <div class="highlight">
+          <p><strong>Key insight:</strong> The combine step dominates. O(n) combining leads to O(n log n) overall for two subproblems; linear combining with more subproblems increases complexity further.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+      <h2>Mathematical Proofs</h2>
+      <p class="sec-lead">Rigorous analysis of divide-and-conquer recurrences using the Master Theorem and induction.</p>
+
+    <div class="content-card">
+      <h3>Proof: Master Theorem Recursion Tree</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — MERGE SORT RECURSION TREE</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Cost per Level</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+T(n) = 2·T(n/2) + O(n)  [merge sort]
+
+Level 0:        [−−−−−−−−−− n −−−−−−−−−−]  <span style="color:#efb8b8;">Cost: n</span>
+               /                          \
+Level 1:   [−−− n/2 −−−]              [−−− n/2 −−−]  <span style="color:#efb8b8;">Cost: n</span>
+           /          \                /          \
+Level 2: [n/4]    [n/4]            [n/4]      [n/4]  <span style="color:#efb8b8;">Cost: n</span>
+        /    \    /    \            /    \    /    \
+        ...leaves...                                   <span style="color:#efb8b8;">Cost: n</span>
+
+Height: log₂(n)
+Total cost: n × log₂(n) levels = <span style="color:#9fd9bc;">O(n log n)</span>
+
+<span style="color:#f5c99a;">Master Theorem Case:</span> a=2, b=2, work=O(n¹)
+<span style="color:#afc8ef;">Since work ≈ n^(log_b a):</span> <span style="color:#efb8b8;">T(n) = O(n log n)</span>
+</pre>
+        </div>
+      </div>
+    </div>
+  </div><div class="section">
+      <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+      <h2>Implementation</h2>
+      <p class="sec-lead">Complete divide-and-conquer implementations with detailed explanations.</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" onclick="switchLang(this,'merge','csharp')">C#</span>
+          <span class="code-tab" onclick="switchLang(this,'merge','python')">Python</span>
+          <span class="code-tab" onclick="switchLang(this,'merge','java')">Java</span>
+        </div>
+        <div class="code-body" id="code-merge-csharp">
+<pre><span class="cm">// Merge Sort (divide & conquer)</span>
+<span class="kw">public</span> <span class="kw">void</span> <span class="fn">MergeSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="cm">// Divide: find middle</span>
+        <span class="kw">int</span> mid = left + (right - left) / 2;
+
+        <span class="cm">// Conquer: recursively sort left and right halves</span>
+        <span class="fn">MergeSort</span>(arr, left, mid);
+        <span class="fn">MergeSort</span>(arr, mid + 1, right);
+
+        <span class="cm">// Combine: merge sorted halves</span>
+        <span class="fn">Merge</span>(arr, left, mid, right);
+    }
+}
+
+<span class="kw">private</span> <span class="kw">void</span> <span class="fn">Merge</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> mid, <span class="kw">int</span> right) {
+    <span class="cm">// Create temporary arrays</span>
+    <span class="kw">int</span>[] leftArr = <span class="kw">new</span> <span class="kw">int</span>[mid - left + 1];
+    <span class="kw">int</span>[] rightArr = <span class="kw">new</span> <span class="kw">int</span>[right - mid];
+
+    <span class="cm">// Copy data to temp arrays</span>
+    Array.Copy(arr, left, leftArr, 0, leftArr.Length);
+    Array.Copy(arr, mid + 1, rightArr, 0, rightArr.Length);
+
+    <span class="cm">// Merge back into arr</span>
+    <span class="kw">int</span> i = 0, j = 0, k = left;
+    <span class="kw">while</span> (i &lt; leftArr.Length &amp;&amp; j &lt; rightArr.Length) {
+        <span class="kw">if</span> (leftArr[i] &lt;= rightArr[j]) {
+            arr[k++] = leftArr[i++];
+        } <span class="kw">else</span> {
+            arr[k++] = rightArr[j++];
+        }
+    }
+
+    <span class="cm">// Copy remaining elements</span>
+    <span class="kw">while</span> (i &lt; leftArr.Length) arr[k++] = leftArr[i++];
+    <span class="kw">while</span> (j &lt; rightArr.Length) arr[k++] = rightArr[j++];
+}</pre>
+        </div>
+        <div class="code-body" id="code-merge-python" style="display:none;">
+<pre><span class="cm"># Merge Sort (divide & conquer)</span>
+<span class="kw">def</span> <span class="fn">merge_sort</span>(arr, left, right):
+    <span class="kw">if</span> left &lt; right:
+        <span class="cm"># Divide: find middle</span>
+        mid = left + (right - left) // 2
+
+        <span class="cm"># Conquer: recursively sort left and right halves</span>
+        <span class="fn">merge_sort</span>(arr, left, mid)
+        <span class="fn">merge_sort</span>(arr, mid + 1, right)
+
+        <span class="cm"># Combine: merge sorted halves</span>
+        <span class="fn">merge</span>(arr, left, mid, right)
+
+<span class="kw">def</span> <span class="fn">merge</span>(arr, left, mid, right):
+    <span class="cm"># Create temporary arrays</span>
+    left_arr = arr[left:mid + 1]
+    right_arr = arr[mid + 1:right + 1]
+
+    i = j = 0
+    k = left
+
+    <span class="cm"># Merge back into arr</span>
+    <span class="kw">while</span> i &lt; len(left_arr) <span class="kw">and</span> j &lt; len(right_arr):
+        <span class="kw">if</span> left_arr[i] &lt;= right_arr[j]:
+            arr[k] = left_arr[i]
+            i += 1
+        <span class="kw">else</span>:
+            arr[k] = right_arr[j]
+            j += 1
+        k += 1
+
+    <span class="cm"># Copy remaining elements</span>
+    <span class="kw">while</span> i &lt; len(left_arr):
+        arr[k] = left_arr[i]
+        i += 1
+        k += 1
+    <span class="kw">while</span> j &lt; len(right_arr):
+        arr[k] = right_arr[j]
+        j += 1
+        k += 1</pre>
+        </div>
+        <div class="code-body" id="code-merge-java" style="display:none;">
+<pre><span class="cm">// Merge Sort (divide & conquer)</span>
+<span class="kw">public</span> <span class="kw">void</span> <span class="fn">mergeSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="cm">// Divide: find middle</span>
+        <span class="kw">int</span> mid = left + (right - left) / 2;
+
+        <span class="cm">// Conquer: recursively sort left and right halves</span>
+        <span class="fn">mergeSort</span>(arr, left, mid);
+        <span class="fn">mergeSort</span>(arr, mid + 1, right);
+
+        <span class="cm">// Combine: merge sorted halves</span>
+        <span class="fn">merge</span>(arr, left, mid, right);
+    }
+}
+
+<span class="kw">private</span> <span class="kw">void</span> <span class="fn">merge</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> mid, <span class="kw">int</span> right) {
+    <span class="cm">// Create temporary arrays</span>
+    <span class="kw">int</span>[] leftArr = Arrays.copyOfRange(arr, left, mid + 1);
+    <span class="kw">int</span>[] rightArr = Arrays.copyOfRange(arr, mid + 1, right + 1);
+
+    <span class="kw">int</span> i = 0, j = 0, k = left;
+
+    <span class="cm">// Merge back into arr</span>
+    <span class="kw">while</span> (i &lt; leftArr.length &amp;&amp; j &lt; rightArr.length) {
+        <span class="kw">if</span> (leftArr[i] &lt;= rightArr[j]) {
+            arr[k++] = leftArr[i++];
+        } <span class="kw">else</span> {
+            arr[k++] = rightArr[j++];
+        }
+    }
+
+    <span class="cm">// Copy remaining elements</span>
+    <span class="kw">while</span> (i &lt; leftArr.length) arr[k++] = leftArr[i++];
+    <span class="kw">while</span> (j &lt; rightArr.length) arr[k++] = rightArr[j++];
+}</pre>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" onclick="switchLang(this,'binsearch','csharp')">C#</span>
+          <span class="code-tab" onclick="switchLang(this,'binsearch','python')">Python</span>
+          <span class="code-tab" onclick="switchLang(this,'binsearch','java')">Java</span>
+        </div>
+        <div class="code-body" id="code-binsearch-csharp">
+<pre><span class="cm">// Binary Search (divide & conquer)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">BinarySearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &gt; right)
+        <span class="kw">return</span> -1;  <span class="cm">// Not found</span>
+
+    <span class="cm">// Divide: split at midpoint</span>
+    <span class="kw">int</span> mid = left + (right - left) / 2;
+
+    <span class="kw">if</span> (arr[mid] == target)
+        <span class="kw">return</span> mid;  <span class="cm">// Found!</span>
+    <span class="kw">else</span> <span class="kw">if</span> (arr[mid] &gt; target)
+        <span class="cm">// Conquer: search left half</span>
+        <span class="kw">return</span> <span class="fn">BinarySearch</span>(arr, target, left, mid - 1);
+    <span class="kw">else</span>
+        <span class="cm">// Conquer: search right half</span>
+        <span class="kw">return</span> <span class="fn">BinarySearch</span>(arr, target, mid + 1, right);
+}</pre>
+        </div>
+        <div class="code-body" id="code-binsearch-python" style="display:none;">
+<pre><span class="cm"># Binary Search (divide & conquer)</span>
+<span class="kw">def</span> <span class="fn">binary_search</span>(arr, target, left, right):
+    <span class="kw">if</span> left &gt; right:
+        <span class="kw">return</span> -1  <span class="cm"># Not found</span>
+
+    <span class="cm"># Divide: split at midpoint</span>
+    mid = left + (right - left) // 2
+
+    <span class="kw">if</span> arr[mid] == target:
+        <span class="kw">return</span> mid  <span class="cm"># Found!</span>
+    <span class="kw">elif</span> arr[mid] &gt; target:
+        <span class="cm"># Conquer: search left half</span>
+        <span class="kw">return</span> <span class="fn">binary_search</span>(arr, target, left, mid - 1)
+    <span class="kw">else</span>:
+        <span class="cm"># Conquer: search right half</span>
+        <span class="kw">return</span> <span class="fn">binary_search</span>(arr, target, mid + 1, right)</pre>
+        </div>
+        <div class="code-body" id="code-binsearch-java" style="display:none;">
+<pre><span class="cm">// Binary Search (divide & conquer)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">binarySearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &gt; right)
+        <span class="kw">return</span> -1;  <span class="cm">// Not found</span>
+
+    <span class="cm">// Divide: split at midpoint</span>
+    <span class="kw">int</span> mid = left + (right - left) / 2;
+
+    <span class="kw">if</span> (arr[mid] == target)
+        <span class="kw">return</span> mid;  <span class="cm"># Found!</span>
+    <span class="kw">else</span> <span class="kw">if</span> (arr[mid] &gt; target)
+        <span class="cm">// Conquer: search left half</span>
+        <span class="kw">return</span> <span class="fn">binarySearch</span>(arr, target, left, mid - 1);
+    <span class="kw">else</span>
+        <span class="cm">// Conquer: search right half</span>
+        <span class="kw">return</span> <span class="fn">binarySearch</span>(arr, target, mid + 1, right);
+}</pre>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" onclick="switchLang(this,'maxsub','csharp')">C#</span>
+          <span class="code-tab" onclick="switchLang(this,'maxsub','python')">Python</span>
+          <span class="code-tab" onclick="switchLang(this,'maxsub','java')">Java</span>
+        </div>
+        <div class="code-body" id="code-maxsub-csharp">
+<pre><span class="cm">// Maximum Subarray (divide & conquer)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">MaxSubarray</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left == right)
+        <span class="kw">return</span> arr[left];  <span class="cm">// Base case: single element</span>
+
+    <span class="kw">int</span> mid = left + (right - left) / 2;
+
+    <span class="cm">// Conquer: max subarray in left and right halves</span>
+    <span class="kw">int</span> leftMax = <span class="fn">MaxSubarray</span>(arr, left, mid);
+    <span class="kw">int</span> rightMax = <span class="fn">MaxSubarray</span>(arr, mid + 1, right);
+
+    <span class="cm">// Combine: find max subarray crossing the midpoint</span>
+    <span class="kw">int</span> crossMax = <span class="fn">MaxCrossingSubarray</span>(arr, left, mid, right);
+
+    <span class="cm">// Return the maximum of the three</span>
+    <span class="kw">return</span> Math.Max(Math.Max(leftMax, rightMax), crossMax);
+}
+
+<span class="kw">private</span> <span class="kw">int</span> <span class="fn">MaxCrossingSubarray</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> mid, <span class="kw">int</span> right) {
+    <span class="cm">// Sum from mid going left</span>
+    <span class="kw">int</span> leftSum = <span class="kw">int</span>.MinValue, sum = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = mid; i &gt;= left; i--) {
+        sum += arr[i];
+        leftSum = Math.Max(leftSum, sum);
+    }
+
+    <span class="cm">// Sum from mid+1 going right</span>
+    <span class="kw">int</span> rightSum = <span class="kw">int</span>.MinValue;
+    sum = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = mid + 1; i &lt;= right; i++) {
+        sum += arr[i];
+        rightSum = Math.Max(rightSum, sum);
+    }
+
+    <span class="cm">// Return combined sum</span>
+    <span class="kw">return</span> leftSum + rightSum;
+}</pre>
+        </div>
+        <div class="code-body" id="code-maxsub-python" style="display:none;">
+<pre><span class="cm"># Maximum Subarray (divide & conquer)</span>
+<span class="kw">def</span> <span class="fn">max_subarray</span>(arr, left, right):
+    <span class="kw">if</span> left == right:
+        <span class="kw">return</span> arr[left]  <span class="cm"># Base case: single element</span>
+
+    mid = left + (right - left) // 2
+
+    <span class="cm"># Conquer: max subarray in left and right halves</span>
+    left_max = <span class="fn">max_subarray</span>(arr, left, mid)
+    right_max = <span class="fn">max_subarray</span>(arr, mid + 1, right)
+
+    <span class="cm"># Combine: find max subarray crossing the midpoint</span>
+    cross_max = <span class="fn">max_crossing_subarray</span>(arr, left, mid, right)
+
+    <span class="cm"># Return the maximum of the three</span>
+    <span class="kw">return</span> max(left_max, right_max, cross_max)
+
+<span class="kw">def</span> <span class="fn">max_crossing_subarray</span>(arr, left, mid, right):
+    <span class="cm"># Sum from mid going left</span>
+    left_sum = float('-inf')
+    s = 0
+    <span class="kw">for</span> i <span class="kw">in</span> range(mid, left - 1, -1):
+        s += arr[i]
+        left_sum = max(left_sum, s)
+
+    <span class="cm"># Sum from mid+1 going right</span>
+    right_sum = float('-inf')
+    s = 0
+    <span class="kw">for</span> i <span class="kw">in</span> range(mid + 1, right + 1):
+        s += arr[i]
+        right_sum = max(right_sum, s)
+
+    <span class="cm"># Return combined sum</span>
+    <span class="kw">return</span> left_sum + right_sum</pre>
+        </div>
+        <div class="code-body" id="code-maxsub-java" style="display:none;">
+<pre><span class="cm">// Maximum Subarray (divide & conquer)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">maxSubarray</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left == right)
+        <span class="kw">return</span> arr[left];  <span class="cm">// Base case: single element</span>
+
+    <span class="kw">int</span> mid = left + (right - left) / 2;
+
+    <span class="cm">// Conquer: max subarray in left and right halves</span>
+    <span class="kw">int</span> leftMax = <span class="fn">maxSubarray</span>(arr, left, mid);
+    <span class="kw">int</span> rightMax = <span class="fn">maxSubarray</span>(arr, mid + 1, right);
+
+    <span class="cm">// Combine: find max subarray crossing the midpoint</span>
+    <span class="kw">int</span> crossMax = <span class="fn">maxCrossingSubarray</span>(arr, left, mid, right);
+
+    <span class="cm">// Return the maximum of the three</span>
+    <span class="kw">return</span> Math.max(Math.max(leftMax, rightMax), crossMax);
+}
+
+<span class="kw">private</span> <span class="kw">int</span> <span class="fn">maxCrossingSubarray</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> mid, <span class="kw">int</span> right) {
+    <span class="cm">// Sum from mid going left</span>
+    <span class="kw">int</span> leftSum = Integer.MIN_VALUE, sum = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = mid; i &gt;= left; i--) {
+        sum += arr[i];
+        leftSum = Math.max(leftSum, sum);
+    }
+
+    <span class="cm">// Sum from mid+1 going right</span>
+    <span class="kw">int</span> rightSum = Integer.MIN_VALUE;
+    sum = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = mid + 1; i &lt;= right; i++) {
+        sum += arr[i];
+        rightSum = Math.max(rightSum, sum);
+    }
+
+    <span class="kw">return</span> leftSum + rightSum;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+      <h2>Common Divide & Conquer Patterns</h2>
+      <p class="sec-lead">Different problems require different divide strategies. Understanding these patterns helps you design new algorithms.</p>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <h3>Binary Split (2 Subproblems)</h3>
+          <p>Divide into exactly 2 roughly equal parts. Typical cost: T(n) = 2T(n/2) + O(n) → O(n log n).</p>
+          <div class="formula">Examples: Merge Sort, Binary Search,
+Maximum Subarray, Closest Pair</div>
+        </div>
+
+        <div class="content-card">
+          <h3>K-way Split (k Subproblems)</h3>
+          <p>Divide into k parts. Typical cost: T(n) = kT(n/k) + O(n) → O(n log_k n). Faster than binary for large k, but combining k parts is more complex.</p>
+          <div class="formula">Examples: Strassen (7 subproblems),
+FFT (k-way radix), Radix sort</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Linear Recurrence</h3>
+          <p>Only one recursive branch. Typical cost: T(n) = T(n/2) + O(n) → O(n). Used when you eliminate most of the problem after the divide step.</p>
+          <div class="formula">Examples: Binary Search, Selection
+Algorithm (find kth element)</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Overhead of Recursion</h3>
+          <p>Small base cases should be solved iteratively, not recursively, to avoid function call overhead. Typically switch to insertion sort below size 10-50.</p>
+          <div class="formula">// Instead of:
+// mergeSort([3, 1, 2])  // overhead!
+// Use:
+insertionSort([3, 1, 2])  // O(1) constant</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+      <h2>Edge Cases &amp; Common Pitfalls</h2>
+      <p class="sec-lead">Divide-and-conquer algorithms are susceptible to subtle bugs in base cases and combining logic.</p>
+
+      <div class="content-card">
+        <h3><span class="edge-badge err">Critical</span> Off-by-One in Midpoint</span>
+        <p>Computing mid = (left + right) / 2 can overflow for large indices. Always use mid = left + (right - left) / 2 instead.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge warn">Warning</span> Base Case Size</h3>
+        <p>If you set the base case too large, you lose the divide-and-conquer benefit. If too small, recursion overhead dominates. Sweet spot: usually size 1, but benchmark for your specific hardware.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge warn">Warning</span> Uneven Splits</h3>
+        <p>If the problem doesn't divide evenly (e.g., list of 10 elements split into 3 and 7), the recurrence changes. T(n) = T(n/3) + T(2n/3) + O(n) is still O(n log n) but with a larger constant.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge err">Critical</span> Stack Overflow on Deep Recursion</h3>
+        <p>A binary split on 1 million elements requires log₂(10⁶) ≈ 20 stack frames—fine. But 1 billion elements requires 30 frames, and 10 billion requires 33. Be aware of stack limits in your language.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge warn">Warning</span> Space for Combining</h3>
+        <p>Merge Sort requires O(n) extra space for temporary arrays. If space is limited, use Quick Sort (O(log n) average case) or in-place sorting instead.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge tip">Tip</span> Memoization for Overlapping Subproblems</h3>
+        <p>Pure divide-and-conquer doesn't overlap subproblems, so memoization doesn't help. But if your problem has overlapping subproblems, consider DP instead.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+      <h2>Common Interview Problems</h2>
+      <p class="sec-lead">Classic divide-and-conquer problems that test understanding of recursion, the Master Theorem, and practical implementation skills.</p>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <h3>Merge k Sorted Lists</h3>
+          <p>Merge k sorted lists into one. Divide-and-conquer: recursively merge the first k/2 and last k/2 lists, then merge the results. Time: O(n log k) where n is total elements.</p>
+          <div class="formula">mergeKLists(lists):
+  if len(lists) == 0: return None
+  if len(lists) == 1: return lists[0]
+  mid = len(lists) // 2
+  left = mergeKLists(lists[:mid])
+  right = mergeKLists(lists[mid:])
+  return mergeTwoLists(left, right)</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Count Inversions</h3>
+          <p>Count pairs (i, j) where i < j but arr[i] > arr[j]. Use merge sort: count inversions in left half, right half, and across the split during merging.</p>
+          <div class="formula">countInversions(arr):
+  # Modify merge to count inversions
+  # When right[j] < left[i], all remaining
+  # elements in left are inversions
+  return count</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Closest Pair of Points</h3>
+          <p>Find two points with minimum Euclidean distance. Divide by x-coordinate, recursively find closest in left/right, then check strip for closer pairs. Time: O(n log n).</p>
+          <div class="formula">closestPair(points, left, right):
+  if size < 4: brute force
+  mid = (left + right) // 2
+  d_left = closestPair(left_half)
+  d_right = closestPair(right_half)
+  d = min(d_left, d_right)
+  checkStrip(points, mid, d)
+  return d</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Median of Two Sorted Arrays</h3>
+          <p>Find median of two sorted arrays. Divide-and-conquer by eliminating regions based on median comparisons. Time: O(log(min(m, n))).</p>
+          <div class="formula">findMedianSortedArrays(arr1, arr2):
+  # Use binary search to partition arr1
+  # Find correct partition in arr2
+  # Merge logic handles odd/even cases</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Search in Rotated Sorted Array</h3>
+          <p>Array is rotated (e.g., [4, 5, 6, 7, 0, 1, 2]). Use binary search with case handling: one half is always sorted. Time: O(log n).</p>
+          <div class="formula">search(arr, target, left, right):
+  mid = (left + right) // 2
+  if arr[mid] == target: return mid
+  if arr[left] <= arr[mid]:  # left is sorted
+    if arr[left] <= target < arr[mid]:
+      return search(left, mid-1)
+  else:  # right is sorted
+    if arr[mid] < target <= arr[right]:
+      return search(mid+1, right)</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Kth Largest Element</h3>
+          <p>Find the kth largest element in an unsorted array. Quick Select: partition like Quick Sort but recurse only one side. Average: O(n), worst: O(n²).</p>
+          <div class="formula">quickSelect(arr, k, left, right):
+  # Pick pivot and partition
+  # If pivot index == k: return arr[pivot]
+  # If k < pivot: search left
+  # Else: search right with adjusted k</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="inner">
+      <p><strong>DSA Visualizer</strong> — Chapter 14: Divide & Conquer</p>
+      <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+    </div>
+  </footer>
+
+  <script>
+    const C = {fill:'#fff',stroke:'#dedad3',text:'#1c1a17',selected:'#1d6b45',selectedFill:'#edf8f2',excluded:'#9b2020',excludedFill:'#fdf0f0'};
+    let canvas,ctx,dpr,steps=[],sIdx=-1,playing=false,spd=5,currentArray=null;
+
+    function init(){canvas=document.getElementById('dcCanvas');ctx=canvas.getContext('2d');resize();window.addEventListener('resize',resize);
+      document.getElementById('speedSlider').addEventListener('input',function(){spd=+this.value;document.getElementById('speedVal').textContent=spd+'x';});render();}
+    function resize(){const w=canvas.parentElement;dpr=devicePixelRatio||1;canvas.width=w.clientWidth*dpr;canvas.height=w.clientHeight*dpr;
+      canvas.style.width=w.clientWidth+'px';canvas.style.height=w.clientHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
+    function render(){const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
+      if(currentArray){renderMergeSortTree(ctx,w,h);ctx.fillStyle=C.text;ctx.font='11px JetBrains Mono';ctx.textAlign='left';
+      ctx.fillText('Level 0 (original): '+JSON.stringify(currentArray),20,h-40);ctx.fillText('Each box shows: DIVIDE → SOLVE → MERGE steps',20,h-20);}
+      requestAnimationFrame(render);}
+
+    function renderMergeSortTree(ctx,w,h){const levels=3;const boxW=100,boxH=40;const margin=30;const yStep=80;let yPos=margin;
+      renderTreeLevel(ctx,w/2,yPos,[8,3,5,4,2,7,1,6],'Original Array',boxW*1.5);
+      yPos+=yStep;renderTreeLevel(ctx,w/4,yPos,[8,3,5,4],'Divide Left',boxW);renderTreeLevel(ctx,3*w/4,yPos,[2,7,1,6],'Divide Right',boxW);
+      yPos+=yStep;renderTreeLevel(ctx,w/8,yPos,[3,8],'Merged',boxW*0.8);renderTreeLevel(ctx,3*w/8,yPos,[4,5],'Merged',boxW*0.8);
+      renderTreeLevel(ctx,5*w/8,yPos,[1,2],'Merged',boxW*0.8);renderTreeLevel(ctx,7*w/8,yPos,[6,7],'Merged',boxW*0.8);}
+
+    function renderTreeLevel(ctx,x,y,arr,label,bw){const bh=40;ctx.fillStyle=C.selectedFill;ctx.strokeStyle=C.selected;ctx.lineWidth=2;
+      ctx.fillRect(x-bw/2,y,bw,bh);ctx.strokeRect(x-bw/2,y,bw,bh);ctx.fillStyle=C.text;ctx.font='bold 11px Outfit';ctx.textAlign='center';
+      ctx.fillText(JSON.stringify(arr),x,y+15);ctx.font='10px Outfit';ctx.fillStyle=C.selected;ctx.fillText(label,x,y+30);}
+
+    function doMergeSort(){clrS();currentArray=[8,3,5,4,2,7,1,6];
+      qS(()=>{},'MERGE SORT: Sorting [8, 3, 5, 4, 2, 7, 1, 6]...',{vars:[{name:'length',val:8},{name:'depth',val:0}],comps:[],stack:[{label:'Start merge sort',active:true}]});
+      qS(()=>{currentArray=[8,3,5,4,2,7,1,6];},'DIVIDE at midpoint: [8,3,5,4] | [2,7,1,6]',{vars:[{name:'left',val:'[8,3,5,4]'},{name:'right',val:'[2,7,1,6]'}],comps:[],stack:[{label:'Divide at mid',active:true}]});
+      qS(()=>{},'DIVIDE left: [8,3] | [5,4]');qS(()=>{},'DIVIDE left-left: [8] | [3]');qS(()=>{},'SOLVE base case: [8] and [3]');
+      qS(()=>{},'MERGE [8] + [3] → [3,8]');qS(()=>{},'DIVIDE left-right: [5] | [4]');qS(()=>{},'SOLVE: [5] and [4]');
+      qS(()=>{},'MERGE [5] + [4] → [4,5]');qS(()=>{},'MERGE [3,8] + [4,5] → [3,4,5,8]');
+      qS(()=>{},'DIVIDE right: [2,7] | [1,6]');qS(()=>{},'Similar process for right subtree...');
+      qS(()=>{},'SOLVE base cases and MERGE pairs');qS(()=>{},'MERGE [1,2] + [6,7] → [1,2,6,7]');
+      qS(()=>{currentArray=[1,2,3,4,5,6,7,8];updInfo(8,3);},'MERGE [3,4,5,8] + [1,2,6,7] → [1,2,3,4,5,6,7,8]',{vars:[{name:'sorted',val:'[1,2,3,4,5,6,7,8]'},{name:'comparisons',val:20}],comps:[],stack:[{label:'Merge complete',done:true}]});
+      qS(()=>{},'Complete! Sorted array. Time: O(n log n)',{vars:[{name:'sorted',val:true},{name:'time_complexity',val:'O(n log n)'}],comps:[],stack:[{label:'Merge sort done',done:true}]});runS();}
+
+    function doMaxSubarray(){clrS();currentArray=[-2,1,-3,4,-1,2,1,-5,4];
+      qS(()=>{},'MAX SUBARRAY: Finding maximum in [-2, 1, -3, 4, -1, 2, 1, -5, 4]...');
+      qS(()=>{currentArray=[-2,1,-3,4,-1,2,1,-5,4];},'DIVIDE at midpoint 4: [-2,1,-3,4] | [-1,2,1,-5,4]');
+      qS(()=>{},'DIVIDE left: [-2,1] | [-3,4]');qS(()=>{},'SOLVE: max in left = [4] (value 4), max in right = [-3,4] (value 1)');
+      qS(()=>{},'Max subarray of left half: [4] = 4');qS(()=>{},'DIVIDE right: [-1,2] | [1,-5,4]');
+      qS(()=>{},'SOLVE: find maximums in sub-halves');qS(()=>{},'Max crossing midpoint at index 4: sum from left + sum from right');
+      qS(()=>{},'Left extension: 4 + (-1) + 2 + 1 = 6');qS(()=>{},'MERGE: compare [left-max], [right-max], [crossing-max]');
+      qS(()=>{updInfo(9,4);},'Maximum subarray: [4, -1, 2, 1] = 6');qS(()=>{},'Complete!');runS();}
+
+    function doReset(){clrS();updInfo(0,0);}
+    // ── Debug Panel ──
+    let debugOpen=false;
+    function toggleDebug(){debugOpen=!debugOpen;
+      document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+      document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+      document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+    function dbgVars(vars){const el=document.getElementById('debugVars');
+      if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}
+      el.innerHTML=vars.map(v=>{
+        let cls='dv-val';
+        if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+        else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+        else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+        if(v.hl)cls+=' dv-highlight';
+        return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+      }).join('');}
+    function dbgComps(comps){const el=document.getElementById('debugComps');
+      if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+      el.innerHTML=comps.map((c,i)=>{
+        const active=i===comps.length-1?'dc-active':'';
+        const resClass=c.result?'dc-true':'dc-false';
+        return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+      }).join('');}
+    function dbgStack(stack){const el=document.getElementById('debugStack');
+      if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+      el.innerHTML=stack.map(s=>{
+        const cls=s.active?'ds-active':s.done?'ds-done':'';
+        return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+      }).join('');}
+    function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+    function qS(fn,st,dbg){steps.push({fn,st,dbg:dbg||null});}
+    function clrS(){steps=[];sIdx=-1;playing=false;updSC();updPB();dbgClear();
+      if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';
+        document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}}
+    function apS(i){if(i<0||i>=steps.length)return;for(let j=0;j<=i;j++)steps[j].fn();sIdx=i;document.getElementById('statusText').innerHTML=steps[i].st;
+      if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}updSC();}
+    function runS(){if(!steps.length)return;playing=true;updPB();sIdx=-1;pN();}
+    function pN(){if(!playing)return;if(sIdx>=steps.length-1){playing=false;updPB();return;}apS(sIdx+1);setTimeout(pN,Math.max(80,700-spd*60));}
+    function togglePlay(){if(!steps.length)return;if(playing){playing=false;updPB();}else{if(sIdx>=steps.length-1)sIdx=-1;playing=true;updPB();pN();}}
+    function stepForward(){playing=false;updPB();if(sIdx<steps.length-1)apS(sIdx+1);}
+    function stepBack(){playing=false;updPB();if(sIdx>0)apS(sIdx-1);else if(sIdx===0){sIdx=-1;document.getElementById('statusText').textContent='Reset to beginning.';updSC();}}
+    function skipBack(){playing=false;updPB();sIdx=-1;document.getElementById('statusText').textContent='Reset to beginning.';updSC();}
+    function skipForward(){playing=false;updPB();if(steps.length)apS(steps.length-1);}
+    function updSC(){document.getElementById('stepCounter').textContent=steps.length?`${sIdx+1} / ${steps.length}`:'0 / 0';}
+    function updPB(){const b=document.getElementById('btnPlayPause');b.classList.toggle('active',playing);document.getElementById('playIcon').innerHTML=playing?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':'<path d="M8 5v14l11-7z"/>';}
+    function updInfo(n,d){document.getElementById('infoElements').textContent=n;document.getElementById('infoDepth').textContent=d;}
+    function switchLang(tab,block,lang){const header=tab.parentElement;header.querySelectorAll('.code-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+      const parent=header.parentElement;parent.querySelectorAll('.code-body').forEach(b=>b.style.display='none');const target=document.getElementById('code-'+block+'-'+lang);if(target)target.style.display='block';}
+    init();
+  </script>
+</body>
+</html>

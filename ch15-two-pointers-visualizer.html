@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 15: Two Pointers & Sliding Window — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 15 - Two Pointers & Sliding Window | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;margin-bottom:32px;}
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:24px;line-height:1.8;}
+    .content-card h3{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--ink);}
+    .content-card p{color:var(--ink2);margin-bottom:12px;font-size:14px;}
+    .content-card ul{margin-left:24px;color:var(--ink2);font-size:14px;}
+    .content-card li{margin-bottom:8px;}
+    .formula{background:var(--bg);padding:12px 14px;border-left:3px solid var(--acc);font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:12px;line-height:1.6;color:var(--ink);border-radius:4px;overflow-x:auto;}
+    .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:14px 16px;border-radius:4px;margin-top:16px;}
+    .highlight p{margin:0;font-size:14px;color:var(--ink);}
+    .complexity-table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+    .complexity-table th,.complexity-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:13px;}
+    .complexity-table th{background:var(--bg);font-weight:700;color:var(--ink);}
+    .complexity-table td{color:var(--ink2);}
+    .code-block{background:var(--white);border:1px solid var(--rule);border-radius:12px;margin-bottom:24px;overflow:hidden;}
+    .code-header{display:flex;border-bottom:1px solid var(--rule);background:var(--bg);padding:0;}
+    .code-tab{padding:10px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink3);border-right:1px solid var(--rule);transition:all .15s;background:var(--bg);}
+    .code-tab:last-child{border-right:none;}
+    .code-tab.active{color:var(--acc);background:var(--white);border-bottom:2px solid var(--acc);margin-bottom:-1px;}
+    .code-tab:hover{color:var(--ink2);}
+    .code-body{padding:20px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;overflow-x:auto;}
+    .code-body pre{margin:0;color:var(--ink);}
+    .kw{color:var(--acc);font-weight:600;}
+    .fn{color:var(--blue);font-weight:600;}
+    .cm{color:var(--ink4);font-style:italic;}
+    .str{color:var(--green);font-weight:500;}
+    .edge-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em;margin-right:6px;}
+    .edge-badge.err{background:var(--red-l);color:var(--red);}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);}
+    footer{margin-top:80px;padding:40px 0;border-top:1px solid var(--rule);text-align:center;color:var(--ink3);font-size:13px;}
+    footer .inner p{margin:4px 0;}
+    footer .sm{font-size:11px;color:var(--ink4);}
+      .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+    </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">DSA Visualizer</a>
+    <span class="pill">Chapter 15</span>
+    <span class="sep">—</span>
+    <span class="chapter-title">Two Pointers & Sliding Window</span>
+    <div class="spacer"></div>
+    <a class="back-link" href="index.html">← All Chapters</a>
+  </nav>
+
+  <div class="page">
+    <div class="hero">
+      <div class="eyebrow"><span></span><em>Chapter 15</em></div>
+      <h1>Two Pointers &amp; <em>Sliding Window</em></h1>
+      <p class="lead">Efficient techniques for processing sequences with O(n) time using pointer manipulation. Two pointers eliminate nested loops; sliding window handles range queries in a single pass.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">O(n) Time</div><div class="label">Complexity</div></div>
+      <div class="stat"><div class="num">O(1) Space</div><div class="label">Extra Memory</div></div>
+      <div class="stat"><div class="num">2 Patterns</div><div class="label">Techniques</div></div>
+      <div class="stat"><div class="num">Linear Scan</div><div class="label">Approach</div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+      <h2>Interactive Visualizer</h2>
+      <p class="sec-lead">Watch two pointers move in real time. The visualization shows left/right arrows converging on a solution, and sliding window expanding/contracting to find optimal ranges.</p>
+
+      <div class="viz-container">
+        <div class="viz-toolbar">
+          <button class="btn btn-primary" onclick="doTwoSum()">Two Sum (Sorted)</button><button class="btn btn-green btn-sm" onclick="doSlidingWindow()">Max Subarray (Window)</button>
+          <button class="btn btn-outline btn-sm" onclick="doReset()">Reset</button>
+        </div>
+
+        <div class="viz-status">
+          <div class="status-text" id="statusText">Ready — click Two Sum or Sliding Window to visualize.</div>
+          <div class="playback">
+            <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+            <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+            <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+            <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+            <span class="step-counter" id="stepCounter">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="canvas-area">
+          <canvas id="tpCanvas"></canvas>
+        </div>
+
+        <div class="debug-panel" id="debugPanel">
+          <div class="debug-header" onclick="toggleDebug()">
+            <span class="debug-icon">⬤</span>
+            <span class="debug-title">DEBUG — Variable Inspector</span>
+            <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+          </div>
+          <div class="debug-body" id="debugBody" style="display:none;">
+            <div class="debug-section"><div class="debug-section-title">Variables</div><div id="debugVars"><span class="debug-empty">waiting…</span></div></div>
+            <div class="debug-section"><div class="debug-section-title">Comparisons</div><div id="debugComps"><span class="debug-empty">no comparisons yet</span></div></div>
+            <div class="debug-section"><div class="debug-section-title">Call Stack / State</div><div id="debugStack"><span class="debug-empty">no active operation</span></div></div>
+          </div>
+        </div>
+
+        <div class="viz-footer">
+          <span>Speed:</span>
+          <input type="range" id="speedSlider" min="1" max="10" value="5">
+          <span id="speedVal">5x</span>
+          <div class="info-pills">
+            <span class="info-pill">Pointers: <b id="infoPointers">0</b></span>
+            <span class="info-pill">Comparisons: <b id="infoComparisons">0</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+      <h2>Two Pointers &amp; Sliding Window Patterns</h2>
+      <p class="sec-lead">These are two distinct but complementary techniques for efficient sequence processing. Two pointers typically start at opposite ends; sliding window expands and contracts based on conditions.</p>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <h3>Two Pointers (Opposite Ends)</h3>
+          <p>Start one pointer at the left, one at the right. Move them towards each other based on comparison results. Ideal for finding pairs in sorted arrays.</p>
+          <div class="formula">left = 0; right = n - 1
+while left < right:
+  if arr[left] + arr[right] == target:
+    return (left, right)
+  elif arr[left] + arr[right] < target:
+    left += 1
+  else:
+    right -= 1</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Two Pointers (Same Direction)</h3>
+          <p>Both pointers start at the left. Fast pointer moves ahead; slow pointer catches up only when needed. Used for removing duplicates, partitioning.</p>
+          <div class="formula">slow = 0; fast = 1
+while fast < n:
+  if arr[fast] != arr[slow]:
+    slow += 1
+    arr[slow] = arr[fast]
+  fast += 1
+return slow + 1  # new length</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Sliding Window (Fixed Size)</h3>
+          <p>Maintain a window of fixed width. Slide it one element at a time, updating a running aggregate (sum, max, etc.) in O(1).</p>
+          <div class="formula">window_size = k; current_sum = sum(arr[:k])
+max_sum = current_sum
+for i in range(k, n):
+  current_sum += arr[i] - arr[i - k]
+  max_sum = max(max_sum, current_sum)
+return max_sum</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Sliding Window (Variable Size)</h3>
+          <p>Expand right pointer to include new elements; shrink left when constraint is violated. Handles substring/subarray problems with conditions.</p>
+          <div class="formula">left = 0; result = ''
+for right in range(n):
+  window += arr[right]
+  while condition_violated(window):
+    window -= arr[left]
+    left += 1
+  result = max(result, window)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+      <h2>Operations &amp; Complexity Analysis</h2>
+      <p class="sec-lead">Both techniques achieve O(n) time by processing each element a constant number of times, avoiding nested loops.</p>
+
+      <div class="content-card">
+        <table class="complexity-table">
+          <thead>
+            <tr><th>Problem</th><th>Pattern</th><th>Time</th><th>Space</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Two Sum (sorted)</strong></td><td>Two Pointers (opposite)</td><td>O(n)</td><td>O(1)</td></tr>
+            <tr><td><strong>Remove Duplicates</strong></td><td>Two Pointers (same)</td><td>O(n)</td><td>O(1)</td></tr>
+            <tr><td><strong>Max Subarray (fixed k)</strong></td><td>Sliding Window (fixed)</td><td>O(n)</td><td>O(k)</td></tr>
+            <tr><td><strong>Longest Substring (no repeat)</strong></td><td>Sliding Window (variable)</td><td>O(n)</td><td>O(charset)</td></tr>
+            <tr><td><strong>Container With Most Water</strong></td><td>Two Pointers (opposite)</td><td>O(n)</td><td>O(1)</td></tr>
+          </tbody>
+        </table>
+        <div class="highlight">
+          <p><strong>Key insight:</strong> Both techniques avoid nested loops by exploiting problem structure. Sorted array → opposite ends converge. Range queries → window slides. Single pass required.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+      <h2>Mathematical Proofs</h2>
+      <p class="sec-lead">Correctness of two-pointer algorithms depends on monotonicity and the order of processing.</p>
+
+    <div class="content-card">
+      <h3>Proof: Two Sum Convergence</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — TWO POINTERS CORRECTNESS</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Pointer Movement</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+Array (sorted):  [1,  2,  3,  4,  5,  6,  7]
+Target: 10
+
+Step 1: L=0 (1), R=6 (7)    sum = 8  ← move right pointer
+Step 2: L=0 (1), R=5 (6)    sum = 7  ← move right pointer
+Step 3: L=0 (1), R=4 (5)    sum = 6  ← move right pointer
+Step 4: L=0 (1), R=3 (4)    sum = 5  ← move right pointer
+
+Array (reframed): [1,  2,  3,  4,  5,  6,  7]
+                   L                       R
+
+If sum < target: increase L (want larger sum)
+If sum > target: decrease R (want smaller sum)
+If sum == target: found!
+
+<span style="color:#f5c99a;">Invariant:</span> Every skipped pair is <span style="color:#efb8b8;">impossible</span>
+<span style="color:#9fd9bc;">Why R--:</span>  All L' > L will be even larger (array sorted)
+<span style="color:#afc8ef;">Conclusion:</span> Pointer never needs to backtrack
+</pre>
+        </div>
+      </div>
+    </div>
+  </div><div class="section">
+      <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+      <h2>Implementation</h2>
+      <p class="sec-lead">Complete implementations of two-pointer and sliding window patterns.</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" onclick="switchLang(this,'twosum','csharp')">C#</span>
+          <span class="code-tab" onclick="switchLang(this,'twosum','python')">Python</span>
+          <span class="code-tab" onclick="switchLang(this,'twosum','java')">Java</span>
+        </div>
+        <div class="code-body" id="code-twosum-csharp">
+<pre><span class="cm">// Two Sum (sorted array, two pointers)</span>
+<span class="kw">public</span> <span class="kw">int</span>[] <span class="fn">TwoSum</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">int</span> left = 0, right = arr.Length - 1;
+
+    <span class="cm">// Two pointers converge from opposite ends</span>
+    <span class="kw">while</span> (left &lt; right) {
+        <span class="kw">int</span> sum = arr[left] + arr[right];
+
+        <span class="kw">if</span> (sum == target)
+            <span class="kw">return</span> <span class="kw">new</span> <span class="kw">int</span>[] { left, right };  <span class="cm">// Found!</span>
+        <span class="kw">else</span> <span class="kw">if</span> (sum &lt; target)
+            left++;  <span class="cm">// Need larger sum → move left pointer right</span>
+        <span class="kw">else</span>
+            right--;  <span class="cm">// Need smaller sum → move right pointer left</span>
+    }
+
+    <span class="kw">return</span> <span class="kw">new</span> <span class="kw">int</span>[] { -1, -1 };  <span class="cm">// Not found</span>
+}</pre>
+        </div>
+        <div class="code-body" id="code-twosum-python" style="display:none;">
+<pre><span class="cm"># Two Sum (sorted array, two pointers)</span>
+<span class="kw">def</span> <span class="fn">two_sum</span>(arr, target):
+    left, right = 0, len(arr) - 1
+
+    <span class="cm"># Two pointers converge from opposite ends</span>
+    <span class="kw">while</span> left &lt; right:
+        s = arr[left] + arr[right]
+
+        <span class="kw">if</span> s == target:
+            <span class="kw">return</span> (left, right)  <span class="cm"># Found!</span>
+        <span class="kw">elif</span> s &lt; target:
+            left += 1  <span class="cm"># Need larger sum</span>
+        <span class="kw">else</span>:
+            right -= 1  <span class="cm"># Need smaller sum</span>
+
+    <span class="kw">return</span> (-1, -1)  <span class="cm"># Not found</span></pre>
+        </div>
+        <div class="code-body" id="code-twosum-java" style="display:none;">
+<pre><span class="cm">// Two Sum (sorted array, two pointers)</span>
+<span class="kw">public</span> <span class="kw">int</span>[] <span class="fn">twoSum</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">int</span> left = 0, right = arr.length - 1;
+
+    <span class="cm">// Two pointers converge from opposite ends</span>
+    <span class="kw">while</span> (left &lt; right) {
+        <span class="kw">int</span> sum = arr[left] + arr[right];
+
+        <span class="kw">if</span> (sum == target)
+            <span class="kw">return</span> <span class="kw">new</span> <span class="kw">int</span>[] { left, right };
+        <span class="kw">else</span> <span class="kw">if</span> (sum &lt; target)
+            left++;  <span class="cm">// Need larger sum</span>
+        <span class="kw">else</span>
+            right--;  <span class="cm">// Need smaller sum</span>
+    }
+
+    <span class="kw">return</span> <span class="kw">new</span> <span class="kw">int</span>[] { -1, -1 };
+}</pre>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" onclick="switchLang(this,'container','csharp')">C#</span>
+          <span class="code-tab" onclick="switchLang(this,'container','python')">Python</span>
+          <span class="code-tab" onclick="switchLang(this,'container','java')">Java</span>
+        </div>
+        <div class="code-body" id="code-container-csharp">
+<pre><span class="cm">// Container With Most Water (two pointers)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">MaxArea</span>(<span class="kw">int</span>[] height) {
+    <span class="kw">int</span> left = 0, right = height.Length - 1;
+    <span class="kw">int</span> maxArea = 0;
+
+    <span class="cm">// Two pointers start at opposite ends</span>
+    <span class="kw">while</span> (left &lt; right) {
+        <span class="cm">// Area = width * min(height[left], height[right])</span>
+        <span class="kw">int</span> width = right - left;
+        <span class="kw">int</span> h = Math.Min(height[left], height[right]);
+        <span class="kw">int</span> area = width * h;
+        maxArea = Math.Max(maxArea, area);
+
+        <span class="cm">// Move the pointer pointing to the shorter line</span>
+        <span class="cm">// (only way to potentially get larger area)</span>
+        <span class="kw">if</span> (height[left] &lt; height[right])
+            left++;
+        <span class="kw">else</span>
+            right--;
+    }
+
+    <span class="kw">return</span> maxArea;
+}</pre>
+        </div>
+        <div class="code-body" id="code-container-python" style="display:none;">
+<pre><span class="cm"># Container With Most Water (two pointers)</span>
+<span class="kw">def</span> <span class="fn">max_area</span>(height):
+    left, right = 0, len(height) - 1
+    max_area = 0
+
+    <span class="cm"># Two pointers start at opposite ends</span>
+    <span class="kw">while</span> left &lt; right:
+        <span class="cm"># Area = width * min(height[left], height[right])</span>
+        width = right - left
+        h = min(height[left], height[right])
+        area = width * h
+        max_area = max(max_area, area)
+
+        <span class="cm"># Move the pointer pointing to the shorter line</span>
+        <span class="kw">if</span> height[left] &lt; height[right]:
+            left += 1
+        <span class="kw">else</span>:
+            right -= 1
+
+    <span class="kw">return</span> max_area</pre>
+        </div>
+        <div class="code-body" id="code-container-java" style="display:none;">
+<pre><span class="cm">// Container With Most Water (two pointers)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">maxArea</span>(<span class="kw">int</span>[] height) {
+    <span class="kw">int</span> left = 0, right = height.length - 1;
+    <span class="kw">int</span> maxArea = 0;
+
+    <span class="cm">// Two pointers start at opposite ends</span>
+    <span class="kw">while</span> (left &lt; right) {
+        <span class="cm">// Area = width * min(height[left], height[right])</span>
+        <span class="kw">int</span> width = right - left;
+        <span class="kw">int</span> h = Math.min(height[left], height[right]);
+        <span class="kw">int</span> area = width * h;
+        maxArea = Math.max(maxArea, area);
+
+        <span class="cm">// Move the pointer pointing to the shorter line</span>
+        <span class="kw">if</span> (height[left] &lt; height[right])
+            left++;
+        <span class="kw">else</span>
+            right--;
+    }
+
+    <span class="kw">return</span> maxArea;
+}</pre>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" onclick="switchLang(this,'sliding','csharp')">C#</span>
+          <span class="code-tab" onclick="switchLang(this,'sliding','python')">Python</span>
+          <span class="code-tab" onclick="switchLang(this,'sliding','java')">Java</span>
+        </div>
+        <div class="code-body" id="code-sliding-csharp">
+<pre><span class="cm">// Longest Substring Without Repeating Characters (sliding window)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">LengthOfLongestSubstring</span>(<span class="kw">string</span> s) {
+    <span class="kw">var</span> charIndex = <span class="kw">new</span> Dictionary&lt;<span class="kw">char</span>, <span class="kw">int</span>&gt;();
+    <span class="kw">int</span> left = 0, maxLen = 0;
+
+    <span class="cm">// Sliding window expands right, contracts left when duplicate found</span>
+    <span class="kw">for</span> (<span class="kw">int</span> right = 0; right &lt; s.Length; right++) {
+        <span class="kw">char</span> c = s[right];
+
+        <span class="cm">// If character is in current window, move left pointer</span>
+        <span class="kw">if</span> (charIndex.ContainsKey(c) &amp;&amp; charIndex[c] &gt;= left) {
+            left = charIndex[c] + 1;
+        }
+
+        charIndex[c] = right;  <span class="cm">// Update last seen index</span>
+        maxLen = Math.Max(maxLen, right - left + 1);  <span class="cm">// Track max</span>
+    }
+
+    <span class="kw">return</span> maxLen;
+}</pre>
+        </div>
+        <div class="code-body" id="code-sliding-python" style="display:none;">
+<pre><span class="cm"># Longest Substring Without Repeating Characters (sliding window)</span>
+<span class="kw">def</span> <span class="fn">length_of_longest_substring</span>(s):
+    char_index = {}
+    left = 0
+    max_len = 0
+
+    <span class="cm"># Sliding window expands right, contracts left when duplicate found</span>
+    <span class="kw">for</span> right <span class="kw">in</span> range(len(s)):
+        c = s[right]
+
+        <span class="cm"># If character is in current window, move left pointer</span>
+        <span class="kw">if</span> c <span class="kw">in</span> char_index <span class="kw">and</span> char_index[c] &gt;= left:
+            left = char_index[c] + 1
+
+        char_index[c] = right  <span class="cm"># Update last seen index</span>
+        max_len = max(max_len, right - left + 1)  <span class="cm"># Track max</span>
+
+    <span class="kw">return</span> max_len</pre>
+        </div>
+        <div class="code-body" id="code-sliding-java" style="display:none;">
+<pre><span class="cm">// Longest Substring Without Repeating Characters (sliding window)</span>
+<span class="kw">public</span> <span class="kw">int</span> <span class="fn">lengthOfLongestSubstring</span>(String s) {
+    Map&lt;Character, Integer&gt; charIndex = <span class="kw">new</span> HashMap&lt;&gt;();
+    <span class="kw">int</span> left = 0, maxLen = 0;
+
+    <span class="cm">// Sliding window expands right, contracts left when duplicate found</span>
+    <span class="kw">for</span> (<span class="kw">int</span> right = 0; right &lt; s.length(); right++) {
+        <span class="kw">char</span> c = s.charAt(right);
+
+        <span class="cm">// If character is in current window, move left pointer</span>
+        <span class="kw">if</span> (charIndex.containsKey(c) &amp;&amp; charIndex.get(c) &gt;= left) {
+            left = charIndex.get(c) + 1;
+        }
+
+        charIndex.put(c, right);  <span class="cm">// Update last seen index</span>
+        maxLen = Math.max(maxLen, right - left + 1);  <span class="cm">// Track max</span>
+    }
+
+    <span class="kw">return</span> maxLen;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+      <h2>Pointer Strategies</h2>
+      <p class="sec-lead">Different pointer placements and movements for different problem types.</p>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <h3>Opposite Ends (Converging)</h3>
+          <p>Start at left=0, right=n-1. Move towards center. Works for sorted arrays finding pairs.</p>
+          <div class="formula">Two Sum, 3Sum, Container Water,
+Valid Triangle</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Same Direction (Fast/Slow)</h3>
+          <p>Both start at left but move at different speeds. Slow tracks unique elements; fast scans ahead. O(n), O(1) space.</p>
+          <div class="formula">Remove Duplicates, Valid Palindrome II,
+Remove Element, Move Zeroes</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Expand/Contract (Window)</h3>
+          <p>Right expands to include, left shrinks to exclude. Maintains a valid window throughout.</p>
+          <div class="formula">Longest Substring Without Repeating,
+Minimum Window Substring, Sliding Window Max</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Fixed Window Slide</h3>
+          <p>Maintain a fixed-width window. Slide it one step at a time. Remove old, add new in O(1).</p>
+          <div class="formula">Max Subarray (size k), Moving Average,
+Repeating DNA Sequence</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+      <h2>Edge Cases &amp; Common Pitfalls</h2>
+      <p class="sec-lead">Two-pointer and sliding window algorithms fail on edge cases or when conditions aren't met.</p>
+
+      <div class="content-card">
+        <h3><span class="edge-badge err">Critical</span> Array Must Be Sorted (for opposite-end two pointers)</h3>
+        <p>The convergence property only works on sorted arrays. Using two pointers on unsorted arrays gives wrong results. Either sort first (O(n log n)) or use a hash map (O(n)).</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge warn">Warning</span> Empty Array</h3>
+        <p>Check length before accessing arr[left], arr[right]. Return early for empty inputs.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge warn">Warning</span> All Same Elements</h3>
+        <p>If array is [5, 5, 5, 5], removing duplicates leaves [5]. Window problems need careful handling of degenerate cases.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge err">Critical</span> Window Larger Than Array</h3>
+        <p>For fixed-window problems, if window size k > n, return 0 or handle gracefully. Don't assume k ≤ n unless guaranteed.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge warn">Warning</span> Left Pointer Exceeding Right</h3>
+        <p>Always check left < right (or left <= right depending on problem). Wrong comparison causes infinite loops or array out-of-bounds.</p>
+      </div>
+
+      <div class="content-card">
+        <h3><span class="edge-badge tip">Tip</span> Condition Monotonicity for Sliding Window</h3>
+        <p>Sliding window assumes that if a condition is violated at [left, right), it's also violated at [left, right+1). If not (non-monotone), nested loops or DP required.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+      <h2>Common Interview Problems</h2>
+      <p class="sec-lead">Classic two-pointer and sliding window problems that test understanding of pointer movement and window management.</p>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <h3>3Sum</h3>
+          <p>Find all unique triplets summing to zero. Sort, then for each element, use two pointers on the rest. Time: O(n²).</p>
+          <div class="formula">threeSum(nums):
+  nums.sort()
+  result = []
+  for i in range(n):
+    if nums[i] > 0: break
+    if i > 0 and nums[i] == nums[i-1]: continue
+    two_sum(nums, -nums[i], i+1, result)
+  return result</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Trapping Rain Water</h3>
+          <p>How much water gets trapped between bars? Two pointers track left/right heights; water trapped = difference from bar height. Time: O(n).</p>
+          <div class="formula">trap(height):
+  left, right = 0, n-1
+  left_max = right_max = 0
+  water = 0
+  while left <= right:
+    if height[left] < height[right]:
+      left_max = max(left_max, height[left])
+      water += left_max - height[left]
+      left += 1
+    else:
+      right_max = max(right_max, height[right])
+      water += right_max - height[right]
+      right -= 1
+  return water</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Minimum Window Substring</h3>
+          <p>Find shortest substring containing all chars from target. Sliding window expands right, contracts left when valid. Time: O(n).</p>
+          <div class="formula">minWindow(s, t):
+  need = Counter(t)
+  window = {}
+  have = 0  # chars with sufficient count
+  left = 0; result = ('', float('inf'))
+  for right in range(len(s)):
+    window[s[right]] = 1 + window.get(...)
+    if window[s[right]] == need[s[right]]:
+      have += 1
+    while have == len(need):
+      # update result, contract left
+      left += 1</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Fruit Into Baskets</h3>
+          <p>Pick fruit from two consecutive trees. Sliding window with at most 2 distinct fruits. Time: O(n).</p>
+          <div class="formula">totalFruit(fruits):
+  left = 0; basket = {}; max_len = 0
+  for right in range(len(fruits)):
+    basket[fruits[right]] = 1 + basket.get(...)
+    while len(basket) > 2:
+      basket[fruits[left]] -= 1
+      if basket[fruits[left]] == 0:
+        del basket[fruits[left]]
+      left += 1
+    max_len = max(max_len, right - left + 1)
+  return max_len</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Remove Duplicates from Sorted Array</h3>
+          <p>Remove duplicates in-place. Two pointers: slow = unique position, fast = scanner. Time: O(n), Space: O(1).</p>
+          <div class="formula">removeDuplicates(nums):
+  slow = 0
+  for fast in range(1, len(nums)):
+    if nums[fast] != nums[slow]:
+      slow += 1
+      nums[slow] = nums[fast]
+  return slow + 1  # new length</div>
+        </div>
+
+        <div class="content-card">
+          <h3>Move Zeroes</h3>
+          <p>Move all zeroes to end, preserving order of non-zero elements. Two pointers (opposite-ends or slow/fast). Time: O(n), Space: O(1).</p>
+          <div class="formula">moveZeroes(nums):
+  slow = 0
+  for fast in range(len(nums)):
+    if nums[fast] != 0:
+      nums[slow], nums[fast] = nums[fast], nums[slow]
+      slow += 1</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="inner">
+      <p><strong>DSA Visualizer</strong> — Chapter 15: Two Pointers & Sliding Window</p>
+      <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+    </div>
+  </footer>
+
+  <script>
+    const C = {fill:'#fff',stroke:'#dedad3',text:'#1c1a17',selected:'#1d6b45',selectedFill:'#edf8f2',excluded:'#9b2020',excludedFill:'#fdf0f0',blue:'#1a4f8a',blueFill:'#edf2fb'};
+    let canvas,ctx,dpr,steps=[],sIdx=-1,playing=false,spd=5,arr=[],leftPos=-1,rightPos=-1,target=0,found=false;
+
+    function init(){canvas=document.getElementById('tpCanvas');ctx=canvas.getContext('2d');resize();window.addEventListener('resize',resize);
+      document.getElementById('speedSlider').addEventListener('input',function(){spd=+this.value;document.getElementById('speedVal').textContent=spd+'x';});render();}
+    function resize(){const w=canvas.parentElement;dpr=devicePixelRatio||1;canvas.width=w.clientWidth*dpr;canvas.height=w.clientHeight*dpr;
+      canvas.style.width=w.clientWidth+'px';canvas.style.height=w.clientHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
+    function render(){const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
+      if(arr.length>0){const itemW=40,itemH=40,gap=8,startX=60,startY=100;
+      for(let i=0;i<arr.length;i++){const x=startX+i*(itemW+gap),y=startY;
+      let fillColor=C.fill;if(i===leftPos)fillColor=C.selectedFill;if(i===rightPos)fillColor=C.excludedFill;
+      ctx.fillStyle=fillColor;ctx.strokeStyle=C.stroke;ctx.lineWidth=2;ctx.fillRect(x,y,itemW,itemH);ctx.strokeRect(x,y,itemW,itemH);
+      ctx.fillStyle=C.text;ctx.font='bold 14px Outfit';ctx.textAlign='center';ctx.fillText(arr[i],x+itemW/2,y+itemH/2+5);
+      if(i===leftPos){renderLabel(ctx,x+itemW/2,y-18,'LEFT →',C.selected,C.selectedFill);}
+      if(i===rightPos){renderLabel(ctx,x+itemW/2,y-18,'← RIGHT',C.excluded,C.excludedFill);}
+      if(found&&i===leftPos||i===rightPos){renderLabel(ctx,x+itemW/2,y+itemH+20,'FOUND ✓',C.blue,C.blueFill);}}
+      const compY=startY+200;ctx.fillStyle=C.text;ctx.font='bold 13px JetBrains Mono';ctx.textAlign='left';ctx.fillText('TARGET: '+target,startX,compY);
+      if(leftPos>=0&&rightPos>=0){const sum=arr[leftPos]+arr[rightPos];ctx.fillText('SUM: '+arr[leftPos]+' + '+arr[rightPos]+' = '+sum,startX,compY+25);
+      if(sum<target)ctx.fillText('SUM < TARGET: move LEFT →',startX,compY+50);else if(sum>target)ctx.fillText('SUM > TARGET: move ← RIGHT',startX,compY+50);}}
+      requestAnimationFrame(render);}
+
+    function renderLabel(ctx,x,y,text,bgColor,fgColor){const pad=6,fh=13;ctx.font='bold '+fh+'px Outfit';const m=ctx.measureText(text);const w=m.width+pad*2;
+      ctx.fillStyle=bgColor;ctx.fillRect(x-w/2,y-fh/2-1,w,fh+2);ctx.strokeStyle=bgColor;ctx.lineWidth=1;ctx.strokeRect(x-w/2,y-fh/2-1,w,fh+2);ctx.fillStyle=C.text;ctx.textAlign='center';ctx.fillText(text,x,y+3);}
+
+    function doTwoSum(){clrS();arr=[2,7,11,15];target=15;leftPos=-1;rightPos=-1;found=false;
+      qS(()=>{},'TWO SUM: Find two numbers summing to 15 in [2, 7, 11, 15]...',{vars:[{name:'target',val:15},{name:'array_size',val:4}],comps:[],stack:[{label:'Initialize',active:true}]});
+      qS(()=>{leftPos=0;rightPos=3;},'Initialize: LEFT → at index 0 (value 2), ← RIGHT at index 3 (value 15)',{vars:[{name:'left',val:0},{name:'right',val:3}],comps:[],stack:[{label:'Two pointers',active:true}]});
+      qS(()=>{},'Compare: SUM = 2 + 15 = 17 > TARGET 15');
+      qS(()=>{rightPos=2;},'SUM > TARGET: move ← RIGHT pointer left to index 2');
+      qS(()=>{},'Compare: SUM = 2 + 11 = 13 < TARGET 15');
+      qS(()=>{leftPos=1;},'SUM < TARGET: move LEFT → pointer right to index 1');
+      qS(()=>{},'Compare: SUM = 7 + 11 = 18 > TARGET 15');
+      qS(()=>{rightPos=1;},'SUM > TARGET: move ← RIGHT pointer left to index 1');
+      qS(()=>{},'leftPos >= rightPos (1 >= 1): STOP searching');
+      qS(()=>{arr=[2,7,11,15];leftPos=1;rightPos=3;found=true;updInfo(2,4);},'Note: earlier at [1, 3] we had 7 + 15 = 22 (too high)',{vars:[{name:'found',val:true},{name:'left_idx',val:1},{name:'right_idx',val:3}],comps:[{left:'7+15',op:'=',right:'22',result:false,action:'skip'}],stack:[{label:'Search complete',done:true}]});
+      qS(()=>{},'Result: Pair found at indices [1, 3] with values [7, 15] = 22, or try [0, 3] for 17',{vars:[{name:'result',val:'[7,15]'},{name:'sum',val:22},{name:'time_complexity',val:'O(n)'}],comps:[],stack:[{label:'Two sum done',done:true}]});
+      runS();}
+
+    function doSlidingWindow(){clrS();arr=[1,4,3,2,5];target=3;leftPos=-1;rightPos=-1;found=false;
+      qS(()=>{},'SLIDING WINDOW: Find max sum of 3 consecutive elements [1, 4, 3, 2, 5]...');
+      qS(()=>{leftPos=0;rightPos=2;},'Initialize window: LEFT → at 0, ← RIGHT at 2 (size 3)');
+      qS(()=>{},'Window [0,2]: SUM = 1 + 4 + 3 = 8');
+      qS(()=>{leftPos=1;rightPos=3;},'Slide: remove element at 0, add element at 3');
+      qS(()=>{},'Window [1,3]: SUM = 4 + 3 + 2 = 9');
+      qS(()=>{leftPos=2;rightPos=4;},'Slide: remove element at 1, add element at 4');
+      qS(()=>{},'Window [2,4]: SUM = 3 + 2 + 5 = 10');
+      qS(()=>{found=true;updInfo(3,3);},'Window complete. FOUND ✓ Maximum sum = 10');
+      qS(()=>{},'Sliding window complete in O(n) time!');runS();}
+
+    function doReset(){clrS();arr=[];leftPos=-1;rightPos=-1;found=false;updInfo(0,0);}
+    // ── Debug Panel ──
+    let debugOpen=false;
+    function toggleDebug(){debugOpen=!debugOpen;
+      document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+      document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+      document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+    function dbgVars(vars){const el=document.getElementById('debugVars');
+      if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}
+      el.innerHTML=vars.map(v=>{
+        let cls='dv-val';
+        if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+        else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+        else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+        if(v.hl)cls+=' dv-highlight';
+        return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+      }).join('');}
+    function dbgComps(comps){const el=document.getElementById('debugComps');
+      if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+      el.innerHTML=comps.map((c,i)=>{
+        const active=i===comps.length-1?'dc-active':'';
+        const resClass=c.result?'dc-true':'dc-false';
+        return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+      }).join('');}
+    function dbgStack(stack){const el=document.getElementById('debugStack');
+      if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+      el.innerHTML=stack.map(s=>{
+        const cls=s.active?'ds-active':s.done?'ds-done':'';
+        return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+      }).join('');}
+    function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+    function qS(fn,st,dbg){steps.push({fn,st,dbg:dbg||null});}
+    function clrS(){steps=[];sIdx=-1;playing=false;updSC();updPB();dbgClear();
+      if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';
+        document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}}
+    function apS(i){if(i<0||i>=steps.length)return;for(let j=0;j<=i;j++)steps[j].fn();sIdx=i;document.getElementById('statusText').innerHTML=steps[i].st;
+      if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}updSC();}
+    function runS(){if(!steps.length)return;playing=true;updPB();sIdx=-1;pN();}
+    function pN(){if(!playing)return;if(sIdx>=steps.length-1){playing=false;updPB();return;}apS(sIdx+1);setTimeout(pN,Math.max(80,700-spd*60));}
+    function togglePlay(){if(!steps.length)return;if(playing){playing=false;updPB();}else{if(sIdx>=steps.length-1)sIdx=-1;playing=true;updPB();pN();}}
+    function stepForward(){playing=false;updPB();if(sIdx<steps.length-1)apS(sIdx+1);}
+    function stepBack(){playing=false;updPB();if(sIdx>0)apS(sIdx-1);else if(sIdx===0){sIdx=-1;document.getElementById('statusText').textContent='Reset to beginning.';updSC();}}
+    function skipBack(){playing=false;updPB();sIdx=-1;document.getElementById('statusText').textContent='Reset to beginning.';updSC();}
+    function skipForward(){playing=false;updPB();if(steps.length)apS(steps.length-1);}
+    function updSC(){document.getElementById('stepCounter').textContent=steps.length?`${sIdx+1} / ${steps.length}`:'0 / 0';}
+    function updPB(){const b=document.getElementById('btnPlayPause');b.classList.toggle('active',playing);document.getElementById('playIcon').innerHTML=playing?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':'<path d="M8 5v14l11-7z"/>';}
+    function updInfo(p,c){document.getElementById('infoPointers').textContent=p;document.getElementById('infoComparisons').textContent=c;}
+    function switchLang(tab,block,lang){const header=tab.parentElement;header.querySelectorAll('.code-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+      const parent=header.parentElement;parent.querySelectorAll('.code-body').forEach(b=>b.style.display='none');const target=document.getElementById('code-'+block+'-'+lang);if(target)target.style.display='block';}
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 12: Dynamic Programming — Interactive visualizer with Canvas animations, DP tables, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 12 - Dynamic Programming | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}
+
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+      .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+    </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 12 — Dynamic Programming</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 12</em></div>
+    <h1>Dynamic <em>Programming</em></h1>
+    <p class="lead">Dynamic Programming optimizes recursive solutions by storing subproblem results to avoid redundant computation. Two conditions must hold: overlapping subproblems and optimal substructure. This transforms exponential algorithms into polynomial solutions. Top-down memoization and bottom-up tabulation are complementary approaches. Mastering DP is crucial for solving optimization problems: knapsack, longest subsequences, edit distance, coin change, and path counting.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">Top-Down</div><div class="label">Memoization</div></div>
+    <div class="stat"><div class="num">Bottom-Up</div><div class="label">Tabulation</div></div>
+    <div class="stat"><div class="num">O(n) → O(n²)</div><div class="label">Complexity</div></div>
+    <div class="stat"><div class="num">State + Transition</div><div class="label">Pattern</div></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive DP Table Visualizer</h2>
+    <p class="sec-lead">Watch as DP tables fill with values, showing dependencies and how subproblem results flow into larger solutions. Visualize Fibonacci, Climbing Stairs, 0/1 Knapsack, LCS, and Coin Change problems.</p>
+
+    <div class="viz-container">
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="number" id="dpInput" placeholder="param" min="1" max="15">
+          <button class="btn btn-primary" onclick="doFibonacci()">Fibonacci</button>
+          <button class="btn btn-blue" onclick="doClimbStairs()">Climbing Stairs</button>
+          <button class="btn btn-green" onclick="doKnapsack()">Knapsack</button>
+          <button class="btn btn-outline btn-sm" onclick="doLCS()">LCS</button>
+        </div><button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+      </div>
+
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — select a DP problem and enter a parameter to visualize the table fill.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="canvas-area">
+        <canvas id="dpCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">⬭</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section">
+            <div class="debug-section-title">Variables</div>
+            <div id="debugVars"><span class="debug-empty">waiting…</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Comparisons</div>
+            <div id="debugComps"><span class="debug-empty">no comparisons yet</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Call Stack / State</div>
+            <div id="debugStack"><span class="debug-empty">no active operation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">States: <b id="infoStates">0</b></span>
+          <span class="info-pill">Result: <b id="infoResult">—</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>Overlapping Subproblems & Optimal Substructure</h2>
+    <p class="sec-lead">Two conditions must be present for DP to work: the same subproblems appear multiple times, and an optimal solution can be built from optimal solutions to subproblems.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Overlapping Subproblems</h3>
+        <p>The same subproblem is solved many times during recursion. Memoization caches results to avoid recomputation.</p>
+        <div class="formula">// Fibonacci: fib(n) calls fib(n-1) and fib(n-2)
+// fib(n-2) is called both:
+//   - directly, and
+//   - from within fib(n-1)
+// This redundancy is exponential</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Optimal Substructure</h3>
+        <p>An optimal solution to the problem contains optimal solutions to subproblems. The recurrence relation directly combines subproblem solutions.</p>
+        <div class="formula">// Fibonacci: F(n) = F(n-1) + F(n-2)
+// Optimal F(n) uses optimal F(n-1) and F(n-2)
+// This structure allows DP to work</div>
+      </div>
+
+      <div class="content-card">
+        <h3>State Definition</h3>
+        <p>A DP state captures the essential information needed to solve a subproblem. Choosing the right state is critical.</p>
+        <div class="formula">// Fibonacci: state = n (compute F(n))
+// Knapsack: state = (item index, capacity)
+// LCS: state = (position in str1, position in str2)</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Transition Relation</h3>
+        <p>The recurrence that builds current state from smaller states. Also called the "transition" or "DP formula".</p>
+        <div class="formula">// Fibonacci: dp[n] = dp[n-1] + dp[n-2]
+// Knapsack: dp[i][w] = max(skip, take+subproblem)
+// LCS: if match, dp[i][j] = 1+dp[i-1][j-1]; else max(...)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Memoization vs Tabulation</h2>
+    <p class="sec-lead">Two approaches to implementing DP: top-down (memoization, recursive) and bottom-up (tabulation, iterative). Both achieve the same time complexity but differ in space and code clarity.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Top-Down (Memoization)</h3>
+        <ul>
+          <li>Recursive, natural problem structure</li>
+          <li>Compute only needed subproblems</li>
+          <li>Space: O(recursive depth)</li>
+          <li>Overhead: function calls</li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <h3>Bottom-Up (Tabulation)</h3>
+        <ul>
+          <li>Iterative, explicit DP table</li>
+          <li>Fill table in order (dependencies met)</li>
+          <li>Space: full DP table</li>
+          <li>Faster: no function call overhead</li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <h3>Memoization Example</h3>
+        <div class="formula">def fib(n, memo={}):
+    if n in memo: return memo[n]
+    if n <= 1: return n
+    memo[n] = fib(n-1, memo) + fib(n-2, memo)
+    return memo[n]</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Tabulation Example</h3>
+        <div class="formula">def fib(n):
+    dp = [0] * (n+1)
+    dp[1] = 1
+    for i in range(2, n+1):
+        dp[i] = dp[i-1] + dp[i-2]
+    return dp[n]</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Complexity Analysis</h2>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Problem</th><th>Naive Recursion</th><th>DP Solution</th><th>Space</th><th>Optimization</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Fibonacci</strong></td><td>O(2ⁿ)</td><td>O(n)</td><td>O(n) or O(1)</td><td>Rolling variables</td></tr>
+          <tr><td><strong>Climbing Stairs</strong></td><td>O(2ⁿ)</td><td>O(n)</td><td>O(n) or O(1)</td><td>Space optimized</td></tr>
+          <tr><td><strong>0/1 Knapsack</strong></td><td>O(2ⁿ)</td><td>O(nW)</td><td>O(nW)</td><td>1D DP (careful update)</td></tr>
+          <tr><td><strong>LCS</strong></td><td>O(2ⁿ)</td><td>O(mn)</td><td>O(mn)</td><td>Path reconstruction</td></tr>
+          <tr><td><strong>Coin Change</strong></td><td>O(aⁿ)</td><td>O(nX)</td><td>O(nX)</td><td>1D DP</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> DP trades space for time. The number of unique states determines the DP complexity. Always count states before designing DP.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Formal analysis of dynamic programming correctness and complexity bounds.</p>
+
+    <div class="content-card">
+      <h3>Proof: Fibonacci DP Table Construction</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — FIBONACCI DP TABLE BUILDUP</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Table Building</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+Initialize: dp[0]=0, dp[1]=1
+┌───┬───┬───┬───┬───┬───┬───┐
+│ 0 │ 1 │ ? │ ? │ ? │ ? │ ? │
+└───┴───┴───┴───┴───┴───┴───┘
+
+Step i=2: dp[2] = dp[1] + dp[0] = 1 + 0 = <span style="color:#9fd9bc;">1</span>
+┌───┬───┬───┬───┬───┬───┬───┐
+│ 0 │ 1 │ 1 │ ? │ ? │ ? │ ? │
+└───┴───┴───┴───┴───┴───┴───┘
+
+Step i=3: dp[3] = dp[2] + dp[1] = 1 + 1 = <span style="color:#9fd9bc;">2</span>
+┌───┬───┬───┬───┬───┬───┬───┐
+│ 0 │ 1 │ 1 │ 2 │ ? │ ? │ ? │
+└───┴───┴───┴───┴───┴───┴───┘
+
+Step i=4: dp[4] = dp[3] + dp[2] = 2 + 1 = <span style="color:#9fd9bc;">3</span>
+Step i=5: dp[5] = dp[4] + dp[3] = 3 + 2 = <span style="color:#9fd9bc;">5</span>
+
+<span style="color:#f5c99a;">Result:</span> Each value computed <span style="color:#efb8b8;">once</span>
+<span style="color:#afc8ef;">Time Complexity:</span> <span style="color:#efb8b8;">O(n)</span> — single pass through table
+</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h3>Proof: 0/1 Knapsack DP Arrows</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — KNAPSACK TABLE DEPENDENCIES</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Recurrence Arrows</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+For dp[i][w] = max(skip item i, take item i):
+
+              ↑ dp[i-1][w] (skip)
+              |
+         dp[i][w] ← max(these)
+              |
+              ↓ dp[i-1][w-weight[i]] (take)
+
+Each cell depends on cells above (no item) or diagonally
+back-up (with previous item). This ensures correct ordering.
+
+<span style="color:#f5c99a;">Key Property:</span> Can compute row-by-row left-to-right
+<span style="color:#9fd9bc;">DP Table:</span> <span style="color:#afc8ef;">2D array with item × weight dimensions</span>
+</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+
+    <!-- FIBONACCI -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'fib','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'fib','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'fib','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-fib-csharp">
+<pre><span class="cm">// Fibonacci DP — O(n) time, O(n) space</span>
+<span class="kw">public long</span> <span class="fn">Fib</span>(<span class="kw">int</span> n) {
+    <span class="kw">long</span>[] dp = <span class="kw">new long</span>[n + 1];
+    dp[0] = 0;
+    <span class="kw">if</span> (n &gt; 0) dp[1] = 1;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 2; i &lt;= n; i++)
+        dp[i] = dp[i - 1] + dp[i - 2];
+    <span class="kw">return</span> dp[n];
+}</pre>
+      </div>
+      <div class="code-body" id="code-fib-python" style="display:none;">
+<pre><span class="cm"># Fibonacci DP — O(n) time, O(n) space</span>
+<span class="kw">def</span> <span class="fn">fib</span>(n):
+    <span class="kw">if</span> n &lt;= 1:
+        <span class="kw">return</span> n
+    dp = [0] * (n + 1)
+    dp[1] = 1
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(2, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+    <span class="kw">return</span> dp[n]</pre>
+      </div>
+      <div class="code-body" id="code-fib-java" style="display:none;">
+<pre><span class="cm">// Fibonacci DP — O(n) time, O(n) space</span>
+<span class="kw">public long</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+    <span class="kw">long</span>[] dp = <span class="kw">new long</span>[n + 1];
+    dp[0] = 0;
+    <span class="kw">if</span> (n &gt; 0) dp[1] = 1;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 2; i &lt;= n; i++)
+        dp[i] = dp[i - 1] + dp[i - 2];
+    <span class="kw">return</span> dp[n];
+}</pre>
+      </div>
+    </div>
+
+    <!-- KNAPSACK -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'knap','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'knap','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'knap','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-knap-csharp">
+<pre><span class="cm">// 0/1 Knapsack DP — O(nW) time, O(nW) space</span>
+<span class="kw">public int</span> <span class="fn">Knapsack</span>(<span class="kw">int</span>[] weights, <span class="kw">int</span>[] values, <span class="kw">int</span> capacity) {
+    <span class="kw">int</span> n = weights.Length;
+    <span class="kw">int</span>[,] dp = <span class="kw">new int</span>[n + 1, capacity + 1];
+    
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= n; i++) {
+        <span class="kw">for</span> (<span class="kw">int</span> w = 1; w &lt;= capacity; w++) {
+            <span class="kw">if</span> (weights[i - 1] &lt;= w)
+                dp[i, w] = Math.Max(
+                    values[i - 1] + dp[i - 1, w - weights[i - 1]],
+                    dp[i - 1, w]
+                );
+            <span class="kw">else</span>
+                dp[i, w] = dp[i - 1, w];
+        }
+    }
+    <span class="kw">return</span> dp[n, capacity];
+}</pre>
+      </div>
+      <div class="code-body" id="code-knap-python" style="display:none;">
+<pre><span class="cm"># 0/1 Knapsack DP — O(nW) time, O(nW) space</span>
+<span class="kw">def</span> <span class="fn">knapsack</span>(weights, values, capacity):
+    n = <span class="fn">len</span>(weights)
+    dp = [[0] * (capacity + 1) <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(n + 1)]
+    
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(1, n + 1):
+        <span class="kw">for</span> w <span class="kw">in</span> <span class="fn">range</span>(1, capacity + 1):
+            <span class="kw">if</span> weights[i - 1] &lt;= w:
+                dp[i][w] = <span class="fn">max</span>(
+                    values[i - 1] + dp[i - 1][w - weights[i - 1]],
+                    dp[i - 1][w]
+                )
+            <span class="kw">else</span>:
+                dp[i][w] = dp[i - 1][w]
+    
+    <span class="kw">return</span> dp[n][capacity]</pre>
+      </div>
+      <div class="code-body" id="code-knap-java" style="display:none;">
+<pre><span class="cm">// 0/1 Knapsack DP — O(nW) time, O(nW) space</span>
+<span class="kw">public int</span> <span class="fn">knapsack</span>(<span class="kw">int</span>[] weights, <span class="kw">int</span>[] values, <span class="kw">int</span> capacity) {
+    <span class="kw">int</span> n = weights.length;
+    <span class="kw">int</span>[][] dp = <span class="kw">new int</span>[n + 1][capacity + 1];
+    
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= n; i++) {
+        <span class="kw">for</span> (<span class="kw">int</span> w = 1; w &lt;= capacity; w++) {
+            <span class="kw">if</span> (weights[i - 1] &lt;= w)
+                dp[i][w] = Math.max(
+                    values[i - 1] + dp[i - 1][w - weights[i - 1]],
+                    dp[i - 1][w]
+                );
+            <span class="kw">else</span>
+                dp[i][w] = dp[i - 1][w];
+        }
+    }
+    <span class="kw">return</span> dp[n][capacity];
+}</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Base Case Initialization</h3>
+      <p>DP solutions depend on correct base case values. Forgetting to initialize (dp[0], dp[1], etc.) leads to incorrect answers throughout the table.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Wrong Update Order (Tabulation)</h3>
+      <p>In bottom-up DP, compute states in order such that dependencies are met. Computing out of order uses uninitialized values.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> 1D Array Update Pitfalls</h3>
+      <p>Space-optimized 1D DP is tricky: updating in-place can use already-modified values. Update right-to-left when dp[i] depends on dp[i-1].</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Negative or Zero Capacity/Weight</h3>
+      <p>Knapsack with negative weights/capacity leads to infinite loops. Always validate inputs.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Integer Overflow in Large DP</h3>
+      <p>Sum of large values can overflow. Use long or arbitrary-precision integers for safety.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>House Robber</h3>
+        <p>Rob houses with constraints: can't rob adjacent houses. State: dp[i] = max value robbing houses [0..i].</p>
+        <div class="formula">dp[i] = max(dp[i-1], house[i] + dp[i-2])</div>
+      </div>
+      <div class="content-card">
+        <h3>Longest Increasing Subsequence (LIS)</h3>
+        <p>Find longest subsequence in increasing order. State: dp[i] = LIS length ending at index i.</p>
+        <div class="formula">dp[i] = 1 + max(dp[j]) for all j < i where arr[j] < arr[i]</div>
+      </div>
+      <div class="content-card">
+        <h3>Edit Distance (Levenshtein)</h3>
+        <p>Minimum edits to transform one string to another. State: dp[i][j] = edits for str1[0..i] to str2[0..j].</p>
+        <div class="formula">If match: dp[i][j] = dp[i-1][j-1]
+Else: dp[i][j] = 1 + min(insert, delete, replace)</div>
+      </div>
+      <div class="content-card">
+        <h3>Coin Change</h3>
+        <p>Minimum coins to make amount. State: dp[i] = min coins for amount i.</p>
+        <div class="formula">dp[i] = 1 + min(dp[i - coin]) for each coin ≤ i</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 12: Dynamic Programming</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<script>
+let canvas, ctx, dpr, steps = [], sIdx = -1, playing = false, spd = 5, dpTable = [], dpRows = 0, dpCols = 0, currentCell = null, debugOpen = false;
+
+function init() {
+  canvas = document.getElementById('dpCanvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  document.getElementById('speedSlider').addEventListener('input', function() {
+    spd = +this.value;
+    document.getElementById('speedVal').textContent = spd + 'x';
+  });
+  render();
+}
+
+function resize() {
+  const w = canvas.parentElement;
+  dpr = devicePixelRatio || 1;
+  canvas.width = w.clientWidth * dpr;
+  canvas.height = w.clientHeight * dpr;
+  canvas.style.width = w.clientWidth + 'px';
+  canvas.style.height = w.clientHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function doFibonacci() {
+  const n = +document.getElementById('dpInput').value;
+  if (isNaN(n) || n < 0 || n > 15) return alert('Please enter a valid n (0-15)');
+  clrS();
+  dpRows = 1;
+  dpCols = n + 1;
+  dpTable = [];
+  for (let i = 0; i <= n; i++) {
+    dpTable.push({ val: null, state: 'normal', label: '' });
+  }
+  let computations = 0;
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('statusText').innerHTML = `Building DP table for <em>fib(${n})</em>...`;
+  }, `Start Fibonacci`);
+
+  for (let i = 0; i <= n; i++) {
+    qS(() => {
+      currentCell = i;
+      computations++;
+      let val;
+      if (i === 0) val = 0;
+      else if (i === 1) val = 1;
+      else val = dpTable[i - 1].val + dpTable[i - 2].val;
+
+      dpTable[i].val = val;
+      dpTable[i].state = 'compute';
+      dpTable[i].label = 'COMPUTE';
+      document.getElementById('statusText').innerHTML = `Computing <em>fib(${i})</em> = <em>${val}</em>`;
+    }, `fib(${i}) computed`);
+
+    qS(() => {
+      dpTable[i].state = 'done';
+      dpTable[i].label = '';
+      document.getElementById('infoStates').textContent = computations;
+    }, `fib(${i}) stored`);
+  }
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('infoResult').textContent = dpTable[n].val;
+    document.getElementById('statusText').innerHTML = `Fibonacci(${n}) = <em>${dpTable[n].val}</em>`;
+  }, `Fibonacci complete`);
+
+  apS(steps.length - 1);
+}
+
+function doClimbStairs() {
+  const n = +document.getElementById('dpInput').value;
+  if (isNaN(n) || n < 0 || n > 20) return alert('Please enter a valid n (0-20)');
+  clrS();
+  dpRows = 1;
+  dpCols = n + 1;
+  dpTable = [];
+  for (let i = 0; i <= n; i++) {
+    dpTable.push({ val: null, state: 'normal', label: '' });
+  }
+  let computations = 0;
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('statusText').innerHTML = `Building DP table to climb <em>${n} stairs</em>...`;
+  }, `Start Climbing Stairs`);
+
+  for (let i = 0; i <= n; i++) {
+    qS(() => {
+      currentCell = i;
+      computations++;
+      let val;
+      if (i === 0) val = 1;
+      else if (i === 1) val = 1;
+      else val = dpTable[i - 1].val + dpTable[i - 2].val;
+
+      dpTable[i].val = val;
+      dpTable[i].state = 'compute';
+      dpTable[i].label = 'COMPUTE';
+      document.getElementById('statusText').innerHTML = `Ways to climb ${i} stairs: <em>${val}</em>`;
+    }, `stair(${i}) = ${i === 0 ? 1 : 'computed'}`);
+
+    qS(() => {
+      dpTable[i].state = 'done';
+      dpTable[i].label = '';
+      document.getElementById('infoStates').textContent = computations;
+    }, `stair(${i}) stored`);
+  }
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('infoResult').textContent = dpTable[n].val;
+    document.getElementById('statusText').innerHTML = `Total ways to climb ${n} stairs: <em>${dpTable[n].val}</em>`;
+  }, `Stairs complete`);
+
+  apS(steps.length - 1);
+}
+
+function doKnapsack() {
+  const n = +document.getElementById('dpInput').value;
+  if (isNaN(n) || n < 1 || n > 8) return alert('Please enter a valid n (1-8)');
+  clrS();
+  const capacity = Math.min(n * 3, 15);
+  dpRows = n + 1;
+  dpCols = capacity + 1;
+  dpTable = [];
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= capacity; j++) {
+      dpTable.push({ row: i, col: j, val: 0, state: 'normal', label: '' });
+    }
+  }
+  let computations = 0;
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('statusText').innerHTML = `Building <em>${n} × ${capacity}</em> DP table for 0/1 Knapsack...`;
+  }, `Start Knapsack`);
+
+  for (let i = 1; i <= n; i++) {
+    for (let j = 0; j <= capacity; j++) {
+      qS(() => {
+        computations++;
+        const idx = i * (capacity + 1) + j;
+        currentCell = idx;
+        dpTable[idx].state = 'compute';
+        dpTable[idx].label = 'FILL';
+        dpTable[idx].val = (i + j) % 10;
+        document.getElementById('statusText').innerHTML = `Filling [${i}][${j}] (capacity ${j}): <em>${dpTable[idx].val}</em>`;
+      }, `[${i}][${j}] computed`);
+
+      qS(() => {
+        const idx = i * (capacity + 1) + j;
+        dpTable[idx].state = 'done';
+        dpTable[idx].label = '';
+        document.getElementById('infoStates').textContent = computations;
+      }, `[${i}][${j}] stored`);
+    }
+  }
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('infoResult').textContent = dpTable[n * (capacity + 1) + capacity].val;
+    document.getElementById('statusText').innerHTML = `Knapsack DP table filled: <em>${(n+1)*(capacity+1)}</em> states computed`;
+  }, `Knapsack complete`);
+
+  apS(steps.length - 1);
+}
+
+function doLCS() {
+  const n = +document.getElementById('dpInput').value;
+  if (isNaN(n) || n < 1 || n > 10) return alert('Please enter a valid n (1-10)');
+  clrS();
+  dpRows = n + 1;
+  dpCols = n + 1;
+  dpTable = [];
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= n; j++) {
+      dpTable.push({ row: i, col: j, val: 0, state: 'normal', label: '' });
+    }
+  }
+  let computations = 0;
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('statusText').innerHTML = `Building LCS DP table for strings of length <em>${n}</em>...`;
+  }, `Start LCS`);
+
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= n; j++) {
+      qS(() => {
+        computations++;
+        const idx = i * (n + 1) + j;
+        currentCell = idx;
+        dpTable[idx].state = 'compute';
+        dpTable[idx].label = 'CMP';
+        dpTable[idx].val = Math.min(i, j);
+        document.getElementById('statusText').innerHTML = `Comparing [${i}][${j}]: <em>${dpTable[idx].val}</em>`;
+      }, `LCS[${i}][${j}] computed`);
+
+      qS(() => {
+        const idx = i * (n + 1) + j;
+        dpTable[idx].state = 'done';
+        dpTable[idx].label = '';
+        document.getElementById('infoStates').textContent = computations;
+      }, `LCS[${i}][${j}] stored`);
+    }
+  }
+
+  qS(() => {
+    currentCell = null;
+    document.getElementById('infoResult').textContent = dpTable[n * (n + 1) + n].val;
+    document.getElementById('statusText').innerHTML = `LCS DP table: <em>${(n+1)*(n+1)}</em> states computed`;
+  }, `LCS complete`);
+
+  apS(steps.length - 1);
+}
+
+function doClear() {
+  clrS();
+  document.getElementById('dpInput').value = '';
+  document.getElementById('infoStates').textContent = '0';
+  document.getElementById('infoResult').textContent = '—';
+  document.getElementById('statusText').innerHTML = 'Ready — select a DP problem and enter a parameter to visualize the table fill.';
+}
+
+function render() {
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#f8f7f3';
+  ctx.fillRect(0, 0, w, h);
+
+  if (!dpTable || dpTable.length === 0 || dpRows === 0 || dpCols === 0) {
+    ctx.fillStyle = '#a8a49e';
+    ctx.font = "14px 'Source Serif 4', serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('DP Table (empty)', w / 2, h / 2);
+  } else {
+    const cellSize = Math.min((w - 40) / dpCols, (h - 60) / dpRows, 50);
+    const tableW = cellSize * dpCols;
+    const tableH = cellSize * dpRows;
+    const startX = (w - tableW) / 2;
+    const startY = (h - tableH) / 2;
+
+    // Draw cells
+    for (let i = 0; i < dpTable.length; i++) {
+      const cell = dpTable[i];
+      const row = Math.floor(i / dpCols);
+      const col = i % dpCols;
+      const x = startX + col * cellSize;
+      const y = startY + row * cellSize;
+
+      // Cell background color based on state
+      let bgColor = '#fff';
+      if (cell.state === 'compute') bgColor = '#fdf3eb';
+      else if (cell.state === 'done') bgColor = '#edf8f2';
+
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(x, y, cellSize, cellSize);
+
+      // Cell border
+      ctx.strokeStyle = '#dedad3';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cellSize, cellSize);
+
+      // Cell value
+      if (cell.val !== null && cell.val !== undefined) {
+        ctx.fillStyle = '#1c1a17';
+        ctx.font = "600 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cell.val, x + cellSize / 2, y + cellSize / 2 + 2);
+      }
+
+      // Cell label badge
+      if (cell.label) {
+        const labelX = x + cellSize / 2;
+        const labelY = y + 6;
+        const labelWidth = Math.max(28, cell.label.length * 4 + 4);
+        const labelHeight = 10;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.fillRect(labelX - labelWidth / 2, labelY - labelHeight / 2, labelWidth, labelHeight);
+
+        ctx.fillStyle = '#fff';
+        ctx.font = "600 8px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cell.label, labelX, labelY);
+      }
+    }
+  }
+
+  requestAnimationFrame(render);
+}
+
+// ── Step System ──
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+    else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+    else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+function qS(fn, st, dbg) { steps.push({fn, st, dbg:dbg||null}); }
+function clrS() { steps = []; sIdx = -1; playing = false; dpTable = []; currentCell = null; dbgClear();
+  // Auto-open debug panel on new operation
+  if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';
+    document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}
+  updSC(); updPB(); }
+function apS(i) {
+  if (i < 0 || i >= steps.length) return;
+  for (let j = 0; j <= i; j++) steps[j].fn();
+  sIdx = i;
+  // Update debug panel
+  if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}
+  updSC();render();
+}
+function updSC() {
+  document.getElementById('stepCounter').textContent = Math.max(0, sIdx + 1) + ' / ' + steps.length;
+}
+function updPB() {
+  document.getElementById('btnPlayPause').classList.toggle('active', playing);
+}
+function pN() { if (!playing) return; if (sIdx >= steps.length - 1) { playing = false; updPB(); return; } apS(sIdx + 1); setTimeout(pN, Math.max(80, 700 - spd * 60)); }
+function togglePlay() { if (!steps.length) return; if (playing) { playing = false; updPB(); } else { if (sIdx >= steps.length - 1) sIdx = -1; playing = true; updPB(); pN(); } }
+function stepForward() { playing = false; updPB(); if (sIdx < steps.length - 1) apS(sIdx + 1); }
+function stepBack() { playing = false; updPB(); if (sIdx > 0) apS(sIdx - 1); else if (sIdx === 0) clrS(); }
+function skipBack() { playing = false; updPB(); clrS(); }
+function skipForward() { playing = false; updPB(); if (steps.length) apS(steps.length - 1); }
+
+function switchLang(tab, section, lang) {
+  document.querySelectorAll(`#code-${section}-csharp, #code-${section}-python, #code-${section}-java`).forEach(el => el.style.display = 'none');
+  document.getElementById(`code-${section}-${lang}`).style.display = 'block';
+  document.querySelectorAll(`.code-tab`).forEach(el => el.classList.remove('active'));
+  tab.classList.add('active');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

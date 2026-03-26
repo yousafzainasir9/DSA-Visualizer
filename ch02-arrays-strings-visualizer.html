@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 02: Arrays & Strings — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 02 - Arrays &amp; Strings | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    /* ── PAGE LAYOUT ── */
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+
+    /* ── HERO ── */
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    /* ── STATS ── */
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    /* ── SECTION ── */
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    /* ── VISUALIZER CONTAINER ── */
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;
+      font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+
+    /* ── STATUS + PLAYBACK ── */
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    /* ── CANVAS ── */
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    /* ── SPEED SLIDER ── */
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    /* ── CODE BLOCK ── */
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;
+      color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}.code-body .hl{background:rgba(201,107,30,.15);display:inline-block;width:100%;padding:0 4px;margin:0 -4px;border-radius:3px;}
+
+    /* ── CONTENT CARDS ── */
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    /* ── GRID ── */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    /* ── COMPLEXITY TABLE ── */
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;
+      text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    /* ── EDGE CASE BADGES ── */
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+      padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    /* ── FOOTER ── */
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+  .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 02 — Arrays &amp; Strings</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 02</em></div>
+    <h1>Arrays &amp; <em>Strings</em></h1>
+    <p class="lead">Arrays and strings are the fundamental contiguous data structures that underpin nearly every algorithm. Arrays provide O(1) random access and cache-friendly sequential processing; strings extend this with character-specific operations. Understanding their memory layout, mutability constraints, and pointer manipulation techniques is essential for solving problems efficiently and passing technical interviews.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">O(1)</div><div class="label">Access</div></div>
+    <div class="stat"><div class="num">O(n)</div><div class="label">Search</div></div>
+    <div class="stat"><div class="num">O(n)</div><div class="label">Insert</div></div>
+    <div class="stat"><div class="num">O(n)</div><div class="label">Space</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 01 — Interactive Visualizer              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive Array Visualizer</h2>
+    <p class="sec-lead">Build and manipulate arrays in real-time. Watch as elements shift during insertions and deletions, trace linear search through indices, and see two-pointer and sliding window techniques at work.</p>
+
+    <div class="viz-container">
+      <!-- TOOLBAR -->
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="number" id="insertIdx" placeholder="Index" min="0" max="20">
+          <input type="number" id="insertVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-primary" onclick="doInsert()">Insert</button>
+        </div>
+        <div class="input-group">
+          <input type="number" id="deleteIdx" placeholder="Index" min="0" max="20">
+          <button class="btn btn-red" onclick="doDelete()">Delete</button>
+        </div>
+        <div class="input-group">
+          <input type="number" id="searchVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-blue" onclick="doSearch()">Search</button>
+        </div><button class="btn btn-outline btn-sm" onclick="doTwoPointer()">Two-Pointer</button>
+        <button class="btn btn-outline btn-sm" onclick="doSlidingWindow()">Sliding Window</button>
+        <button class="btn btn-green btn-sm" onclick="doRandom()">Random Array</button>
+        <button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+      </div>
+
+      <!-- STATUS + PLAYBACK -->
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — insert elements or generate a random array to begin.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-area">
+        <canvas id="arrayCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">�●</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section"><div class="debug-section-title">Variables</div><div id="debugVars"><span class="debug-empty">waiting…</span></div></div>
+          <div class="debug-section"><div class="debug-section-title">Comparisons</div><div id="debugComps"><span class="debug-empty">no comparisons yet</span></div></div>
+          <div class="debug-section"><div class="debug-section-title">Call Stack / State</div><div id="debugStack"><span class="debug-empty">no active operation</span></div></div>
+        </div>
+      </div>
+
+      <!-- FOOTER BAR -->
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Length: <b id="infoLength">0</b></span>
+          <span class="info-pill">Capacity: <b id="infoCapacity">0</b></span>
+          <span class="info-pill">Operations: <b id="infoOps">0</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 02 — How Arrays Work                    -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>How Arrays & Strings Work</h2>
+    <p class="sec-lead">Arrays are contiguous blocks of memory where each element occupies a fixed size. Strings are character arrays with immutability constraints. Understanding their memory layout unlocks O(1) access and reveals the true cost of mutations.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Contiguous Memory Layout</h3>
+        <p>Arrays allocate a single contiguous block of memory. The address of element at index <strong>i</strong> is computed as:</p>
+        <div class="formula">address(i) = base_address + i × element_size</div>
+        <p>This enables O(1) random access: no iteration needed, just a single arithmetic operation and one memory load. Cache locality is excellent because adjacent elements live nearby in RAM.</p>
+      </div>
+
+      <div class="content-card">
+        <h3>Static vs Dynamic Arrays</h3>
+        <p><strong>Static arrays</strong> have fixed size known at compile-time. <strong>Dynamic arrays</strong> (vectors, lists) grow by allocating larger blocks and copying elements. When capacity is exceeded, typical implementations double the size, achieving amortized O(1) insertion.</p>
+        <div class="formula">capacity_after_k_insertions = 2^(⌈log₂(k+1)⌉)</div>
+      </div>
+
+      <div class="content-card">
+        <h3>String Immutability</h3>
+        <p>In Java and Python, strings are immutable — operations like concatenation or modification create new string objects. This enables interning (sharing identical strings) and thread-safety, but forces O(n) cost for each mutation. Mutable alternatives (StringBuilder, list) exist for frequent updates.</p>
+      </div>
+
+      <div class="content-card">
+        <h3>Character Encoding</h3>
+        <p>Characters are encoded as bytes (ASCII, UTF-8, UTF-16). ASCII uses 1 byte per character (0–127). UTF-8 is variable-length (1–4 bytes). UTF-16 uses 2–4 bytes. Always consider encoding when computing string length, iterating characters, or validating Unicode.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 03 — Operations & Complexity             -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Operations &amp; Complexity Analysis</h2>
+    <p class="sec-lead">Array operations vary dramatically in cost. Access is instant; search requires iteration; insertion forces shifting; and dynamic resizing involves copying all elements.</p>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Operation</th><th>Time Complexity</th><th>Space Complexity</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Access arr[i]</strong></td><td>O(1)</td><td>O(1)</td><td>Direct address calculation</td></tr>
+          <tr><td><strong>Search (Linear)</strong></td><td>O(n)</td><td>O(1)</td><td>Iterate from start to end</td></tr>
+          <tr><td><strong>Search (Binary)</strong></td><td>O(log n)</td><td>O(1)</td><td>Requires sorted array</td></tr>
+          <tr><td><strong>Insert at front</strong></td><td>O(n)</td><td>O(n)</td><td>Shift all elements right</td></tr>
+          <tr><td><strong>Insert at end (dynamic)</strong></td><td>O(1) amortized</td><td>O(n)</td><td>May trigger reallocation</td></tr>
+          <tr><td><strong>Delete at index</strong></td><td>O(n)</td><td>O(1)</td><td>Shift remaining elements left</td></tr>
+          <tr><td><strong>Two-Pointer traverse</strong></td><td>O(n)</td><td>O(1)</td><td>Single pass from ends</td></tr>
+          <tr><td><strong>Sliding Window</strong></td><td>O(n)</td><td>O(k)</td><td>k = window size</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> Mutations (insert, delete) are expensive because they require shifting. Read-heavy workloads (access, search) are efficient. Pointer-based techniques (two-pointer, sliding window) solve many problems in one pass.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 04 — Mathematical Proofs                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Rigorous analysis of array performance and properties provides the foundation for algorithm design.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — Array Access is O(1)</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Direct Address Computation</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">MEMORY LAYOUT (contiguous blocks):</span>
+
+  Base Address: B = 0x1000
+  Element Size: s = 4 bytes
+  
+  ┌─────────────────────────────────────────┐
+  │ arr[0]  │ arr[1]  │ arr[2]  │ arr[3]  │
+  │  0x1000 │ 0x1004  │ 0x1008  │ 0x100C  │
+  └─────────────────────────────────────────┘
+  
+<span style="color:#f5c99a;">ADDRESS FORMULA (constant-time):</span>
+
+  addr(arr[i]) = <span style="color:#afc8ef;">B</span> + <span style="color:#efb8b8;">i × s</span>
+  
+  For arr[2]:  0x1000 + 2×4 = <span style="color:#9fd9bc;">0x1008</span>  ✓
+  For arr[10]: 0x1000 + 10×4 = <span style="color:#9fd9bc;">0x1028</span> ✓
+
+<span style="color:#f5c99a;">OPERATIONS (all O(1)):</span>
+  • Multiplication (i × s)  → 1 CPU cycle
+  • Addition (B + result)   → 1 CPU cycle  
+  • Memory read/write       → 1 RAM access
+
+<span style="color:#9fd9bc;">Total: 3 operations, independent of array size n</span>
+<span style="color:#9fd9bc;">Result: Array access is O(1) ✓</span>
+</pre>
+      </div>
+    </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 05 — Implementation                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Core array operations and string manipulation in multiple languages.</p>
+
+    <!-- INSERT -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'insert','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-insert-csharp">
+<pre><span class="cm">// Insert a value at a given index (shift elements right)</span>
+<span class="kw">public void</span> <span class="fn">InsertAt</span>(<span class="kw">int</span>[] arr, <span class="kw">ref int</span> len, <span class="kw">int</span> idx, <span class="kw">int</span> val) {
+    <span class="kw">if</span> (idx &lt; 0 || idx &gt; len) <span class="kw">throw new</span> IndexOutOfRangeException();
+    <span class="cm">// Shift elements [idx, len-1] to the right</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = len; i &gt; idx; i--)
+        arr[i] = arr[i - 1];
+    arr[idx] = val;
+    len++;                          <span class="cm">// Increment length</span>
+}
+
+<span class="cm">// Delete element at index (shift elements left)</span>
+<span class="kw">public void</span> <span class="fn">DeleteAt</span>(<span class="kw">int</span>[] arr, <span class="kw">ref int</span> len, <span class="kw">int</span> idx) {
+    <span class="kw">if</span> (idx &lt; 0 || idx &gt;= len) <span class="kw">throw new</span> IndexOutOfRangeException();
+    <span class="cm">// Shift elements [idx+1, len-1] to the left</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = idx; i &lt; len - 1; i++)
+        arr[i] = arr[i + 1];
+    len--;                          <span class="cm">// Decrement length</span>
+}</pre>
+      </div>
+      <div class="code-body" id="code-insert-python" style="display:none;">
+<pre><span class="cm"># Insert a value at a given index (shift elements right)</span>
+<span class="kw">def</span> <span class="fn">insert_at</span>(arr, idx, val):
+    <span class="kw">if</span> idx &lt; 0 <span class="kw">or</span> idx &gt; <span class="fn">len</span>(arr):
+        <span class="kw">raise</span> IndexError(<span class="str">"Index out of range"</span>)
+    arr.insert(idx, val)            <span class="cm"># Python list.insert() shifts automatically</span>
+
+<span class="cm"># Delete element at index (shift elements left)</span>
+<span class="kw">def</span> <span class="fn">delete_at</span>(arr, idx):
+    <span class="kw">if</span> idx &lt; 0 <span class="kw">or</span> idx &gt;= <span class="fn">len</span>(arr):
+        <span class="kw">raise</span> IndexError(<span class="str">"Index out of range"</span>)
+    arr.pop(idx)                    <span class="cm"># Python list.pop() shifts automatically</span>
+
+<span class="cm"># Linear search</span>
+<span class="kw">def</span> <span class="fn">linear_search</span>(arr, target):
+    <span class="kw">for</span> i, val <span class="kw">in</span> <span class="fn">enumerate</span>(arr):
+        <span class="kw">if</span> val == target:
+            <span class="kw">return</span> i
+    <span class="kw">return</span> -1                      <span class="cm"># Not found</span></pre>
+      </div>
+      <div class="code-body" id="code-insert-java" style="display:none;">
+<pre><span class="cm">// Insert a value at a given index (shift elements right)</span>
+<span class="kw">public void</span> <span class="fn">insertAt</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> len, <span class="kw">int</span> idx, <span class="kw">int</span> val) {
+    <span class="kw">if</span> (idx &lt; 0 || idx &gt; len)
+        <span class="kw">throw new</span> IndexOutOfBoundsException();
+    <span class="cm">// Shift elements [idx, len-1] to the right</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = len; i &gt; idx; i--)
+        arr[i] = arr[i - 1];
+    arr[idx] = val;
+}
+
+<span class="cm">// Delete element at index (shift elements left)</span>
+<span class="kw">public void</span> <span class="fn">deleteAt</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> len, <span class="kw">int</span> idx) {
+    <span class="kw">if</span> (idx &lt; 0 || idx &gt;= len)
+        <span class="kw">throw new</span> IndexOutOfBoundsException();
+    <span class="cm">// Shift elements [idx+1, len-1] to the left</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = idx; i &lt; len - 1; i++)
+        arr[i] = arr[i + 1];
+}</pre>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'search','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'search','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'search','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-search-csharp">
+<pre><span class="cm">// Linear search — O(n) time, O(1) space</span>
+<span class="kw">public int</span> <span class="fn">LinearSearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; arr.Length; i++) {
+        <span class="kw">if</span> (arr[i] == target)
+            <span class="kw">return</span> i;                      <span class="cm">// Found at index i</span>
+    }
+    <span class="kw">return</span> -1;                        <span class="cm">// Not found</span>
+}
+
+<span class="cm">// Binary search (requires sorted array) — O(log n)</span>
+<span class="kw">public int</span> <span class="fn">BinarySearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">int</span> left = 0, right = arr.Length - 1;
+    <span class="kw">while</span> (left &lt;= right) {
+        <span class="kw">int</span> mid = left + (right - left) / 2;
+        <span class="kw">if</span> (arr[mid] == target) <span class="kw">return</span> mid;
+        <span class="kw">if</span> (arr[mid] &lt; target) left = mid + 1;
+        <span class="kw">else</span> right = mid - 1;
+    }
+    <span class="kw">return</span> -1;
+}</pre>
+      </div>
+      <div class="code-body" id="code-search-python" style="display:none;">
+<pre><span class="cm"># Linear search — O(n) time, O(1) space</span>
+<span class="kw">def</span> <span class="fn">linear_search</span>(arr, target):
+    <span class="kw">for</span> i, val <span class="kw">in</span> <span class="fn">enumerate</span>(arr):
+        <span class="kw">if</span> val == target:
+            <span class="kw">return</span> i
+    <span class="kw">return</span> -1
+
+<span class="cm"># Binary search (requires sorted array) — O(log n)</span>
+<span class="kw">def</span> <span class="fn">binary_search</span>(arr, target):
+    left, right = 0, <span class="fn">len</span>(arr) - 1
+    <span class="kw">while</span> left &lt;= right:
+        mid = left + (right - left) // 2
+        <span class="kw">if</span> arr[mid] == target:
+            <span class="kw">return</span> mid
+        <span class="kw">elif</span> arr[mid] &lt; target:
+            left = mid + 1
+        <span class="kw">else</span>:
+            right = mid - 1
+    <span class="kw">return</span> -1</pre>
+      </div>
+      <div class="code-body" id="code-search-java" style="display:none;">
+<pre><span class="cm">// Linear search — O(n) time, O(1) space</span>
+<span class="kw">public int</span> <span class="fn">linearSearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; arr.length; i++) {
+        <span class="kw">if</span> (arr[i] == target)
+            <span class="kw">return</span> i;
+    }
+    <span class="kw">return</span> -1;
+}
+
+<span class="cm">// Binary search (requires sorted array) — O(log n)</span>
+<span class="kw">public int</span> <span class="fn">binarySearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">int</span> left = 0, right = arr.length - 1;
+    <span class="kw">while</span> (left &lt;= right) {
+        <span class="kw">int</span> mid = left + (right - left) / 2;
+        <span class="kw">if</span> (arr[mid] == target) <span class="kw">return</span> mid;
+        <span class="kw">if</span> (arr[mid] &lt; target) left = mid + 1;
+        <span class="kw">else</span> right = mid - 1;
+    }
+    <span class="kw">return</span> -1;
+}</pre>
+      </div>
+    </div>
+
+    <!-- TWO-POINTER & SLIDING WINDOW -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'twopointer','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'twopointer','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'twopointer','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-twopointer-csharp">
+<pre><span class="cm">// Two-pointer: Reverse array in-place</span>
+<span class="kw">public void</span> <span class="fn">Reverse</span>(<span class="kw">int</span>[] arr) {
+    <span class="kw">int</span> left = 0, right = arr.Length - 1;
+    <span class="kw">while</span> (left &lt; right) {
+        <span class="cm">// Swap arr[left] and arr[right]</span>
+        <span class="kw">int</span> tmp = arr[left];
+        arr[left] = arr[right];
+        arr[right] = tmp;
+        left++;
+        right--;
+    }
+}
+
+<span class="cm">// Sliding window: Find max sum of k consecutive elements</span>
+<span class="kw">public int</span> <span class="fn">MaxSumWindow</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> k) {
+    <span class="kw">int</span> sum = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; k; i++) sum += arr[i];
+    <span class="kw">int</span> maxSum = sum;
+    <span class="kw">for</span> (<span class="kw">int</span> i = k; i &lt; arr.Length; i++) {
+        sum = sum - arr[i - k] + arr[i];  <span class="cm">// Slide window</span>
+        maxSum = Math.Max(maxSum, sum);
+    }
+    <span class="kw">return</span> maxSum;
+}</pre>
+      </div>
+      <div class="code-body" id="code-twopointer-python" style="display:none;">
+<pre><span class="cm"># Two-pointer: Reverse array in-place</span>
+<span class="kw">def</span> <span class="fn">reverse</span>(arr):
+    left, right = 0, <span class="fn">len</span>(arr) - 1
+    <span class="kw">while</span> left &lt; right:
+        arr[left], arr[right] = arr[right], arr[left]
+        left += 1
+        right -= 1
+
+<span class="cm"># Sliding window: Find max sum of k consecutive elements</span>
+<span class="kw">def</span> <span class="fn">max_sum_window</span>(arr, k):
+    window_sum = <span class="fn">sum</span>(arr[:k])
+    max_sum = window_sum
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(k, <span class="fn">len</span>(arr)):
+        window_sum = window_sum - arr[i - k] + arr[i]
+        max_sum = <span class="fn">max</span>(max_sum, window_sum)
+    <span class="kw">return</span> max_sum</pre>
+      </div>
+      <div class="code-body" id="code-twopointer-java" style="display:none;">
+<pre><span class="cm">// Two-pointer: Reverse array in-place</span>
+<span class="kw">public void</span> <span class="fn">reverse</span>(<span class="kw">int</span>[] arr) {
+    <span class="kw">int</span> left = 0, right = arr.length - 1;
+    <span class="kw">while</span> (left &lt; right) {
+        <span class="kw">int</span> tmp = arr[left];
+        arr[left] = arr[right];
+        arr[right] = tmp;
+        left++;
+        right--;
+    }
+}
+
+<span class="cm">// Sliding window: Find max sum of k consecutive elements</span>
+<span class="kw">public int</span> <span class="fn">maxSumWindow</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> k) {
+    <span class="kw">int</span> sum = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; k; i++) sum += arr[i];
+    <span class="kw">int</span> maxSum = sum;
+    <span class="kw">for</span> (<span class="kw">int</span> i = k; i &lt; arr.length; i++) {
+        sum = sum - arr[i - k] + arr[i];
+        maxSum = Math.max(maxSum, sum);
+    }
+    <span class="kw">return</span> maxSum;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 06 — Common Techniques                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Common Techniques</h2>
+    <p class="sec-lead">Powerful patterns that unlock efficient solutions to array and string problems.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Two-Pointer</h3>
+        <p>Initialize pointers at opposite ends (or same end with different speeds). Advance them based on a condition. Solves pair-sum, partition, and reverse problems in O(n) time with O(1) space.</p>
+        <div class="formula">left = 0, right = len - 1
+while left &lt; right:
+  if condition: do_work()
+  else: advance(left, right)</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Sliding Window</h3>
+        <p>Maintain a window of size k that slides across the array. Track the window's sum/max/min and update incrementally as the window moves. Converts O(n·k) nested loops to O(n) single pass.</p>
+        <div class="formula">for i from k to n:
+  remove arr[i-k], add arr[i]
+  update aggregate_value</div>
+      </div>
+
+      <div class="content-card">
+        <h3>In-Place Reversal</h3>
+        <p>Swap elements from both ends moving inward. Reverses arrays/strings without extra space. Careful with odd-length arrays and off-by-one boundaries.</p>
+        <div class="formula">reverse(arr):
+  left, right = 0, len-1
+  while left &lt; right:
+    swap(arr[left], arr[right])
+    left++, right--</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Prefix/Suffix</h3>
+        <p>Precompute prefix sums, products, or other aggregates. Enables O(1) range queries. Trade O(n) preprocessing for O(1) per query, beneficial for multiple queries.</p>
+        <div class="formula">prefix[i] = arr[0] + arr[1] + ... + arr[i]
+range_sum(l, r) = prefix[r] - prefix[l-1]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 07 — Edge Cases                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+    <p class="sec-lead">These are the scenarios interviewers love to test. Make sure your implementation handles each one correctly.</p>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Off-by-One Errors</h3>
+      <p>The most common bug in array code. Is the loop <code>i &lt; n</code> or <code>i &lt;= n</code>? When inserting at index i, should you shift [i, n-1] or [i+1, n]? When slicing, does <code>arr[0:3]</code> include index 3? Always test boundaries explicitly.</p>
+    </div>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Empty and Single-Element Arrays</h3>
+      <p>Operations on empty arrays (length 0) must check first. Single-element arrays should not crash when reversed or searched. Always handle len=0 and len=1 explicitly in your logic.</p>
+    </div>
+
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Out-of-Bounds Access</h3>
+      <p>Accessing arr[i] where i &lt; 0 or i &gt;= len causes crashes or memory corruption. Always validate indices before access. In languages without bounds checking, manually enforce: <code>if (i &lt; 0 || i &gt;= len) return error</code>.</p>
+    </div>
+
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Null and Empty Strings</h3>
+      <p>Null strings (reference is null) vs empty strings (length 0) are different. Always check for null before calling methods like .length() or .charAt(). Empty strings have length 0 but are valid. Unicode and special characters can change expected behavior.</p>
+    </div>
+
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Unicode & Multi-Byte Characters</h3>
+      <p>A single Unicode character (emoji, accented letter) may occupy 2–4 bytes. <code>string.length()</code> may return the byte count, not character count. Use appropriate APIs: <code>string.length()</code> in Java counts UTF-16 code units, not characters. Always test with non-ASCII.</p>
+    </div>
+
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Integer Overflow in Index Calculations</h3>
+      <p>Computing <code>mid = (left + right) / 2</code> can overflow for large indices. Use <code>mid = left + (right - left) / 2</code> instead. Summing large arrays can overflow; use 64-bit integers or check before adding.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 08 — Interview Problems                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+    <p class="sec-lead">Classic array and string problems that appear frequently in technical interviews.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Two Sum</h3>
+        <p>Find two numbers that add up to a target. Brute force: O(n²). Hash set: O(n) time, O(n) space. Two-pointer (sorted): O(n log n) with O(1) space. Choose based on constraints.</p>
+        <div class="formula">twoSum(nums, target):
+  seen = {}
+  for num in nums:
+    complement = target - num
+    if complement in seen: return [seen[complement], num]
+    seen[num] = index</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Valid Palindrome</h3>
+        <p>Check if a string reads the same forward and backward (ignoring spaces, punctuation, case). Use two pointers from both ends, skipping non-alphanumeric characters. O(n) time, O(1) space.</p>
+        <div class="formula">isPalindrome(s):
+  left, right = 0, len - 1
+  while left &lt; right:
+    skip_non_alphanum(left)
+    skip_non_alphanum(right)
+    if lowercase(s[left]) != lowercase(s[right]): return false
+    left++, right--
+  return true</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Maximum Subarray (Kadane's)</h3>
+        <p>Find the contiguous subarray with the largest sum. Kadane's algorithm uses a running max and tracks global max. O(n) time, O(1) space. Key insight: if current sum goes negative, reset to 0.</p>
+        <div class="formula">maxSubarray(arr):
+  max_sum = current_sum = arr[0]
+  for i from 1 to n:
+    current_sum = max(arr[i], current_sum + arr[i])
+    max_sum = max(max_sum, current_sum)
+  return max_sum</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Merge Sorted Arrays</h3>
+        <p>Merge two sorted arrays into one sorted array. Use two pointers, one for each array. Compare and append the smaller element. O(n + m) time, O(n + m) space (output). Can merge in-place if extra space available.</p>
+        <div class="formula">merge(arr1, arr2):
+  result = []
+  i, j = 0, 0
+  while i &lt; len(arr1) and j &lt; len(arr2):
+    if arr1[i] &lt; arr2[j]:
+      result.append(arr1[i]); i++
+    else:
+      result.append(arr2[j]); j++
+  result.extend(arr1[i:])
+  result.extend(arr2[j:])
+  return result</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Reverse String</h3>
+        <p>Reverse a string in-place (if mutable) or return reversed copy. Two-pointer from both ends, swap. O(n) time, O(1) space (in-place) or O(n) (copy).</p>
+        <div class="formula">reverseString(s):
+  left, right = 0, len(s) - 1
+  while left &lt; right:
+    swap(s[left], s[right])
+    left++, right--</div>
+      </div>
+
+      <div class="content-card">
+        <h3>String to Integer (atoi)</h3>
+        <p>Convert string to integer, handling leading spaces, optional sign, and stopping at first non-digit. Validate and check for integer overflow. O(n) time, O(1) space.</p>
+        <div class="formula">atoi(s):
+  trim leading spaces
+  check for sign (+/-)
+  read digits until non-digit
+  check integer overflow
+  return sign * result</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 02: Arrays &amp; Strings</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT — Canvas Array Visualizer Engine                 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+const BOX_W = 48, BOX_H = 48, BOX_SP = 8, TOP_PAD = 40, LERP = .08;
+const C = {
+  fill:'#fff',stroke:'#dedad3',text:'#1c1a17',
+  hl:'#c96b1e',hlFill:'#fdf3eb',
+  found:'#1d6b45',foundFill:'#edf8f2',
+  cmp:'#1a4f8a',cmpFill:'#edf2fb',
+  del:'#9b2020',delFill:'#fdf0f0',
+  idx:'#6b6760',ptr:'#a8a49e',
+};
+
+class Elem {
+  constructor(v, idx) {
+    this.v = v; this.idx = idx;
+    this.x = 0; this.y = 0; this.tx = 0; this.ty = 0;
+    this.sc = C.stroke; this.fc = C.fill; this.tc = C.text;
+    this.glow = 0; this.scale = 1; this.op = 1;this.label="";this.labelColor="";
+  }
+}
+
+let arr = [], canvas, ctx, dpr, steps = [], sIdx = -1, playing = false, spd = 5, ops = 0, debugOpen = false;
+
+// ── Debug Panel ──
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting for operation…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null)cls+=' dv-null';
+    if(v.val===true)cls+=' dv-bool-true';
+    if(v.val===false)cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+function init() {
+  canvas = document.getElementById('arrayCanvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  document.getElementById('speedSlider').addEventListener('input', function() {
+    spd = +this.value;
+    document.getElementById('speedVal').textContent = spd + 'x';
+  });
+  ['insertIdx', 'insertVal', 'deleteIdx', 'searchVal'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (id === 'insertVal') doInsert();
+        else if (id === 'deleteIdx') doDelete();
+        else if (id === 'searchVal') doSearch();
+      }
+    });
+  });
+  render();
+}
+
+function resize() {
+  const w = canvas.parentElement;
+  dpr = devicePixelRatio || 1;
+  canvas.width = w.clientWidth * dpr;
+  canvas.height = w.clientHeight * dpr;
+  canvas.style.width = w.clientWidth + 'px';
+  canvas.style.height = w.clientHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function layout() {
+  if (!arr.length) return;
+  const cw = canvas.width / dpr;
+  const totalW = arr.length * (BOX_W + BOX_SP);
+  const startX = Math.max(20, (cw - totalW) / 2);
+  arr.forEach((e, i) => {
+    e.tx = startX + i * (BOX_W + BOX_SP);
+    e.ty = TOP_PAD + 60;
+  });
+}
+
+function render() {
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.clearRect(0, 0, w, h);
+  const s = LERP * (spd / 5);
+  for (const e of arr) {
+    e.x += (e.tx - e.x) * s;
+    e.y += (e.ty - e.y) * s;
+  }
+
+  // Draw boxes
+  for (const e of arr) {
+    ctx.save();
+    ctx.globalAlpha = e.op;
+    ctx.translate(e.x, e.y);
+    ctx.scale(e.scale, e.scale);
+
+    // Glow
+    if (e.glow > 0) {
+      ctx.fillStyle = e.sc + '40';
+      ctx.fillRect(-BOX_W / 2 - e.glow, -BOX_H / 2 - e.glow, BOX_W + 2 * e.glow, BOX_H + 2 * e.glow);
+    }
+
+    // Box
+    ctx.shadowColor = 'rgba(0,0,0,.08)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle = e.fc;
+    ctx.fillRect(-BOX_W / 2, -BOX_H / 2, BOX_W, BOX_H);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = e.sc;
+    ctx.strokeRect(-BOX_W / 2, -BOX_H / 2, BOX_W, BOX_H);
+    ctx.shadowColor = 'transparent';
+
+    // Text
+    ctx.font = "600 16px 'JetBrains Mono',monospace";
+    ctx.fillStyle = e.tc;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(e.v, 0, -6);
+
+    // Index
+    ctx.font = "400 11px 'Outfit',sans-serif";
+    ctx.fillStyle = C.idx;
+    ctx.fillText(`[${e.idx}]`, 0, 18);
+
+    // Label badge
+    if(e.label){
+      ctx.font="600 11px 'Outfit',sans-serif";
+      const tw=ctx.measureText(e.label).width+12;
+      ctx.fillStyle=e.labelColor||'#c96b1e';
+      ctx.fillRect(-tw/2,-BOX_H/2-18,tw,18);
+      ctx.fillStyle='#fff';
+      ctx.fillText(e.label,0,-BOX_H/2-9);
+    }
+
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+
+// Step system
+function qS(fn, st, dbg) {
+  steps.push({ fn, st, dbg: dbg || null });
+}
+
+function clrS() {
+  steps = [];
+  for(const n of nodes){n.label="";n.labelColor="";}
+  sIdx = -1;
+  playing = false;
+  updSC();
+  updPB();
+  debugOpen = true;
+  document.getElementById('debugBody').style.display = 'grid';
+  document.getElementById('debugToggle').textContent = '▲ COLLAPSE';
+  document.querySelector('.debug-icon').style.color = '#9fd9bc';
+}
+
+function apS(i) {
+  if (i < 0 || i >= steps.length) return;
+  for (const e of arr) {
+    e.sc = C.stroke;
+    e.fc = C.fill;
+    e.tc = C.text;
+    e.glow = 0;
+    e.scale = 1;
+  }
+  for (let j = 0; j <= i; j++) steps[j].fn();
+  sIdx = i;
+  document.getElementById('statusText').innerHTML = steps[i].st;
+  if (steps[i].dbg) {
+    const d = steps[i].dbg;
+    dbgVars(d.vars);
+    dbgComps(d.comps);
+    dbgStack(d.stack);
+  }
+  updSC();
+}
+
+function runS() {
+  if (!steps.length) return;
+  playing = true;
+  updPB();
+  sIdx = -1;
+  pN();
+}
+
+function pN() {
+  if (!playing) return;
+  if (sIdx >= steps.length - 1) {
+    playing = false;
+    updPB();
+    return;
+  }
+  apS(sIdx + 1);
+  setTimeout(pN, Math.max(80, 700 - spd * 60));
+}
+
+function togglePlay() {
+  if (!steps.length) return;
+  if (playing) {
+    playing = false;
+    updPB();
+  } else {
+    if (sIdx >= steps.length - 1) sIdx = -1;
+    playing = true;
+    updPB();
+    pN();
+  }
+}
+
+function stepForward() {
+  playing = false;
+  updPB();
+  if (sIdx < steps.length - 1) apS(sIdx + 1);
+}
+
+function stepBack() {
+  playing = false;
+  updPB();
+  if (sIdx > 0) apS(sIdx - 1);
+  else if (sIdx === 0) {
+    for (const e of arr) {
+      e.sc = C.stroke;
+      e.fc = C.fill;
+      e.tc = C.text;
+      e.glow = 0;
+    }
+    sIdx = -1;
+    document.getElementById('statusText').textContent = 'Stepped back to start.';
+    updSC();
+  }
+}
+
+function skipForward() {
+  playing = false;
+  updPB();
+  if (steps.length) apS(steps.length - 1);
+}
+
+function skipBack() {
+  playing = false;
+  updPB();
+  for (const e of arr) {
+    e.sc = C.stroke;
+    e.fc = C.fill;
+    e.tc = C.text;
+    e.glow = 0;
+  }
+  sIdx = -1;
+  document.getElementById('statusText').textContent = 'Reset to beginning.';
+  updSC();
+}
+
+function updSC() {
+  document.getElementById('stepCounter').textContent = steps.length ? `${sIdx + 1} / ${steps.length}` : '0 / 0';
+}
+
+function updPB() {
+  const b = document.getElementById('btnPlayPause');
+  b.classList.toggle('active', playing);
+  document.getElementById('playIcon').innerHTML = playing
+    ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+}
+
+function updInfo() {
+  document.getElementById('infoLength').textContent = arr.length;
+  document.getElementById('infoCapacity').textContent = Math.max(arr.length, Math.pow(2, Math.ceil(Math.log2(arr.length + 1))));
+  document.getElementById('infoOps').textContent = ops;
+}
+
+// Array operations
+function doInsert() {
+  const idxInp = document.getElementById('insertIdx');
+  const valInp = document.getElementById('insertVal');
+  const idx = +idxInp.value;
+  const val = +valInp.value;
+  if (isNaN(idx) || isNaN(val) || idx < 0 || idx > arr.length) return;
+  idxInp.value = '';
+  valInp.value = '';
+
+  clrS();
+  ops++;
+
+  // Show path to insertion point
+  for (let i = 0; i <= idx; i++) {
+    const elems = [...arr];
+    const dbg = {
+      vars: [
+        {name: 'operation', val: 'Insert'},
+        {name: 'value', val: val},
+        {name: 'targetIndex', val: idx},
+        {name: 'currentPos', val: i, hl: true},
+        {name: 'arrayLength', val: arr.length}
+      ],
+      comps: [{left: 'i', op: '<=', right: idx, result: true, action: 'continue'}],
+      stack: [{label: `Scan position ${i}/${idx}`, active: true, done: false}]
+    };
+    qS(() => {
+      elems.forEach((e, j) => {
+        e.sc = j <= idx ? C.cmp : C.stroke;
+        e.fc = j <= idx ? C.cmpFill : C.fill;
+        e.glow = j === idx ? 4 : 0;
+        if (j <= idx) {
+          e.label = `Check ${j}`;
+          e.labelColor = C.cmp;
+        }
+      });
+    }, `Inserting <em>${val}</em> at index <em>${idx}</em> — step <em>${i+1}/${idx+1}</em>.`, dbg);
+  }
+
+  // Shift elements right (individual steps)
+  for (let i = arr.length - 1; i >= idx; i--) {
+    qS(() => {
+      arr[i].label = 'SHIFT→';
+      arr[i].labelColor = '#c96b1e';
+      arr[i].sc = '#c96b1e';
+      arr[i].glow = 6;
+    }, `Shifting element at index <em>${i}</em> right to make room.`);
+  }
+
+  // Insert the new element
+  qS(() => {
+    arr.splice(idx, 0, new Elem(val, idx));
+    arr.forEach((e, i) => e.idx = i);
+    layout();
+    arr[idx].sc = C.found;
+    arr[idx].fc = C.foundFill;
+    arr[idx].glow = 8;
+    arr[idx].scale = 1.15;
+    arr[idx].label = 'INSERT';
+    arr[idx].labelColor = C.found;
+  }, `Inserted <em>${val}</em> at index <em>${idx}</em>.`);
+
+  updInfo();
+  runS();
+}
+
+function doDelete() {
+  const idxInp = document.getElementById('deleteIdx');
+  const idx = +idxInp.value;
+  if (isNaN(idx) || idx < 0 || idx >= arr.length) return;
+  idxInp.value = '';
+
+  clrS();
+  ops++;
+
+  const val = arr[idx].v;
+
+  // Traverse to deletion point
+  for (let i = 0; i <= idx; i++) {
+    const elems = [...arr];
+    qS(() => {
+      elems.forEach((e, j) => {
+        e.sc = j <= idx ? C.cmp : C.stroke;
+        e.fc = j <= idx ? C.cmpFill : C.fill;
+        e.glow = j === idx ? 4 : 0;
+        if (j <= idx) {
+          e.label = `Check ${j}`;
+          e.labelColor = C.cmp;
+        }
+      });
+    }, `Deleting element at index <em>${idx}</em> — step <em>${i+1}/${idx+1}</em>.`);
+  }
+
+  // Mark element for deletion
+  qS(() => {
+    arr[idx].sc = C.del;
+    arr[idx].fc = C.delFill;
+    arr[idx].glow = 8;
+    arr[idx].label = 'DELETE';
+    arr[idx].labelColor = C.del;
+  }, `Found element <em>${val}</em> at index <em>${idx}</em> — marking for deletion.`);
+
+  // Shift elements left (individual steps)
+  for (let i = idx; i < arr.length - 1; i++) {
+    qS(() => {
+      arr[i].label = '←SHIFT';
+      arr[i].labelColor = '#c96b1e';
+      arr[i].glow = 6;
+    }, `Shifting element at index <em>${i+1}</em> left to fill gap.`);
+  }
+
+  // Remove the element
+  qS(() => {
+    arr.splice(idx, 1);
+    arr.forEach((e, i) => e.idx = i);
+    layout();
+  }, `Deleted element <em>${val}</em>. Array resized.`);
+
+  updInfo();
+  runS();
+}
+
+function doSearch() {
+  const valInp = document.getElementById('searchVal');
+  const val = +valInp.value;
+  if (isNaN(val)) return;
+  valInp.value = '';
+
+  clrS();
+
+  let found = false;
+  for (let i = 0; i < arr.length; i++) {
+    const idx = i;
+    const elems = [...arr];
+    const isTarget = arr[i].v === val;
+    const dbg = {
+      vars: [
+        {name: 'operation', val: 'Search'},
+        {name: 'target', val: val},
+        {name: 'currentIndex', val: idx, hl: true},
+        {name: 'currentValue', val: arr[idx].v},
+        {name: 'arrayLength', val: arr.length}
+      ],
+      comps: [{left: arr[idx].v, op: '===', right: val, result: isTarget, action: isTarget ? 'found' : 'continue'}],
+      stack: [{label: `Index ${idx}: ${arr[idx].v}`, active: true, done: false}]
+    };
+    qS(() => {
+      elems.forEach((e, j) => {
+        if (j <= idx) {
+          e.sc = isTarget ? C.found : C.cmp;
+          e.fc = isTarget ? C.foundFill : C.cmpFill;
+          e.glow = j === idx ? (isTarget ? 10 : 4) : 0;
+          if (j === idx) {
+            e.label = isTarget ? 'FOUND ✓' : 'CHECK';
+            e.labelColor = isTarget ? C.found : C.cmp;
+          }
+        }
+      });
+    }, isTarget ? `Found <em>${val}</em> at index <em>${idx}</em>!` : `Checking index <em>${idx}</em>: element is <em>${arr[idx].v}</em>`, dbg);
+
+    if (isTarget) {
+      found = true;
+      break;
+    }
+  }
+
+  if (!found) {
+    qS(() => {}, `Value <em>${val}</em> not found in array.`);
+  }
+
+  runS();
+}
+
+function doTwoPointer() {
+  if (arr.length < 2) return;
+  clrS();
+
+  const orig = arr.map(e => ({ ...e }));
+  let left = 0, right = arr.length - 1;
+
+  while (left < right) {
+    const l = left, r = right;
+    qS(() => {
+      arr.forEach((e, i) => {
+        e.glow = 0;
+        e.sc = C.stroke;
+        e.fc = C.fill;
+        if (i === l || i === r) {
+          e.sc = C.cmp;
+          e.fc = C.cmpFill;
+          e.glow = 6;
+        }
+      });
+    }, `Two-pointer: comparing index <em>${l}</em> (value <em>${arr[l].v}</em>) with index <em>${r}</em> (value <em>${arr[r].v}</em>).`);
+
+    qS(() => {
+      const tmp = arr[l].v;
+      arr[l].v = arr[r].v;
+      arr[r].v = tmp;
+      arr[l].sc = C.found;
+      arr[l].fc = C.foundFill;
+      arr[r].sc = C.found;
+      arr[r].fc = C.foundFill;
+    }, `Swapped values at indices <em>${l}</em> and <em>${r}</em>.`);
+
+    left++;
+    right--;
+  }
+
+  qS(() => {
+    arr.forEach(e => {
+      e.sc = C.found;
+      e.fc = C.foundFill;
+      e.glow = 0;
+    });
+  }, `Array reversed: [${arr.map(e => e.v).join(', ')}]`);
+
+  runS();
+}
+
+function doSlidingWindow() {
+  if (arr.length < 3) return;
+  clrS();
+
+  const k = 3;
+  let maxSum = 0, maxIdx = 0;
+  let sum = 0;
+
+  for (let i = 0; i < k && i < arr.length; i++) sum += arr[i].v;
+  maxSum = sum;
+
+  for (let i = 0; i <= arr.length - k; i++) {
+    const windowStart = i, windowEnd = i + k - 1;
+    const currentSum = sum;
+    qS(() => {
+      arr.forEach((e, idx) => {
+        e.glow = 0;
+        e.sc = C.stroke;
+        e.fc = C.fill;
+        if (idx >= windowStart && idx <= windowEnd) {
+          e.sc = C.cmp;
+          e.fc = C.cmpFill;
+          e.glow = 4;
+        }
+      });
+    }, `Window [${windowStart}:${windowEnd}]: sum = <em>${currentSum}</em>`);
+
+    if (i + k < arr.length) {
+      sum = sum - arr[i].v + arr[i + k].v;
+    }
+
+    if (currentSum >= maxSum) {
+      maxSum = currentSum;
+      maxIdx = windowStart;
+    }
+  }
+
+  qS(() => {
+    arr.forEach((e, idx) => {
+      if (idx >= maxIdx && idx < maxIdx + k) {
+        e.sc = C.found;
+        e.fc = C.foundFill;
+        e.glow = 6;
+      }
+    });
+  }, `Max window sum is <em>${maxSum}</em> at indices <em>[${maxIdx}:${maxIdx + k - 1}]</em>`);
+
+  runS();
+}
+
+function doRandom() {
+  arr = [];
+  clrS();
+  const cnt = 8;
+  const vals = [];
+  for (let i = 0; i < cnt; i++) {
+    vals.push(Math.floor(Math.random() * 50));
+  }
+
+  vals.forEach((v, i) => {
+    qS(() => {
+      arr.push(new Elem(v, i));
+      layout();
+      arr[i].sc = C.found;
+      arr[i].fc = C.foundFill;
+      arr[i].glow = 6;
+    }, `Added element <em>${v}</em> (${i + 1}/${cnt})`);
+  });
+
+  qS(() => {
+    layout();
+    arr.forEach(e => {
+      e.sc = C.stroke;
+      e.fc = C.fill;
+      e.glow = 0;
+    });
+  }, `Random array created: [${vals.join(', ')}]`);
+
+  ops = 0;
+  updInfo();
+  runS();
+}
+
+function doClear() {
+  arr = [];
+  clrS();
+  ops = 0;
+  document.getElementById('statusText').textContent = 'Array cleared.';
+  updInfo();
+}
+
+// Code language switcher
+function switchLang(tab, block, lang) {
+  const header = tab.parentElement;
+  header.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const parent = header.parentElement;
+  parent.querySelectorAll('.code-body').forEach(b => b.style.display = 'none');
+  const target = document.getElementById('code-' + block + '-' + lang);
+  if (target) target.style.display = 'block';
+}
+
+init();
+</script>
+</body>
+</html>

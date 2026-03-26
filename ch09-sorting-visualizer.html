@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 09: Sorting Algorithms — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 09 - Sorting Algorithms | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    /* ── PAGE LAYOUT ── */
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+
+    /* ── HERO ── */
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    /* ── STATS ── */
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    /* ── SECTION ── */
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    /* ── VISUALIZER CONTAINER ── */
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;
+      font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+
+    /* ── STATUS + PLAYBACK ── */
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    /* ── CANVAS ── */
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    /* ── SPEED SLIDER ── */
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    /* ── CODE BLOCK ── */
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;
+      color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}.code-body .hl{background:rgba(201,107,30,.15);display:inline-block;width:100%;padding:0 4px;margin:0 -4px;border-radius:3px;}
+
+    /* ── CONTENT CARDS ── */
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    /* ── GRID ── */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    /* ── COMPLEXITY TABLE ── */
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;
+      text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    /* ── EDGE CASE BADGES ── */
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+      padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    /* ── FOOTER ── */
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+  .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 09 — Sorting Algorithms</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 09</em></div>
+    <h1>Sorting <em>Algorithms</em></h1>
+    <p class="lead">Fundamental algorithms for ordering data, from simple O(n²) comparisons to efficient O(n log n) divide-and-conquer strategies. This chapter explores Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, and Heap Sort — understanding when to use each, their stability properties, space complexity, and behavior on edge cases.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">6</div><div class="label">Algorithms</div></div>
+    <div class="stat"><div class="num">O(n log n)</div><div class="label">Best</div></div>
+    <div class="stat"><div class="num">O(n²)</div><div class="label">Simple</div></div>
+    <div class="stat"><div class="num">✓</div><div class="label">In-Place</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 01 — Interactive Visualizer              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive Sorting Visualizer</h2>
+    <p class="sec-lead">Watch sorting algorithms in action with real-time visualization. Each comparison is highlighted in blue, swaps turn bars red and then green when sorted. Compare performance across algorithms or race them simultaneously to see which finishes first.</p>
+
+    <div class="viz-container">
+      <!-- TOOLBAR -->
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="number" id="arraySize" placeholder="Size" value="50" min="5" max="200">
+          <button class="btn btn-primary" onclick="generateArray()">Generate</button>
+        </div><button class="btn btn-outline btn-sm" onclick="runAlgorithm('bubble')">Bubble Sort</button>
+        <button class="btn btn-outline btn-sm" onclick="runAlgorithm('selection')">Selection Sort</button>
+        <button class="btn btn-outline btn-sm" onclick="runAlgorithm('insertion')">Insertion Sort</button>
+        <button class="btn btn-outline btn-sm" onclick="runAlgorithm('merge')">Merge Sort</button>
+        <button class="btn btn-outline btn-sm" onclick="runAlgorithm('quick')">Quick Sort</button>
+        <button class="btn btn-outline btn-sm" onclick="runAlgorithm('heap')">Heap Sort</button><button class="btn btn-green btn-sm" onclick="runAllRace()">Race All</button>
+        <button class="btn btn-outline btn-sm" onclick="clearViz()">Reset</button>
+      </div>
+
+      <!-- STATUS + PLAYBACK -->
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — generate an array to begin.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-area">
+        <canvas id="sortCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">⬭</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section">
+            <div class="debug-section-title">Variables</div>
+            <div id="debugVars"><span class="debug-empty">waiting…</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Comparisons</div>
+            <div id="debugComps"><span class="debug-empty">no comparisons yet</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Call Stack / State</div>
+            <div id="debugStack"><span class="debug-empty">no active operation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER BAR -->
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Comparisons: <b id="infoComps">0</b></span>
+          <span class="info-pill">Swaps: <b id="infoSwaps">0</b></span>
+          <span class="info-pill">Array Size: <b id="infoSize">0</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 02 — Sorting Fundamentals                -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>Sorting Fundamentals</h2>
+    <p class="sec-lead">All sorting algorithms rearrange elements to satisfy a total order. They differ in strategy, time/space complexity, stability, and in-place ability. Understanding these dimensions helps choose the right algorithm for your problem.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Comparison vs Non-Comparison</h3>
+        <p>Most algorithms compare pairs: a < b? Comparison-based sorts have a theoretical lower bound of Ω(n log n) by information theory — you need at least n log n comparisons to distinguish n! permutations. Non-comparison sorts (Counting, Radix) can achieve O(n) for restricted domains.</p>
+        <div class="formula">Information-theoretic lower bound:
+log₂(n!) ≥ n log₂(n/e) ≈ n log₂(n) - 1.44n</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Stable vs Unstable</h3>
+        <p>A sort is <strong>stable</strong> if equal elements retain their original order. Example: sorting [(2, 'a'), (1, 'b'), (2, 'c')] by key gives [(1, 'b'), (2, 'a'), (2, 'c')] (stable) or [(1, 'b'), (2, 'c'), (2, 'a')] (unstable). Stability matters for multi-key sorting and record stability.</p>
+        <div class="formula">Stable: Insertion, Merge, Bubble
+Unstable: Selection, Heap, Quick (pivot-based)</div>
+      </div>
+
+      <div class="content-card">
+        <h3>In-Place vs Extra Space</h3>
+        <p><strong>In-place:</strong> O(1) extra space (ignoring call stack). Examples: Bubble, Selection, Insertion, Heap. <strong>Extra space:</strong> O(n) needed. Examples: Merge Sort. In-place saves memory but often requires complex index manipulation.</p>
+        <div class="formula">In-place: swap(arr[i], arr[j])
+Extra-space: temp = new array</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Adaptive Algorithms</h3>
+        <p>Some algorithms run faster on partially sorted data. Insertion Sort is O(n) on nearly sorted arrays (adaptive). Quick Sort on a pivot chosen from a middle element is O(n²) on sorted arrays (not adaptive). Timsort combines Insertion (small subarrays) and Merge (large chunks) to exploit existing order.</p>
+        <div class="formula">Best case when partially sorted (Insertion Sort):
+O(n) on already sorted array
+O(n²) on reverse sorted</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 03 — Algorithms & Complexity             -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Algorithms &amp; Complexity Analysis</h2>
+    <p class="sec-lead">Six fundamental sorting algorithms span the spectrum from simple O(n²) to efficient O(n log n). Below is a comprehensive comparison of their time, space, and stability characteristics.</p>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Bubble Sort</strong></td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr>
+          <tr><td><strong>Selection Sort</strong></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>No</td></tr>
+          <tr><td><strong>Insertion Sort</strong></td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr>
+          <tr><td><strong>Merge Sort</strong></td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td></tr>
+          <tr><td><strong>Quick Sort</strong></td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n)</td><td>No</td></tr>
+          <tr><td><strong>Heap Sort</strong></td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insights:</strong> Bubble, Selection, and Insertion are O(n²) but simple to implement. Merge and Heap guarantee O(n log n). Quick Sort is fastest in practice (good cache locality) but risks O(n²). Choose based on data characteristics and constraints.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 04 — Mathematical Proofs                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Rigorous analysis of sorting complexity and lower bounds provides the theoretical foundation for understanding algorithm performance limits.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — Comparison-Based Sorting Lower Bound: Ω(n log n)</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Decision Tree Depth</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">DECISION TREE FOR n=3 ELEMENTS:</span>
+
+Compare two elements → binary choice (left or right)
+Each permutation must be distinguished
+
+                    compare(a,b)
+                   /            \
+              a<b /              \  a≥b
+                /                  \
+          compare(b,c)         compare(a,c)
+          /          \         /          \
+       ...          ...     ...          ...
+       /\            /\     /\            /\
+      
+All n! permutations are leaves of decision tree
+Height h must satisfy: <span style="color:#afc8ef;">2^h ≥ n!</span>
+
+<span style="color:#f5c99a;">MINIMUM COMPARISONS:</span>
+
+h ≥ log₂(n!) ≥ log₂(n^(n/2)) = (n/2)·log₂(n) = <span style="color:#9fd9bc;">Ω(n log n)</span>
+
+<span style="color:#f5c99a;">EXAMPLE (n=4, needing 24 paths):</span>
+
+Minimum tree height: h ≥ log₂(24) ≈ <span style="color:#efb8b8;">4.58</span>
+So worst-case ≥ <span style="color:#afc8ef;">5 comparisons</span>
+
+<span style="color:#f5c99a;">IMPLICATIONS:</span>
+
+• Merge Sort: O(n log n) - <span style="color:#9fd9bc;">Achieves lower bound ✓</span>
+• Quick Sort: O(n log n) avg - <span style="color:#9fd9bc;">Near optimal ✓</span>
+• Bubble Sort: O(n²) - <span style="color:#efb8b8;">Far from lower bound</span>
+
+<span style="color:#f5c99a;">NO comparison sort can do better than O(n log n)</span>
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 05 — Implementation                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Complete implementations of all six sorting algorithms in multiple languages with detailed line-by-line explanations.</p>
+
+    <!-- BUBBLE SORT -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'bubble','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'bubble','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'bubble','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-bubble-csharp">
+<pre><span class="cm">// Bubble Sort — O(n²) simple but slow</span>
+<span class="kw">public void</span> <span class="fn">BubbleSort</span>(<span class="kw">int</span>[] arr) {
+    <span class="kw">int</span> n = arr.Length;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {
+        <span class="cm">// Last i elements already sorted</span>
+        <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; n - i - 1; j++) {
+            <span class="kw">if</span> (arr[j] &gt; arr[j + 1]) {
+                <span class="cm">// Swap if out of order</span>
+                <span class="kw">int</span> temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}</pre>
+      </div>
+      <div class="code-body" id="code-bubble-python" style="display:none;">
+<pre><span class="cm"># Bubble Sort — O(n²) simple but slow</span>
+<span class="kw">def</span> <span class="fn">bubble_sort</span>(arr):
+    n = <span class="fn">len</span>(arr)
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        <span class="cm"># Last i elements already sorted</span>
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n - i - 1):
+            <span class="kw">if</span> arr[j] &gt; arr[j + 1]:
+                <span class="cm"># Swap if out of order</span>
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]</pre>
+      </div>
+      <div class="code-body" id="code-bubble-java" style="display:none;">
+<pre><span class="cm">// Bubble Sort — O(n²) simple but slow</span>
+<span class="kw">public static void</span> <span class="fn">bubbleSort</span>(<span class="kw">int</span>[] arr) {
+    <span class="kw">int</span> n = arr.length;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {
+        <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; n - i - 1; j++) {
+            <span class="kw">if</span> (arr[j] &gt; arr[j + 1]) {
+                <span class="kw">int</span> temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- MERGE SORT -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'merge','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'merge','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'merge','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-merge-csharp">
+<pre><span class="cm">// Merge Sort — O(n log n) divide-and-conquer</span>
+<span class="kw">public void</span> <span class="fn">MergeSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="kw">int</span> mid = (left + right) / 2;
+        <span class="fn">MergeSort</span>(arr, left, mid);              <span class="cm">// Sort left half</span>
+        <span class="fn">MergeSort</span>(arr, mid + 1, right);       <span class="cm">// Sort right half</span>
+        <span class="fn">Merge</span>(arr, left, mid, right);          <span class="cm">// Merge sorted halves</span>
+    }
+}</pre>
+      </div>
+      <div class="code-body" id="code-merge-python" style="display:none;">
+<pre><span class="cm"># Merge Sort — O(n log n) divide-and-conquer</span>
+<span class="kw">def</span> <span class="fn">merge_sort</span>(arr, left, right):
+    <span class="kw">if</span> left &lt; right:
+        mid = (left + right) // 2
+        <span class="fn">merge_sort</span>(arr, left, mid)
+        <span class="fn">merge_sort</span>(arr, mid + 1, right)
+        <span class="fn">merge</span>(arr, left, mid, right)</pre>
+      </div>
+      <div class="code-body" id="code-merge-java" style="display:none;">
+<pre><span class="cm">// Merge Sort — O(n log n) divide-and-conquer</span>
+<span class="kw">public static void</span> <span class="fn">mergeSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="kw">int</span> mid = (left + right) / 2;
+        <span class="fn">mergeSort</span>(arr, left, mid);
+        <span class="fn">mergeSort</span>(arr, mid + 1, right);
+        <span class="fn">merge</span>(arr, left, mid, right);
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- QUICK SORT -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'quick','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'quick','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'quick','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-quick-csharp">
+<pre><span class="cm">// Quick Sort — O(n log n) avg, O(n²) worst</span>
+<span class="kw">public void</span> <span class="fn">QuickSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="kw">int</span> pi = <span class="fn">Partition</span>(arr, left, right);
+        <span class="fn">QuickSort</span>(arr, left, pi - 1);         <span class="cm">// Sort left</span>
+        <span class="fn">QuickSort</span>(arr, pi + 1, right);        <span class="cm">// Sort right</span>
+    }
+}
+<span class="kw">private int</span> <span class="fn">Partition</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">int</span> pivot = arr[right];                 <span class="cm">// Choose rightmost</span>
+    <span class="kw">int</span> i = left - 1;
+    <span class="kw">for</span> (<span class="kw">int</span> j = left; j &lt; right; j++) {
+        <span class="kw">if</span> (arr[j] &lt; pivot) {
+            i++;
+            <span class="kw">int</span> temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+    }
+    <span class="kw">int</span> tmp = arr[i + 1];
+    arr[i + 1] = arr[right];
+    arr[right] = tmp;
+    <span class="kw">return</span> i + 1;
+}</pre>
+      </div>
+      <div class="code-body" id="code-quick-python" style="display:none;">
+<pre><span class="cm"># Quick Sort — O(n log n) avg, O(n²) worst</span>
+<span class="kw">def</span> <span class="fn">quick_sort</span>(arr, left, right):
+    <span class="kw">if</span> left &lt; right:
+        pi = <span class="fn">partition</span>(arr, left, right)
+        <span class="fn">quick_sort</span>(arr, left, pi - 1)
+        <span class="fn">quick_sort</span>(arr, pi + 1, right)
+
+<span class="kw">def</span> <span class="fn">partition</span>(arr, left, right):
+    pivot = arr[right]
+    i = left - 1
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(left, right):
+        <span class="kw">if</span> arr[j] &lt; pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[right] = arr[right], arr[i + 1]
+    <span class="kw">return</span> i + 1</pre>
+      </div>
+      <div class="code-body" id="code-quick-java" style="display:none;">
+<pre><span class="cm">// Quick Sort — O(n log n) avg, O(n²) worst</span>
+<span class="kw">public static void</span> <span class="fn">quickSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="kw">int</span> pi = <span class="fn">partition</span>(arr, left, right);
+        <span class="fn">quickSort</span>(arr, left, pi - 1);
+        <span class="fn">quickSort</span>(arr, pi + 1, right);
+    }
+}</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 06 — Sorting Strategies                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Sorting Strategies</h2>
+    <p class="sec-lead">Each algorithm employs a distinct strategy: simple iteration, divide-and-conquer, or heap-based selection. Understanding the strategy reveals why certain algorithms are better for specific scenarios.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Bubble Sort — Bubble Up</h3>
+        <p>Repeatedly compare adjacent elements, swapping if out of order. Largest element "bubbles" to the end in each pass. Simple but slow — O(n²) comparisons even on nearly sorted data.</p>
+        <div class="formula">for i in range(n):
+  for j in range(n - i - 1):
+    if arr[j] > arr[j+1]: swap</div>
+      </div>
+      <div class="content-card">
+        <h3>Selection Sort — Find Min</h3>
+        <p>Find the minimum unsorted element and place it at the front. Always O(n²) comparisons regardless of data order. Useful when memory writes are expensive (minimum swaps: n-1).</p>
+        <div class="formula">for i in range(n):
+  min_idx = find_min(arr[i:])
+  swap(arr[i], arr[min_idx])</div>
+      </div>
+      <div class="content-card">
+        <h3>Insertion Sort — Build Sorted</h3>
+        <p>Insert each element into its correct position in the growing sorted section. Adaptive — O(n) on nearly sorted data. Preferred for small arrays or streaming data.</p>
+        <div class="formula">for i in range(1, n):
+  key = arr[i]
+  shift elements > key right
+  insert key in correct position</div>
+      </div>
+      <div class="content-card">
+        <h3>Merge Sort — Divide and Merge</h3>
+        <p>Recursively divide into halves, sort each half, then merge. Always O(n log n). Stable and predictable. Downside: O(n) extra space for temporary arrays.</p>
+        <div class="formula">mergeSort(arr):
+  if n <= 1: return
+  mid = n / 2
+  mergeSort(left), mergeSort(right)
+  merge(left, right)</div>
+      </div>
+      <div class="content-card">
+        <h3>Quick Sort — Partition</h3>
+        <p>Pick a pivot, partition into smaller/larger, recursively sort. Average O(n log n) with good cache locality. Worst case O(n²) if pivot is always extreme.</p>
+        <div class="formula">quickSort(arr, left, right):
+  if left < right:
+    pi = partition(arr, left, right)
+    quickSort(left, pi-1)
+    quickSort(pi+1, right)</div>
+      </div>
+      <div class="content-card">
+        <h3>Heap Sort — Heapify</h3>
+        <p>Build a max-heap, repeatedly extract the root (largest element). Always O(n log n), in-place, and unstable. Slightly slower in practice due to poor cache behavior.</p>
+        <div class="formula">heapSort(arr):
+  buildMaxHeap(arr)
+  for i in range(n-1, 0, -1):
+    swap(arr[0], arr[i])
+    heapify(arr[0..i-1])</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 07 — Edge Cases                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+    <p class="sec-lead">Real-world sorting scenarios expose subtle bugs and performance cliffs. Know how each algorithm handles these cases.</p>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Already Sorted Array</h3>
+      <p>Bubble Sort: O(n) with optimization. Insertion Sort: O(n). Selection, Heap: O(n²) and O(n log n) respectively. Quick Sort (right pivot): O(n²)! Use Insertion Sort or Timsort for nearly-sorted data.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Reverse Sorted Array</h3>
+      <p>Bubble, Selection, Insertion: O(n²). Merge, Heap: O(n log n). Quick Sort (right pivot): O(n²). Randomizing the pivot helps Quick Sort avoid this case.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> All Duplicates</h3>
+      <p>Most algorithms handle duplicates fine. Quick Sort can degrade to O(n²) with naive partitioning — use 3-way partitioning (< = >) to achieve O(n) on all-duplicates.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Single Element / Empty Array</h3>
+      <p>All algorithms should return immediately. Ensure loop conditions handle n ≤ 1 gracefully. Off-by-one errors can cause infinite loops on tiny inputs.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Large Datasets</h3>
+      <p>O(n²) algorithms become infeasible (n=10⁵ → 10¹⁰ comparisons). Use Merge Sort or Quick Sort. For external sorting, use block-based merge or Timsort's run-merging.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Integer Overflow in Partition</span></h3>
+      <p>Computing mid = (left + right) / 2 can overflow. Use mid = left + (right - left) / 2 instead. Similarly, allocate temp arrays carefully in Merge Sort.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 08 — Interview Problems                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+    <p class="sec-lead">Practical sorting problems that appear frequently in technical interviews, requiring adaptation of core algorithms.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Merge Sort Implementation</h3>
+        <p>Implement Merge Sort with detailed merge logic. Common mistakes: off-by-one in indices, not copying remaining elements, and forgetting to copy temp back to arr. Practice the merge step thoroughly.</p>
+        <div class="formula">Merge two sorted subarrays into one:
+- Use two pointers, compare, advance the smaller
+- Copy remaining elements from either half
+- Copy merged temp array back to original</div>
+      </div>
+      <div class="content-card">
+        <h3>Quick Sort with Random Pivot</h3>
+        <p>Implement Quick Sort choosing the pivot randomly (not rightmost) to avoid O(n²) on sorted data. Common pitfalls: pivot choice doesn't randomize, or random seed isn't initialized.</p>
+        <div class="formula">Random pivot = arr[random(left, right)]
+Reduces worst-case probability exponentially
+3-way partitioning handles duplicates efficiently</div>
+      </div>
+      <div class="content-card">
+        <h3>Sort Colors (Dutch National Flag)</h3>
+        <p>Sort an array of 0s, 1s, 2s in O(n) time with O(1) space using 3-way partitioning. Maintain three regions: [0..i) = 0s, [i..j) = 1s, (j..n] = 2s. Extend to arbitrary values.</p>
+        <div class="formula">i = 0, j = 0, k = n - 1
+while j <= k:
+  if arr[j] == 0: swap(i, j), i++, j++
+  elif arr[j] == 1: j++
+  else: swap(j, k), k--</div>
+      </div>
+      <div class="content-card">
+        <h3>Kth Largest Element</h3>
+        <p>Find the kth largest element in O(n) average time using Quick Select (partition until pivot index = k-1). Combine with Median-of-Medians for guaranteed O(n) worst-case.</p>
+        <div class="formula">quickSelect(arr, k, left, right):
+  if left == right: return arr[left]
+  pi = partition(arr, left, right)
+  if k == pi: return arr[k]
+  elif k < pi: return quickSelect(arr, k, left, pi-1)
+  else: return quickSelect(arr, k, pi+1, right)</div>
+      </div>
+      <div class="content-card">
+        <h3>Merge Intervals</h3>
+        <p>Sort intervals by start time, merge overlapping ones. Sort by start, then iterate and extend/add based on overlap. Time: O(n log n) for sorting + O(n) merging = O(n log n) total.</p>
+        <div class="formula">1. Sort intervals by start time
+2. For each interval: if it overlaps prev, extend prev
+   else add it as new interval
+3. Overlap: curr.start <= prev.end</div>
+      </div>
+      <div class="content-card">
+        <h3>Sort Characters By Frequency</h3>
+        <p>Count frequencies, sort by count (descending). Use a hash map for counts, then sort pairs by frequency. Could use bucket sort (linear time) or heap.</p>
+        <div class="formula">1. Count frequency of each character
+2. Create list of (char, freq) pairs
+3. Sort by frequency descending
+4. Build result string from sorted pairs</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 09: Sorting Algorithms</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT — Canvas Sorting Visualizer Engine               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+const BAR_GAP = 2, TOP_PAD = 40;
+const C = {
+  bar: '#c96b1e',          // normal bar
+  compare: '#1a4f8a',      // comparing (blue)
+  swap: '#9b2020',         // swapping (red)
+  sorted: '#1d6b45',       // sorted (green)
+  bg: '#f0ede6'
+};
+
+let canvas, ctx, dpr, arr = [], steps = [], sIdx = -1, playing = false, spd = 5, comps = 0, swaps = 0, debugOpen = false;
+
+function init() {
+  canvas = document.getElementById('sortCanvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  document.getElementById('speedSlider').addEventListener('input', function() {
+    spd = +this.value;
+    document.getElementById('speedVal').textContent = spd + 'x';
+  });
+  document.getElementById('arraySize').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generateArray();
+  });
+  generateArray();
+}
+
+function resize() {
+  const w = canvas.parentElement;
+  dpr = devicePixelRatio || 1;
+  canvas.width = w.clientWidth * dpr;
+  canvas.height = w.clientHeight * dpr;
+  canvas.style.width = w.clientWidth + 'px';
+  canvas.style.height = w.clientHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function generateArray() {
+  const size = +document.getElementById('arraySize').value;
+  arr = [];
+  for (let i = 0; i < size; i++) {
+    arr.push({ val: Math.floor(Math.random() * 100), state: 'normal', label: '' });
+  }
+  steps = [];
+  sIdx = -1;
+  comps = 0;
+  swaps = 0;
+  playing = false;
+  updateStatus('Array generated. Ready to sort.');
+  updateCounters();
+  render();
+}
+
+function updateCounters() {
+  document.getElementById('infoComps').textContent = comps;
+  document.getElementById('infoSwaps').textContent = swaps;
+  document.getElementById('infoSize').textContent = arr.length;
+}
+
+function updateStatus(msg) {
+  document.getElementById('statusText').innerHTML = msg;
+}
+
+function updateStepCounter() {
+  document.getElementById('stepCounter').textContent = steps.length ? `${sIdx + 1} / ${steps.length}` : '0 / 0';
+}
+
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+    else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+    else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+function qS(action, status, dbg) {
+  steps.push({ action, status, dbg:dbg||null });
+}
+
+function apS(i) {
+  if (i < 0 || i >= steps.length) return;
+  for (let bar of arr) {
+    bar.state = 'normal';
+    bar.label = '';
+  }
+  for (let j = 0; j <= i; j++) {
+    if (steps[j].action) steps[j].action();
+  }
+  sIdx = i;
+  updateStatus(steps[i].status);
+  // Update debug panel
+  if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}
+  updateStepCounter();render();
+}
+
+function runS() {
+  if (!steps.length) return;
+  playing = true;
+  sIdx = -1;
+  updatePlayButton();
+  pN();
+}
+
+function pN() {
+  if (!playing) return;
+  if (sIdx >= steps.length - 1) {
+    playing = false;
+    updatePlayButton();
+    return;
+  }
+  apS(sIdx + 1);
+  setTimeout(pN, Math.max(50, 700 - spd * 60));
+}
+
+function togglePlay() {
+  if (!steps.length) return;
+  if (playing) {
+    playing = false;
+  } else {
+    if (sIdx >= steps.length - 1) sIdx = -1;
+    playing = true;
+    pN();
+  }
+  updatePlayButton();
+}
+
+function stepForward() {
+  playing = false;
+  updatePlayButton();
+  if (sIdx < steps.length - 1) apS(sIdx + 1);
+}
+
+function stepBack() {
+  playing = false;
+  updatePlayButton();
+  if (sIdx > 0) {
+    apS(sIdx - 1);
+  } else if (sIdx === 0) {
+    for (let bar of arr) {
+      bar.state = 'normal';
+      bar.label = '';
+    }
+    sIdx = -1;
+    updateStatus('Stepped back to start.');
+    updateStepCounter();
+  }
+}
+
+function skipForward() {
+  playing = false;
+  updatePlayButton();
+  if (steps.length) apS(steps.length - 1);
+}
+
+function skipBack() {
+  playing = false;
+  updatePlayButton();
+  for (let bar of arr) {
+    bar.state = 'normal';
+    bar.label = '';
+  }
+  sIdx = -1;
+  updateStatus('Reset to beginning.');
+  updateStepCounter();
+}
+
+function updatePlayButton() {
+  const b = document.getElementById('btnPlayPause');
+  b.classList.toggle('active', playing);
+  document.getElementById('playIcon').innerHTML = playing
+    ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+}
+
+function render() {
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  if (!arr.length) {
+    requestAnimationFrame(render);
+    return;
+  }
+
+  const barW = (w - 20) / arr.length;
+  const maxVal = Math.max(...arr.map(x => x.val));
+  const barH = h - TOP_PAD - 20;
+
+  for (let i = 0; i < arr.length; i++) {
+    const bar = arr[i];
+    const x = 10 + i * barW;
+    const height = (bar.val / maxVal) * barH;
+    const y = h - 10 - height;
+
+    let color;
+    if (bar.state === 'compare') color = C.compare;
+    else if (bar.state === 'swap') color = C.swap;
+    else if (bar.state === 'sorted') color = C.sorted;
+    else color = C.bar;
+
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, barW - BAR_GAP, height);
+
+    // Draw value text inside bar
+    ctx.fillStyle = '#fff';
+    ctx.font = "500 11px 'JetBrains Mono', monospace";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(bar.val, x + (barW - BAR_GAP) / 2, y + height / 2);
+
+    // Draw label badge above bar if label is set
+    if (bar.label) {
+      const labelX = x + (barW - BAR_GAP) / 2;
+      const labelY = y - 16;
+      const labelWidth = Math.max(32, bar.label.length * 6 + 8);
+      const labelHeight = 14;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+      ctx.fillRect(labelX - labelWidth / 2, labelY - labelHeight / 2, labelWidth, labelHeight);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = "600 10px 'JetBrains Mono', monospace";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bar.label, labelX, labelY);
+    }
+  }
+
+  requestAnimationFrame(render);
+}
+
+function bubbleSort() {
+  let n = arr.length;
+  const aCopy = JSON.parse(JSON.stringify(arr.map(a => a.val)));
+
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n - i - 1; j++) {
+      qS(
+        () => {
+          comps++;
+          for (let k = 0; k < arr.length; k++) {
+            if (k === j || k === j + 1) {
+              arr[k].state = 'compare';
+              arr[k].label = k === j ? `${aCopy[j]}` : `${aCopy[j+1]}`;
+            } else {
+              arr[k].state = (k >= n - i ? 'sorted' : 'normal');
+              arr[k].label = '';
+            }
+          }
+          updateCounters();
+        },
+        `Comparing arr[${j}] = ${aCopy[j]} > arr[${j+1}] = ${aCopy[j+1]}?`,
+        {vars:[{name:'algorithm',val:'Bubble Sort'},{name:'pass',val:i+1,hl:true},{name:'comparing',val:`[${j}]`,hl:true},{name:'with',val:`[${j+1}]`,hl:true},{name:'swapped',val:aCopy[j]>aCopy[j+1]}],
+         comps:[{left:aCopy[j],op:'>',right:aCopy[j+1],result:aCopy[j]>aCopy[j+1],action:'swap'}],
+         stack:[{label:`Pass ${i+1}, comparing indices ${j} and ${j+1}`,active:true}]}
+      );
+
+      if (aCopy[j] > aCopy[j + 1]) {
+        const temp = aCopy[j];
+        aCopy[j] = aCopy[j + 1];
+        aCopy[j + 1] = temp;
+
+        qS(
+          () => {
+            swaps++;
+            for (let k = 0; k < arr.length; k++) {
+              if (k === j || k === j + 1) {
+                arr[k].state = 'swap';
+                arr[k].label = 'SWAP';
+              } else {
+                arr[k].state = (k >= n - i ? 'sorted' : 'normal');
+                arr[k].label = '';
+              }
+            }
+            arr[j].val = aCopy[j];
+            arr[j + 1].val = aCopy[j + 1];
+            updateCounters();
+          },
+          `Swapped arr[${j}] ↔ arr[${j+1}]`,
+          {vars:[{name:'swapCount',val:swaps,hl:true},{name:'idx1',val:j},{name:'idx2',val:j+1},{name:'val1',val:aCopy[j]},{name:'val2',val:aCopy[j+1]}],
+           comps:[{left:aCopy[j],op:'>',right:aCopy[j+1],result:true,action:'swap'}],
+           stack:[{label:`Swapped ${aCopy[j]} ↔ ${aCopy[j+1]}`,active:true}]}
+        );
+      }
+    }
+  }
+
+  qS(() => {
+    for (let k = 0; k < arr.length; k++) {
+      arr[k].state = 'sorted';
+      arr[k].label = '';
+    }
+  }, `Bubble Sort complete!`);
+}
+
+function selectionSort() {
+  let n = arr.length;
+  const aCopy = JSON.parse(JSON.stringify(arr.map(a => a.val)));
+
+  for (let i = 0; i < n - 1; i++) {
+    let minIdx = i;
+    for (let j = i + 1; j < n; j++) {
+      qS(
+        () => {
+          comps++;
+          for (let k = 0; k < arr.length; k++) {
+            if (k === minIdx) {
+              arr[k].state = 'compare';
+              arr[k].label = 'MIN';
+            } else if (k === j) {
+              arr[k].state = 'compare';
+              arr[k].label = 'CMP';
+            } else {
+              arr[k].state = (k < i ? 'sorted' : 'normal');
+              arr[k].label = '';
+            }
+          }
+          updateCounters();
+        },
+        `Comparing arr[${j}] = ${aCopy[j]} with min arr[${minIdx}] = ${aCopy[minIdx]}`
+      );
+
+      if (aCopy[j] < aCopy[minIdx]) {
+        minIdx = j;
+      }
+    }
+
+    if (minIdx !== i) {
+      const temp = aCopy[i];
+      aCopy[i] = aCopy[minIdx];
+      aCopy[minIdx] = temp;
+
+      qS(
+        () => {
+          swaps++;
+          arr[i].val = aCopy[i];
+          arr[minIdx].val = aCopy[minIdx];
+          for (let k = 0; k < arr.length; k++) {
+            if (k === i || k === minIdx) {
+              arr[k].state = 'swap';
+              arr[k].label = 'SWAP';
+            } else {
+              arr[k].state = (k < i ? 'sorted' : 'normal');
+              arr[k].label = '';
+            }
+          }
+          updateCounters();
+        },
+        `Swapped arr[${i}] ↔ arr[${minIdx}]`
+      );
+    }
+
+    qS(() => {
+      for (let k = 0; k < arr.length; k++) {
+        arr[k].state = k <= i ? 'sorted' : 'normal';
+        arr[k].label = '';
+      }
+    }, `Element at position ${i} sorted`);
+  }
+
+  qS(() => {
+    for (let k = 0; k < arr.length; k++) arr[k].state = 'sorted';
+  }, `Selection Sort complete!`);
+}
+
+function insertionSort() {
+  let n = arr.length;
+  const aCopy = JSON.parse(JSON.stringify(arr.map(a => a.val)));
+
+  for (let i = 1; i < n; i++) {
+    let key = aCopy[i];
+    let j = i - 1;
+
+    while (j >= 0) {
+      qS(
+        () => {
+          comps++;
+          for (let k = 0; k < arr.length; k++) {
+            if (k === j) {
+              arr[k].state = 'compare';
+              arr[k].label = 'CMP';
+            } else if (k === i) {
+              arr[k].state = 'compare';
+              arr[k].label = 'KEY';
+            } else {
+              arr[k].state = (k < i ? 'sorted' : 'normal');
+              arr[k].label = '';
+            }
+          }
+          updateCounters();
+        },
+        `Comparing arr[${j}] = ${aCopy[j]} > key = ${key}?`
+      );
+
+      if (aCopy[j] > key) {
+        aCopy[j + 1] = aCopy[j];
+        qS(
+          () => {
+            swaps++;
+            arr[j + 1].val = aCopy[j + 1];
+            for (let k = 0; k < arr.length; k++) {
+              if (k === j + 1) {
+                arr[k].state = 'swap';
+                arr[k].label = 'SHIFT→';
+              } else {
+                arr[k].state = (k < i ? 'sorted' : 'normal');
+                arr[k].label = '';
+              }
+            }
+            updateCounters();
+          },
+          `Shifted arr[${j}] → arr[${j+1}]`
+        );
+        j--;
+      } else {
+        break;
+      }
+    }
+
+    aCopy[j + 1] = key;
+    qS(
+      () => {
+        arr[j + 1].val = key;
+        for (let k = 0; k < arr.length; k++) {
+          if (k === j + 1) {
+            arr[k].state = 'sorted';
+            arr[k].label = 'INSERT';
+          } else {
+            arr[k].state = k < i ? 'sorted' : 'normal';
+            arr[k].label = '';
+          }
+        }
+      },
+      `Inserted key at position ${j + 1}`
+    );
+  }
+
+  qS(() => {
+    for (let k = 0; k < arr.length; k++) {
+      arr[k].state = 'sorted';
+      arr[k].label = '';
+    }
+  }, `Insertion Sort complete!`);
+}
+
+function runAlgorithm(algo) {
+  steps = [];
+  sIdx = -1;
+  comps = 0;
+  swaps = 0;
+  playing = false;
+  updateCounters();
+  updatePlayButton();
+
+  switch (algo) {
+    case 'bubble': bubbleSort(); break;
+    case 'selection': selectionSort(); break;
+    case 'insertion': insertionSort(); break;
+    case 'merge': updateStatus('Merge Sort visualization coming soon'); return;
+    case 'quick': updateStatus('Quick Sort visualization coming soon'); return;
+    case 'heap': updateStatus('Heap Sort visualization coming soon'); return;
+  }
+
+  runS();
+}
+
+function runAllRace() {
+  updateStatus('Race mode coming soon');
+}
+
+function clearViz() {
+  steps = [];
+  sIdx = -1;
+  comps = 0;
+  swaps = 0;
+  playing = false;
+  for (let bar of arr) bar.state = 'normal';
+  updateStatus('Visualization cleared.');
+  updateCounters();
+  updateStepCounter();
+  updatePlayButton();
+}
+
+function switchLang(tab, block, lang) {
+  const header = tab.parentElement;
+  header.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const parent = header.parentElement;
+  parent.querySelectorAll('.code-body').forEach(b => b.style.display = 'none');
+  const target = document.getElementById('code-' + block + '-' + lang);
+  if (target) target.style.display = 'block';
+}
+
+init();
+</script>
+</body>
+</html>

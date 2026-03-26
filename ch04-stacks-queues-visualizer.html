@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 04: Stacks & Queues — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 04 - Stacks &amp; Queues | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    /* ── PAGE LAYOUT ── */
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+
+    /* ── HERO ── */
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    /* ── STATS ── */
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    /* ── SECTION ── */
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    /* ── VISUALIZER CONTAINER ── */
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;
+      font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+    .btn-toggle{background:var(--bg);color:var(--ink2);border:1px solid var(--rule);}
+    .btn-toggle.active{background:var(--acc);color:#fff;border-color:var(--acc);}
+
+    /* ── MODE TOGGLE ── */
+    .mode-toggle{display:flex;gap:4px;}
+    .mode-toggle .btn-toggle{border-radius:8px 0 0 8px;}
+    .mode-toggle .btn-toggle:last-child{border-radius:0 8px 8px 0;border-left:none;}
+
+    /* ── STATUS + PLAYBACK ── */
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    /* ── CANVAS ── */
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    /* ── SPEED SLIDER ── */
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    /* ── CODE BLOCK ── */
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;
+      color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}.code-body .hl{background:rgba(201,107,30,.15);display:inline-block;width:100%;padding:0 4px;margin:0 -4px;border-radius:3px;}
+
+    /* ── CONTENT CARDS ── */
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    /* ── GRID ── */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    /* ── COMPLEXITY TABLE ── */
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;
+      text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    /* ── EDGE CASE BADGES ── */
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+      padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    /* ── FOOTER ── */
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+  .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 04 — Stacks &amp; Queues</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 04</em></div>
+    <h1>Stacks &amp; <em>Queues</em></h1>
+    <p class="lead">Stacks and queues are fundamental abstract data types that control the order of element access. Stacks follow LIFO (Last-In-First-Out) ordering, while queues follow FIFO (First-In-First-Out) ordering. Both support O(1) push/pop and enqueue/dequeue operations, making them essential for parsing, task scheduling, breadth-first search, and more.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">O(1)</div><div class="label">Push / Pop</div></div>
+    <div class="stat"><div class="num">O(1)</div><div class="label">Enqueue / Dequeue</div></div>
+    <div class="stat"><div class="num">LIFO + FIFO</div><div class="label">Ordering</div></div>
+    <div class="stat"><div class="num">O(n)</div><div class="label">Space</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 01 — Interactive Visualizer              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive Stack &amp; Queue Visualizer</h2>
+    <p class="sec-lead">Build stacks and queues in real-time with animated push/pop and enqueue/dequeue operations. Toggle between Stack and Queue modes to see how LIFO and FIFO ordering differ — use the playback controls to inspect each step.</p>
+
+    <div class="viz-container">
+      <!-- TOOLBAR -->
+      <div class="viz-toolbar">
+        <div class="mode-toggle">
+          <button class="btn btn-toggle active" id="modeStack" onclick="setMode('stack')">Stack</button>
+          <button class="btn btn-toggle" id="modeQueue" onclick="setMode('queue')">Queue</button>
+        </div><div class="input-group">
+          <input type="number" id="elemVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-primary" id="pushBtn" onclick="doPush()">Push</button>
+          <button class="btn btn-red" id="popBtn" onclick="doPop()">Pop</button>
+        </div>
+        <div class="input-group" id="queueBtns" style="display:none;">
+          <button class="btn btn-blue" onclick="doEnqueue()">Enqueue</button>
+          <button class="btn btn-red" onclick="doDequeue()">Dequeue</button>
+        </div><button class="btn btn-green btn-sm" onclick="doRandom()">Random Data</button>
+        <button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+      </div>
+
+      <!-- STATUS + PLAYBACK -->
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — enter a value and push to a stack, or enqueue to a queue.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-area">
+        <canvas id="vizCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">●</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section"><div class="debug-section-title">Variables</div><div id="debugVars"><span class="debug-empty">waiting…</span></div></div>
+          <div class="debug-section"><div class="debug-section-title">Comparisons</div><div id="debugComps"><span class="debug-empty">no comparisons yet</span></div></div>
+          <div class="debug-section"><div class="debug-section-title">Call Stack / State</div><div id="debugStack"><span class="debug-empty">no active operation</span></div></div>
+        </div>
+      </div>
+
+      <!-- FOOTER BAR -->
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Size: <b id="infoSize">0</b></span>
+          <span class="info-pill" id="topPill">Top: <b id="infoTop">—</b></span>
+          <span class="info-pill" id="frontPill" style="display:none;">Front: <b id="infoFront">—</b></span>
+          <span class="info-pill" id="rearPill" style="display:none;">Rear: <b id="infoRear">—</b></span>
+        </div>
+      </div>
+    </div></div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 02 — How Stacks & Queues Work            -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>How Stacks &amp; Queues Work</h2>
+    <p class="sec-lead">Stacks and queues are sequence data structures that impose an ordering constraint on element access. They can be efficiently implemented using either arrays or linked lists, each with distinct trade-offs.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Stack (LIFO)</h3>
+        <p>In a stack, elements are added and removed from the same end, called the <strong>top</strong>. The last element pushed is the first one popped — LIFO (Last-In-First-Out).</p>
+        <div class="formula">push(x):    top → [x | a | b | c | ...]
+pop():      [x]   [a | b | c | ...]  returns x
+peek():     returns x without removing</div>
+        <p style="margin-top:10px;">Applications: function call stack, undo/redo, expression evaluation, parenthesis matching, backtracking.</p>
+      </div>
+
+      <div class="content-card">
+        <h3>Queue (FIFO)</h3>
+        <p>In a queue, elements are added at the <strong>rear</strong> (enqueue) and removed from the <strong>front</strong> (dequeue). The first element enqueued is the first one dequeued — FIFO (First-In-First-Out).</p>
+        <div class="formula">enqueue(x):   [a | b | c | x] ← rear
+dequeue():    [b | c | x]      returns a
+peek():       returns a without removing</div>
+        <p style="margin-top:10px;">Applications: task scheduling, BFS, printer queue, message queue, CPU process scheduling.</p>
+      </div>
+
+      <div class="content-card">
+        <h3>Array-Based Implementation</h3>
+        <p>Use a resizable array with a pointer to track the top (stack) or front/rear (queue). Push/pop/enqueue/dequeue are O(1) amortized when capacity is sufficient. Resize when full: O(n) but amortized to O(1) per operation.</p>
+        <div class="formula">class Stack {
+  private int[] arr = new int[capacity];
+  private int top = -1;
+}</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Linked-List Implementation</h3>
+        <p>Each element is a node with a value and next pointer. For stacks, push/pop at the head. For queues, enqueue at tail, dequeue from head. Always O(1) with no resizing.</p>
+        <div class="formula">class Node {
+  int val;
+  Node next;
+}
+// Stack: push at head, pop from head
+// Queue: enqueue at tail, dequeue from head</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Circular Queue</h3>
+        <p>Uses a fixed array where front and rear pointers wrap around. Avoids the O(n) cost of shifting elements during dequeue. Capacity is fixed; cannot grow beyond initial size.</p>
+        <div class="formula">front ← [1 | 2 | 3 | x | x]
+           rear → [1 | 2 | 3 | 4 | 5] (after wrap)
+              ↑__________________|</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Double-Ended Queue (Deque)</h3>
+        <p>A deque allows insertion and deletion at both ends. Supports push/pop at both front and rear. Can be implemented with a doubly-linked list or a dynamic array with both pointers.</p>
+        <div class="formula">pushFront(x):  x | a | b | c
+pushBack(x):   a | b | c | x
+popFront():    → a, deque becomes b | c
+popBack():     → c, deque becomes a | b</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 03 — Operations & Complexity             -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Operations &amp; Complexity Analysis</h2>
+    <p class="sec-lead">All fundamental stack and queue operations run in O(1) time with appropriate implementations. The space complexity is O(n) where n is the number of stored elements.</p>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Operation</th><th>Array-Based</th><th>Linked-List</th><th>Circular Queue</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Push / Enqueue</strong></td><td>O(1) amortized</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td><strong>Pop / Dequeue</strong></td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td><strong>Peek (top/front)</strong></td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td><strong>isEmpty / isFull</strong></td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td><strong>Search element</strong></td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> Array-based stacks and queues require O(n) time to resize when capacity is exceeded, but this happens infrequently. By doubling capacity each time, the amortized cost remains O(1) per operation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 04 — Mathematical Proofs                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Rigorous analysis of stack and queue properties, including amortized complexity and properties of stack-sortable permutations.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — Amortized O(1) Dynamic Array Doubling</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Total Cost Distribution</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">PUSH OPERATIONS AND REALLOCATIONS:</span>
+
+Insert  Capacity  Action           Cost     Total Cost
+──────────────────────────────────────────────────────
+1       1→2       realloc(copy 1)  1+1=2    2
+2       2→4       realloc(copy 2)  2+1=3    5
+3-4     4         normal push      1×2      7
+5       4→8       realloc(copy 4)  4+1=5    12
+6-8     8         normal push      1×3      15
+9       8→16      realloc(copy 8)  8+1=9    24
+
+<span style="color:#f5c99a;">COST FORMULA:</span>
+
+Total for n insertions = <span style="color:#afc8ef;">1 + 2 + 4 + 8 + ... + n</span>
+                       = <span style="color:#afc8ef;">2n - 1</span> (geometric series sum)
+                       = <span style="color:#9fd9bc;">O(n)</span>
+
+<span style="color:#f5c99a;">AMORTIZED COST:</span>
+
+Amortized = Total Cost / Operations
+          = O(n) / n
+          = <span style="color:#9fd9bc;">O(1) per insertion ✓</span>
+
+<span style="color:#afc8ef;">Key insight: Rare expensive operations are spread 
+across many cheap operations, yielding constant average.</span>
+</pre>
+      </div>
+    </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 05 — Implementation                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Complete stack and queue implementations in multiple languages with detailed line-by-line explanations.</p>
+
+    <!-- PUSH / ENQUEUE -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'push','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'push','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'push','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-push-csharp">
+<pre><span class="cm">// Stack Push — O(1) amortized</span>
+<span class="kw">public void</span> <span class="fn">Push</span>(<span class="kw">int</span> val) {
+    <span class="kw">if</span> (top == capacity - 1)          <span class="cm">// Resize if full</span>
+        Resize(capacity * 2);
+    arr[++top] = val;                    <span class="cm">// Increment top, insert</span>
+}
+
+<span class="cm">// Queue Enqueue — O(1)</span>
+<span class="kw">public void</span> <span class="fn">Enqueue</span>(<span class="kw">int</span> val) {
+    <span class="kw">if</span> (size == capacity)              <span class="cm">// Resize if full</span>
+        Resize(capacity * 2);
+    arr[rear] = val;
+    rear = (rear + 1) % capacity;        <span class="cm">// Wrap-around for circular</span>
+    size++;
+}</pre>
+      </div>
+      <div class="code-body" id="code-push-python" style="display:none;">
+<pre><span class="cm"># Stack Push — O(1) amortized</span>
+<span class="kw">def</span> <span class="fn">push</span>(self, val):
+    <span class="kw">if</span> self.top == len(self.arr) - 1:  <span class="cm"># Resize if full</span>
+        self.arr.extend([0] * len(self.arr))
+    self.top += 1
+    self.arr[self.top] = val
+
+<span class="cm"># Queue Enqueue — O(1)</span>
+<span class="kw">def</span> <span class="fn">enqueue</span>(self, val):
+    <span class="kw">if</span> self.size == len(self.arr):   <span class="cm"># Resize if full</span>
+        self.arr.extend([0] * len(self.arr))
+    self.arr[self.rear] = val
+    self.rear = (self.rear + 1) % len(self.arr)  <span class="cm"># Wrap-around</span>
+    self.size += 1</pre>
+      </div>
+      <div class="code-body" id="code-push-java" style="display:none;">
+<pre><span class="cm">// Stack Push — O(1) amortized</span>
+<span class="kw">public void</span> <span class="fn">push</span>(<span class="kw">int</span> val) {
+    <span class="kw">if</span> (top == capacity - 1)          <span class="cm">// Resize if full</span>
+        resize(capacity * 2);
+    arr[++top] = val;                    <span class="cm">// Increment top, insert</span>
+}
+
+<span class="cm">// Queue Enqueue — O(1)</span>
+<span class="kw">public void</span> <span class="fn">enqueue</span>(<span class="kw">int</span> val) {
+    <span class="kw">if</span> (size == capacity)              <span class="cm">// Resize if full</span>
+        resize(capacity * 2);
+    arr[rear] = val;
+    rear = (rear + 1) % capacity;        <span class="cm">// Wrap-around for circular</span>
+    size++;
+}</pre>
+      </div>
+    </div>
+
+    <!-- POP / DEQUEUE -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'pop','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'pop','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'pop','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-pop-csharp">
+<pre><span class="cm">// Stack Pop — O(1)</span>
+<span class="kw">public int</span> <span class="fn">Pop</span>() {
+    <span class="kw">if</span> (top &lt; 0)                       <span class="cm">// Underflow check</span>
+        <span class="kw">throw new</span> Exception(<span class="str">"Stack underflow"</span>);
+    <span class="kw">return</span> arr[top--];                  <span class="cm">// Return and decrement top</span>
+}
+
+<span class="cm">// Queue Dequeue — O(1)</span>
+<span class="kw">public int</span> <span class="fn">Dequeue</span>() {
+    <span class="kw">if</span> (size == 0)                     <span class="cm">// Underflow check</span>
+        <span class="kw">throw new</span> Exception(<span class="str">"Queue empty"</span>);
+    <span class="kw">int</span> val = arr[front];
+    front = (front + 1) % capacity;      <span class="cm">// Move front, handle wrap</span>
+    size--;
+    <span class="kw">return</span> val;
+}</pre>
+      </div>
+      <div class="code-body" id="code-pop-python" style="display:none;">
+<pre><span class="cm"># Stack Pop — O(1)</span>
+<span class="kw">def</span> <span class="fn">pop</span>(self):
+    <span class="kw">if</span> self.top &lt; 0:                  <span class="cm"># Underflow check</span>
+        <span class="kw">raise</span> Exception(<span class="str">"Stack underflow"</span>)
+    val = self.arr[self.top]
+    self.top -= 1
+    <span class="kw">return</span> val
+
+<span class="cm"># Queue Dequeue — O(1)</span>
+<span class="kw">def</span> <span class="fn">dequeue</span>(self):
+    <span class="kw">if</span> self.size == 0:                <span class="cm"># Underflow check</span>
+        <span class="kw">raise</span> Exception(<span class="str">"Queue empty"</span>)
+    val = self.arr[self.front]
+    self.front = (self.front + 1) % len(self.arr)
+    self.size -= 1
+    <span class="kw">return</span> val</pre>
+      </div>
+      <div class="code-body" id="code-pop-java" style="display:none;">
+<pre><span class="cm">// Stack Pop — O(1)</span>
+<span class="kw">public int</span> <span class="fn">pop</span>() {
+    <span class="kw">if</span> (top &lt; 0)                       <span class="cm">// Underflow check</span>
+        <span class="kw">throw new</span> Exception(<span class="str">"Stack underflow"</span>);
+    <span class="kw">return</span> arr[top--];                  <span class="cm">// Return and decrement top</span>
+}
+
+<span class="cm">// Queue Dequeue — O(1)</span>
+<span class="kw">public int</span> <span class="fn">dequeue</span>() {
+    <span class="kw">if</span> (size == 0)                     <span class="cm">// Underflow check</span>
+        <span class="kw">throw new</span> Exception(<span class="str">"Queue empty"</span>);
+    <span class="kw">int</span> val = arr[front];
+    front = (front + 1) % capacity;      <span class="cm">// Move front, handle wrap</span>
+    size--;
+    <span class="kw">return</span> val;
+}</pre>
+      </div>
+    </div>
+
+    <!-- PEEK / isEmpty -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'peek','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'peek','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'peek','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-peek-csharp">
+<pre><span class="cm">// Peek without removing — O(1)</span>
+<span class="kw">public int</span> <span class="fn">Peek</span>() {
+    <span class="kw">if</span> (top &lt; 0)
+        <span class="kw">throw new</span> Exception(<span class="str">"Stack empty"</span>);
+    <span class="kw">return</span> arr[top];
+}
+
+<span class="cm">// Check if empty — O(1)</span>
+<span class="kw">public bool</span> <span class="fn">IsEmpty</span>() {
+    <span class="kw">return</span> top &lt; 0;
+}
+
+<span class="cm">// Check if full — O(1)</span>
+<span class="kw">public bool</span> <span class="fn">IsFull</span>() {
+    <span class="kw">return</span> top == capacity - 1;
+}</pre>
+      </div>
+      <div class="code-body" id="code-peek-python" style="display:none;">
+<pre><span class="cm"># Peek without removing — O(1)</span>
+<span class="kw">def</span> <span class="fn">peek</span>(self):
+    <span class="kw">if</span> self.top &lt; 0:
+        <span class="kw">raise</span> Exception(<span class="str">"Stack empty"</span>)
+    <span class="kw">return</span> self.arr[self.top]
+
+<span class="cm"># Check if empty — O(1)</span>
+<span class="kw">def</span> <span class="fn">is_empty</span>(self):
+    <span class="kw">return</span> self.top &lt; 0
+
+<span class="cm"># Check if full — O(1)</span>
+<span class="kw">def</span> <span class="fn">is_full</span>(self):
+    <span class="kw">return</span> self.top == len(self.arr) - 1</pre>
+      </div>
+      <div class="code-body" id="code-peek-java" style="display:none;">
+<pre><span class="cm">// Peek without removing — O(1)</span>
+<span class="kw">public int</span> <span class="fn">peek</span>() {
+    <span class="kw">if</span> (top &lt; 0)
+        <span class="kw">throw new</span> Exception(<span class="str">"Stack empty"</span>);
+    <span class="kw">return</span> arr[top];
+}
+
+<span class="cm">// Check if empty — O(1)</span>
+<span class="kw">public boolean</span> <span class="fn">isEmpty</span>() {
+    <span class="kw">return</span> top &lt; 0;
+}
+
+<span class="cm">// Check if full — O(1)</span>
+<span class="kw">public boolean</span> <span class="fn">isFull</span>() {
+    <span class="kw">return</span> top == capacity - 1;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 06 — Edge Cases                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+    <p class="sec-lead">These are the scenarios interviewers love to test. Make sure your implementation handles each one correctly.</p>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Stack Overflow &amp; Underflow</h3>
+      <p>Pushing to a full stack or popping from an empty stack causes overflow/underflow. Always check size before pop; implement capacity checks or use dynamic arrays. Forgetting these checks is a common bug.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Queue Empty Operations</h3>
+      <p>Dequeuing from an empty queue causes underflow. Always check size == 0 before dequeue. Similarly, peeking at an empty queue must return null or throw an exception, never undefined behavior.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Circular Queue Wrap-Around</h3>
+      <p>In a circular queue, front and rear wrap around modulo capacity. A common bug: distinguishing between full (front == rear) and empty (front == rear). Solution: track size separately or waste one slot.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Array Resize Inefficiency</h3>
+      <p>Resizing too frequently (every push) makes operations O(n). Solution: double capacity when full. Shrinking when too empty (size &lt; capacity/4) is optional but prevents wasted memory.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Null / Empty Checks in Peek</h3>
+      <p>Peek should not modify the structure. Always check if stack/queue is empty before returning top/front. Use exceptions, null returns, or Optional types consistently across your codebase.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Memory Leaks in Linked-List Implementation</h3>
+      <p>When popping/dequeuing from a linked list, explicitly set the node's next pointer to null to help garbage collection. In languages without GC, free the node memory to avoid leaks.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 07 — Interview Problems                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+    <p class="sec-lead">Classic stack and queue problems that appear frequently in technical interviews, with solution approaches and key insights.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Valid Parentheses</h3>
+        <p>Given a string with brackets, check if they are balanced and properly nested. Use a stack: push opening brackets, pop on closing brackets. If stack is empty at end and all closings matched, valid.</p>
+        <div class="formula">for char in string:
+  if char is opening: stack.push(char)
+  else:
+    if stack.isEmpty(): return false
+    if stack.pop() != match(char): return false
+return stack.isEmpty()</div>
+      </div>
+      <div class="content-card">
+        <h3>Min Stack</h3>
+        <p>Implement a stack that supports push, pop, top, and getMin (minimum) — all in O(1). Maintain a second stack of running minimums. On push, also push min. On pop, pop from both.</p>
+        <div class="formula">push(x):   data.push(x)
+          min.push(min(x, min.top()))
+pop():     data.pop()
+          min.pop()
+getMin():  return min.top()</div>
+      </div>
+      <div class="content-card">
+        <h3>Implement Queue using Stacks</h3>
+        <p>Use two stacks: one for enqueue, one for dequeue. Enqueue on stack A. On dequeue, if stack B is empty, pop all from A into B, then pop from B. Amortized O(1).</p>
+        <div class="formula">enqueue(x): pushStack.push(x)
+dequeue():  if popStack.empty():
+              while !pushStack.empty():
+                popStack.push(pushStack.pop())
+            return popStack.pop()</div>
+      </div>
+      <div class="content-card">
+        <h3>Evaluate Reverse Polish Notation</h3>
+        <p>Given postfix expression like "3 4 +" (evaluate right-to-left), use a stack. Push operands, pop two and compute on operators, push result back.</p>
+        <div class="formula">for token in tokens:
+  if token is number:
+    stack.push(token)
+  else:
+    b = stack.pop()
+    a = stack.pop()
+    result = a OP b
+    stack.push(result)
+return stack.top()</div>
+      </div>
+      <div class="content-card">
+        <h3>Daily Temperatures</h3>
+        <p>Given daily temperatures, find next day warmer for each day. Use a decreasing stack of indices. For each day, pop indices with lower temps, record difference. Push current index.</p>
+        <div class="formula">result = [0] * n
+stack = []  // indices in decreasing temp order
+for i, temp in enumerate(temps):
+  while stack and temps[stack.top()] < temp:
+    idx = stack.pop()
+    result[idx] = i - idx
+  stack.push(i)
+return result</div>
+      </div>
+      <div class="content-card">
+        <h3>Sliding Window Maximum</h3>
+        <p>Find the maximum in each sliding window of size k. Use a deque of indices in decreasing order of values. Remove front if out of window; remove back while smaller values exist; add current.</p>
+        <div class="formula">deque = []
+result = []
+for i in range(n):
+  if deque and deque[0] &lt; i - k:
+    deque.popleft()  // out of window
+  while deque and arr[deque[-1]] &lt; arr[i]:
+    deque.pop()      // remove smaller
+  deque.append(i)
+  if i >= k - 1:
+    result.append(arr[deque[0]])</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 04: Stacks &amp; Queues</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT — Canvas Stack & Queue Visualizer Engine         -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+const CELL_W = 50, CELL_H = 50, CELL_PAD = 8, BOX_R = 8, TOP_PAD = 80, LEFT_PAD = 60, LERP = .1;
+const C = {
+  fill:'#fff',stroke:'#dedad3',text:'#1c1a17',
+  push:'#c96b1e',pushFill:'#fdf3eb',
+  pop:'#9b2020',popFill:'#fdf0f0',
+  enqueue:'#1a4f8a',enqueueFill:'#edf2fb',
+  dequeue:'#1d6b45',dequeueFill:'#edf8f2',
+  edge:'#a8a49e',edgeHl:'#c96b1e',
+};
+
+class E { constructor(v) { this.v = v; this.x = 0; this.y = 0; this.tx = 0; this.ty = 0;
+  this.sc = C.stroke; this.fc = C.fill; this.tc = C.text; this.op = 1;this.label="";this.labelColor=""; } }
+
+let mode = 'stack', stack = [], queue = [], canvas, ctx, dpr, steps = [], sIdx = -1, playing = false, spd = 5, debugOpen = false;
+
+// ── Debug Panel ──
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting for operation…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null)cls+=' dv-null';
+    if(v.val===true)cls+=' dv-bool-true';
+    if(v.val===false)cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+function init() {
+  canvas = document.getElementById('vizCanvas'); ctx = canvas.getContext('2d');
+  resize(); window.addEventListener('resize', resize);
+  document.getElementById('speedSlider').addEventListener('input', function() {
+    spd = +this.value; document.getElementById('speedVal').textContent = spd + 'x'; });
+  document.getElementById('elemVal').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { mode === 'stack' ? doPush() : doEnqueue(); } });
+  render();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeStack').classList.toggle('active', m === 'stack');
+  document.getElementById('modeQueue').classList.toggle('active', m === 'queue');
+  document.getElementById('pushBtn').style.display = m === 'stack' ? 'inline-block' : 'none';
+  document.getElementById('queueBtns').style.display = m === 'queue' ? 'flex' : 'none';
+  document.getElementById('topPill').style.display = m === 'stack' ? 'inline-block' : 'none';
+  document.getElementById('frontPill').style.display = m === 'queue' ? 'inline-block' : 'none';
+  document.getElementById('rearPill').style.display = m === 'queue' ? 'inline-block' : 'none';
+  doClear();
+}
+
+function resize() {
+  const w = canvas.parentElement; dpr = devicePixelRatio || 1;
+  canvas.width = w.clientWidth * dpr; canvas.height = w.clientHeight * dpr;
+  ctx.scale(dpr, dpr); render();
+}
+
+function doPush() {
+  const v = +document.getElementById('elemVal').value;
+  if (isNaN(v) || v < 0 || v > 999) return;
+  const e = new E(v);
+  stack.push(e);
+  addStep(`Push ${v}`, e, 'push');
+  document.getElementById('elemVal').value = ''; updateInfo();
+}
+
+function doPop() {
+  if (stack.length === 0) { document.getElementById('statusText').textContent = 'Stack underflow — cannot pop from empty stack.'; return; }
+  const e = stack.pop();
+  addStep(`Pop ${e.v}`, e, 'pop');
+  updateInfo();
+}
+
+function doEnqueue() {
+  const v = +document.getElementById('elemVal').value;
+  if (isNaN(v) || v < 0 || v > 999) return;
+  const e = new E(v);
+  queue.push(e);
+  addStep(`Enqueue ${v}`, e, 'enqueue');
+  document.getElementById('elemVal').value = ''; updateInfo();
+}
+
+function doDequeue() {
+  if (queue.length === 0) { document.getElementById('statusText').textContent = 'Queue empty — cannot dequeue.'; return; }
+  const e = queue.shift();
+  addStep(`Dequeue ${e.v}`, e, 'dequeue');
+  updateInfo();
+}
+
+function doRandom() {
+  doClear();
+  const count = Math.floor(Math.random() * 5) + 3;
+  for (let i = 0; i < count; i++) {
+    const v = Math.floor(Math.random() * 100);
+    const e = new E(v);
+    if (mode === 'stack') { stack.push(e); addStep(`Push ${v}`, e, 'push'); }
+    else { queue.push(e); addStep(`Enqueue ${v}`, e, 'enqueue'); }
+  }
+  updateInfo();
+}
+
+function doClear() {
+  stack = []; queue = []; steps = []; sIdx = -1; playing = false; updateInfo(); render();
+  document.getElementById('statusText').textContent = 'Cleared — ready for new operations.';
+  document.getElementById('btnPlayPause').classList.remove('active');
+}
+
+function addStep(label, elem, type) {
+  // Set visual labels on elements
+  if (type === 'push') {
+    elem.label = 'PUSH';
+    elem.labelColor = C.push;
+  } else if (type === 'pop') {
+    elem.label = 'POP';
+    elem.labelColor = C.push;
+  } else if (type === 'enqueue') {
+    elem.label = 'ENQUEUE';
+    elem.labelColor = C.enqueue;
+  } else if (type === 'dequeue') {
+    elem.label = 'DEQUEUE';
+    elem.labelColor = C.enqueue;
+  }
+
+  // Build debug data
+  const isStack = mode === 'stack';
+  const size = isStack ? stack.length : queue.length;
+  const topOrFront = isStack ? (stack.length > 0 ? stack[stack.length - 1].v : null) : (queue.length > 0 ? queue[0].v : null);
+  const dbg = {
+    vars: [
+      {name: 'operation', val: type.charAt(0).toUpperCase() + type.slice(1)},
+      {name: 'element', val: elem.v, hl: true},
+      {name: isStack ? 'topOfStack' : 'frontOfQueue', val: topOrFront},
+      {name: 'size', val: size}
+    ],
+    comps: [{left: 'size', op: '>', right: 0, result: size > 0, action: type}],
+    stack: [{label: `${type}: ${elem.v}`, active: true, done: false}]
+  };
+
+  steps.push({ label, elem, type, dbg });
+  document.getElementById('stepCounter').textContent = `${sIdx + 1} / ${steps.length}`;
+  document.getElementById('statusText').textContent = label;
+
+  // Update debug panel if operation panel exists
+  if (dbg) {
+    dbgVars(dbg.vars);
+    dbgComps(dbg.comps);
+    dbgStack(dbg.stack);
+  }
+}
+
+function updateInfo() {
+  if (mode === 'stack') {
+    document.getElementById('infoSize').textContent = stack.length;
+    document.getElementById('infoTop').textContent = stack.length > 0 ? stack[stack.length - 1].v : '—';
+  } else {
+    document.getElementById('infoSize').textContent = queue.length;
+    document.getElementById('infoFront').textContent = queue.length > 0 ? queue[0].v : '—';
+    document.getElementById('infoRear').textContent = queue.length > 0 ? queue[queue.length - 1].v : '—';
+  }
+}
+
+function togglePlay() {
+  if (steps.length === 0) return;
+  playing = !playing;
+  document.getElementById('btnPlayPause').classList.toggle('active', playing);
+}
+
+function skipBack() { sIdx = -1; render(); }
+function skipForward() { sIdx = steps.length - 1; render(); }
+function stepBack() { if (sIdx > -1) sIdx--; render(); }
+function stepForward() { if (sIdx < steps.length - 1) sIdx++; render(); }
+
+function switchLang(tab, block, lang) {
+  document.querySelectorAll(`.code-tab[onclick*="${block}"]`).forEach(t => t.classList.remove('active'));
+  document.querySelectorAll(`#code-${block}-*`).forEach(b => b.style.display = 'none');
+  tab.classList.add('active');
+  document.getElementById(`code-${block}-${lang}`).style.display = 'block';
+}
+
+function render() {
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.fillStyle = C.fill; ctx.fillRect(0, 0, w, h);
+
+  // Clear all labels, then show current step labels
+  const allElems = [...stack, ...queue];
+  allElems.forEach(e => { e.label = ''; e.labelColor = ''; });
+  if (sIdx >= 0 && sIdx < steps.length) {
+    const step = steps[sIdx];
+    step.elem.label = (['push', 'pop'].includes(step.type) ? (step.type === 'push' ? 'PUSH' : 'POP') :
+                        ['enqueue', 'dequeue'].includes(step.type) ? (step.type === 'enqueue' ? 'ENQUEUE' : 'DEQUEUE') : '');
+    step.elem.labelColor = (['push', 'pop'].includes(step.type) ? C.push : C.enqueue);
+  }
+
+  if (mode === 'stack') renderStack(w, h);
+  else renderQueue(w, h);
+
+  if (playing && steps.length > 0) {
+    sIdx = (sIdx + 1) % steps.length;
+    document.getElementById('stepCounter').textContent = `${sIdx + 1} / ${steps.length}`;
+    setTimeout(() => { if (playing) render(); }, 2000 / spd);
+  }
+
+  requestAnimationFrame(render);
+}
+
+function renderStack(w, h) {
+  ctx.font = '14px JetBrains Mono';
+  ctx.fillStyle = C.text; ctx.textAlign = 'left';
+  ctx.fillText('STACK (LIFO)', LEFT_PAD, 30);
+
+  const startX = LEFT_PAD + 60, startY = TOP_PAD;
+  const arr = stack.length > 0 ? stack : [null];
+
+  for (let i = 0; i < arr.length; i++) {
+    const e = arr[i];
+    const y = startY + i * (CELL_H + CELL_PAD);
+
+    ctx.strokeStyle = e ? C.push : C.stroke;
+    ctx.fillStyle = e ? C.pushFill : '#f0ede6';
+    ctx.fillRect(startX, y, CELL_W, CELL_H);
+    ctx.strokeRect(startX, y, CELL_W, CELL_H);
+
+    if (e) {
+      ctx.fillStyle = e.tc; ctx.textAlign = 'center';
+      ctx.fillText(e.v, startX + CELL_W / 2, y + CELL_H / 2 + 5);
+
+      // Draw label badge if present
+      if (e.label) {
+        ctx.font = '600 11px Outfit';
+        ctx.fillStyle = e.labelColor || C.push;
+        const labelW = ctx.measureText(e.label).width + 8;
+        const labelX = startX + CELL_W / 2 - labelW / 2;
+        const labelY = y - 16;
+        ctx.fillRect(labelX, labelY - 12, labelW, 16);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.label, startX + CELL_W / 2, labelY - 2);
+      }
+    }
+  }
+
+  if (stack.length > 0) {
+    ctx.strokeStyle = C.edgeHl; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(startX - 30, TOP_PAD - 10);
+    ctx.lineTo(startX - 10, TOP_PAD - 10);
+    ctx.lineTo(startX - 10, TOP_PAD + CELL_H + 5);
+    ctx.stroke();
+    ctx.fillStyle = C.edgeHl;
+    ctx.font = 'bold 12px JetBrains Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText('TOP', startX - 30, TOP_PAD - 16);
+  }
+}
+
+function renderQueue(w, h) {
+  ctx.font = '14px JetBrains Mono';
+  ctx.fillStyle = C.text; ctx.textAlign = 'left';
+  ctx.fillText('QUEUE (FIFO)', LEFT_PAD, 30);
+
+  const startX = LEFT_PAD, startY = TOP_PAD + 60;
+  const arr = queue.length > 0 ? queue : [null];
+
+  for (let i = 0; i < arr.length; i++) {
+    const e = arr[i];
+    const x = startX + i * (CELL_W + CELL_PAD);
+
+    ctx.strokeStyle = e ? C.enqueue : C.stroke;
+    ctx.fillStyle = e ? C.enqueueFill : '#f0ede6';
+    ctx.fillRect(x, startY, CELL_W, CELL_H);
+    ctx.strokeRect(x, startY, CELL_W, CELL_H);
+
+    if (e) {
+      ctx.fillStyle = e.tc; ctx.textAlign = 'center';
+      ctx.fillText(e.v, x + CELL_W / 2, startY + CELL_H / 2 + 5);
+
+      // Draw label badge if present
+      if (e.label) {
+        ctx.font = '600 11px Outfit';
+        ctx.fillStyle = e.labelColor || C.enqueue;
+        const labelW = ctx.measureText(e.label).width + 8;
+        const labelX = x + CELL_W / 2 - labelW / 2;
+        const labelY = startY - 16;
+        ctx.fillRect(labelX, labelY - 12, labelW, 16);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.label, x + CELL_W / 2, labelY - 2);
+      }
+    }
+  }
+
+  if (queue.length > 0) {
+    ctx.strokeStyle = C.edgeHl; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(startX - 10, TOP_PAD + 40);
+    ctx.lineTo(startX - 10, TOP_PAD + 60);
+    ctx.lineTo(startX + CELL_W + 5, TOP_PAD + 60);
+    ctx.stroke();
+    ctx.fillStyle = C.edgeHl;
+    ctx.font = 'bold 12px JetBrains Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText('FRONT', startX + 20, TOP_PAD + 35);
+
+    const rearX = startX + (queue.length - 1) * (CELL_W + CELL_PAD);
+    ctx.beginPath();
+    ctx.moveTo(rearX + CELL_W + 10, TOP_PAD + 40);
+    ctx.lineTo(rearX + CELL_W + 10, TOP_PAD + 60);
+    ctx.lineTo(rearX + CELL_W / 2, TOP_PAD + 60);
+    ctx.stroke();
+    ctx.fillText('REAR', rearX + CELL_W + 10, TOP_PAD + 35);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

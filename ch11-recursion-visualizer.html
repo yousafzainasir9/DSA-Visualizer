@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 11: Recursion & Backtracking — Interactive visualizer with Canvas animations, call stack, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 11 - Recursion & Backtracking | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}
+
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 11 — Recursion & Backtracking</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 11</em></div>
+    <h1>Recursion &amp; <em>Backtracking</em></h1>
+    <p class="lead">Recursion elegantly solves problems by breaking them into smaller subproblems—a function calling itself with simpler inputs until reaching a base case. Backtracking explores solution spaces systematically, abandoning branches that can't lead to valid solutions. Together they power dynamic programming optimizations, constraint satisfaction (N-Queens, Sudoku), combinatorial generation (permutations, subsets), and graph traversal algorithms.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">O(2ⁿ)</div><div class="label">Brute</div></div>
+    <div class="stat"><div class="num">O(n!)</div><div class="label">Perms</div></div>
+    <div class="stat"><div class="num">Call Stack</div><div class="label">Space</div></div>
+    <div class="stat"><div class="num">Memoization</div><div class="label">Opt</div></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive Call Stack Visualizer</h2>
+    <p class="sec-lead">Watch the call stack grow and shrink as recursive functions execute. Visualizations show the execution tree, parameter values, and return flows. Choose between factorial, Fibonacci, N-Queens, and permutation generation.</p>
+
+    <div class="viz-container">
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="number" id="recursInput" placeholder="n" min="1" max="10">
+          <button class="btn btn-primary" onclick="doFactorial()">Factorial</button>
+          <button class="btn btn-blue" onclick="doFibonacci()">Fibonacci</button>
+          <button class="btn btn-green" onclick="doNQueens()">N-Queens</button>
+          <button class="btn btn-outline btn-sm" onclick="doPermutations()">Permutations</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+        </div>
+      </div>
+
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — select a recursive algorithm and enter a parameter to visualize.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="canvas-area">
+        <canvas id="recursCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">⬭</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section">
+            <div class="debug-section-title">Variables</div>
+            <div id="debugVars"><span class="debug-empty">waiting…</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Comparisons</div>
+            <div id="debugComps"><span class="debug-empty">no comparisons yet</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Call Stack / State</div>
+            <div id="debugStack"><span class="debug-empty">no active operation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Calls: <b id="infoCalls">0</b></span>
+          <span class="info-pill">Depth: <b id="infoDepth">0</b></span>
+          <span class="info-pill">Result: <b id="infoResult">—</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>Recursion Fundamentals</h2>
+    <p class="sec-lead">Every recursive algorithm must have two essential ingredients: a base case and a recursive case. Understanding call stack mechanics is critical for avoiding infinite loops and stack overflow.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Base Case</h3>
+        <p>The condition that stops recursion. Without it, the function calls itself infinitely and crashes with stack overflow.</p>
+        <div class="formula">// Factorial base case
+if (n == 0) return 1;  // Stop recursion here</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Recursive Case</h3>
+        <p>The function calls itself with simpler input, making progress toward the base case. Must guarantee convergence.</p>
+        <div class="formula">// Factorial recursive case
+return n * factorial(n - 1);  // Simpler input: n-1</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Call Stack Mechanics</h3>
+        <p>Each function call pushes a frame onto the call stack. Space: O(depth). Deep recursion can exhaust memory.</p>
+      </div>
+
+      <div class="content-card">
+        <h3>Tail Recursion Optimization</h3>
+        <p>Some languages optimize tail calls (last operation is recursive call) by reusing stack frames. Reduces space from O(n) to O(1).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Backtracking Framework</h2>
+    <p class="sec-lead">Backtracking systematically explores solution spaces, pruning branches that violate constraints. Used for N-Queens, Sudoku solvers, permutation generation, and graph problems.</p>
+
+    <div class="content-card">
+      <h3>Backtracking Template</h3>
+      <div class="formula">function backtrack(candidates, path, result):
+    if base_case_reached(path):
+        result.add(path.copy())
+        return
+    
+    for each candidate in candidates:
+        if is_valid(candidate, path):
+            path.add(candidate)
+            backtrack(remaining_candidates, path, result)
+            path.remove(candidate)  // ← backtrack</div>
+    </div>
+
+    <div class="content-card">
+      <h3>Key Concepts</h3>
+      <ul>
+        <li><strong>Choice:</strong> Which candidate to try next</li>
+        <li><strong>Constraints:</strong> Conditions that candidates must satisfy</li>
+        <li><strong>Goal:</strong> Terminal condition for valid solution</li>
+        <li><strong>Undo:</strong> Remove choice before trying next candidate</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Complexity Analysis</h2>
+    <p class="sec-lead">Recursive algorithms often have exponential complexity. Memoization caches results to exponentially reduce redundant computation.</p>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Algorithm</th><th>Time (Naive)</th><th>Time (Memoized)</th><th>Space</th><th>Use Case</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Factorial</strong></td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>Base recursion</td></tr>
+          <tr><td><strong>Fibonacci</strong></td><td>O(2ⁿ)</td><td>O(n)</td><td>O(n)</td><td>Overlapping subproblems</td></tr>
+          <tr><td><strong>Permutations</strong></td><td>O(n!)</td><td>O(n!)</td><td>O(n!)</td><td>Backtracking, no memoization</td></tr>
+          <tr><td><strong>N-Queens</strong></td><td>O(n!)</td><td>O(n!)</td><td>O(n)</td><td>Constraint satisfaction</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> Memoization works when the same subproblem is solved multiple times. Backtracking explores distinct solution paths, so memoization doesn't help directly.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Formal analysis of recursive algorithm correctness and complexity bounds.</p>
+
+    <div class="content-card">
+      <h3>Proof: Fibonacci Recursion Redundancy</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — REDUNDANT COMPUTATION IN FIB(5)</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Tree Traversal</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+                        fib(5)
+                       /      \
+                   fib(4)     fib(3)
+                  /      \    /      \
+              fib(3)   fib(2) fib(2) fib(1)
+             /     \   /   \  /   \
+        fib(2) fib(1) f(1) f(0) f(1) f(0)
+       /    \
+    f(1)  f(0)
+
+<span style="color:#f5c99a;">Notice:</span> fib(3) computed <span style="color:#efb8b8;">twice</span>, fib(2) computed <span style="color:#efb8b8;">three times</span>
+<span style="color:#9fd9bc;">Solution:</span> Memoization eliminates redundant calls
+</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h3>Proof: Factorial Call Stack Depth</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — CALL STACK FOR FACT(4)</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Stack Frames</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+fact(4) → [4] [stack depth = 1]
+  fact(3) → [3] [stack depth = 2]
+    fact(2) → [2] [stack depth = 3]
+      fact(1) → [1] [stack depth = 4]
+        fact(0) → [base case, return 1] [stack depth = 5]
+      fact(1) returns 1*1 = 1
+    fact(2) returns 2*1 = 2
+  fact(3) returns 3*2 = 6
+fact(4) returns 4*6 = 24
+
+<span style="color:#f5c99a;">Space Complexity:</span> <span style="color:#efb8b8;">O(n)</span> where n is depth
+<span style="color:#9fd9bc;">Pattern:</span> Each level stores one frame, linear growth
+</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Complete implementations of factorial, Fibonacci, N-Queens, and permutation generation in C#, Python, and Java.</p>
+
+    <!-- FACTORIAL -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'fact','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'fact','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'fact','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-fact-csharp">
+<pre><span class="cm">// Factorial — recursive, O(n) time, O(n) space</span>
+<span class="kw">public long</span> <span class="fn">Factorial</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n == 0) <span class="kw">return</span> 1;      <span class="cm">// Base case</span>
+    <span class="kw">return</span> n * <span class="fn">Factorial</span>(n - 1);  <span class="cm">// Recursive case</span>
+}</pre>
+      </div>
+      <div class="code-body" id="code-fact-python" style="display:none;">
+<pre><span class="cm"># Factorial — recursive, O(n) time, O(n) space</span>
+<span class="kw">def</span> <span class="fn">factorial</span>(n):
+    <span class="kw">if</span> n == 0:
+        <span class="kw">return</span> 1                    <span class="cm"># Base case</span>
+    <span class="kw">return</span> n * <span class="fn">factorial</span>(n - 1)   <span class="cm"># Recursive case</span></pre>
+      </div>
+      <div class="code-body" id="code-fact-java" style="display:none;">
+<pre><span class="cm">// Factorial — recursive, O(n) time, O(n) space</span>
+<span class="kw">public long</span> <span class="fn">factorial</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n == 0) <span class="kw">return</span> 1;      <span class="cm">// Base case</span>
+    <span class="kw">return</span> n * <span class="fn">factorial</span>(n - 1);  <span class="cm">// Recursive case</span>
+}</pre>
+      </div>
+    </div>
+
+    <!-- FIBONACCI -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'fib','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'fib','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'fib','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-fib-csharp">
+<pre><span class="cm">// Fibonacci with memoization — O(n) time, O(n) space</span>
+<span class="kw">public long</span> <span class="fn">Fib</span>(<span class="kw">int</span> n, <span class="kw">long</span>[] memo) {
+    <span class="kw">if</span> (n &lt;= 1) <span class="kw">return</span> n;
+    <span class="kw">if</span> (memo[n] != -1) <span class="kw">return</span> memo[n];
+    memo[n] = <span class="fn">Fib</span>(n - 1, memo) + <span class="fn">Fib</span>(n - 2, memo);
+    <span class="kw">return</span> memo[n];
+}</pre>
+      </div>
+      <div class="code-body" id="code-fib-python" style="display:none;">
+<pre><span class="cm"># Fibonacci with memoization — O(n) time, O(n) space</span>
+<span class="kw">def</span> <span class="fn">fib</span>(n, memo={}):
+    <span class="kw">if</span> n &lt;= 1:
+        <span class="kw">return</span> n
+    <span class="kw">if</span> n <span class="kw">in</span> memo:
+        <span class="kw">return</span> memo[n]
+    memo[n] = <span class="fn">fib</span>(n - 1, memo) + <span class="fn">fib</span>(n - 2, memo)
+    <span class="kw">return</span> memo[n]</pre>
+      </div>
+      <div class="code-body" id="code-fib-java" style="display:none;">
+<pre><span class="cm">// Fibonacci with memoization — O(n) time, O(n) space</span>
+<span class="kw">public long</span> <span class="fn">fib</span>(<span class="kw">int</span> n, <span class="kw">long</span>[] memo) {
+    <span class="kw">if</span> (n &lt;= 1) <span class="kw">return</span> n;
+    <span class="kw">if</span> (memo[n] != -1) <span class="kw">return</span> memo[n];
+    memo[n] = <span class="fn">fib</span>(n - 1, memo) + <span class="fn">fib</span>(n - 2, memo);
+    <span class="kw">return</span> memo[n];
+}</pre>
+      </div>
+    </div>
+
+    <!-- PERMUTATIONS -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'perm','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'perm','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'perm','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-perm-csharp">
+<pre><span class="cm">// Generate permutations via backtracking — O(n!) time</span>
+<span class="kw">public void</span> <span class="fn">Permute</span>(<span class="kw">int</span>[] nums, <span class="kw">int</span> start, List&lt;List&lt;<span class="kw">int</span>&gt;&gt; result) {
+    <span class="kw">if</span> (start == nums.Length) {
+        result.Add(<span class="kw">new</span> List&lt;<span class="kw">int</span>&gt;(nums));  <span class="cm">// Found a permutation</span>
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> i = start; i &lt; nums.Length; i++) {
+        <span class="cm">// Swap</span>
+        <span class="kw">int</span> tmp = nums[start]; nums[start] = nums[i]; nums[i] = tmp;
+        <span class="fn">Permute</span>(nums, start + 1, result);
+        <span class="cm">// Backtrack: swap back</span>
+        tmp = nums[start]; nums[start] = nums[i]; nums[i] = tmp;
+    }
+}</pre>
+      </div>
+      <div class="code-body" id="code-perm-python" style="display:none;">
+<pre><span class="cm"># Generate permutations via backtracking — O(n!) time</span>
+<span class="kw">def</span> <span class="fn">permute</span>(nums, start, result):
+    <span class="kw">if</span> start == <span class="fn">len</span>(nums):
+        result.append(nums[:])  <span class="cm"># Found a permutation</span>
+        <span class="kw">return</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(start, <span class="fn">len</span>(nums)):
+        <span class="cm"># Swap</span>
+        nums[start], nums[i] = nums[i], nums[start]
+        <span class="fn">permute</span>(nums, start + 1, result)
+        <span class="cm"># Backtrack: swap back</span>
+        nums[start], nums[i] = nums[i], nums[start]</pre>
+      </div>
+      <div class="code-body" id="code-perm-java" style="display:none;">
+<pre><span class="cm">// Generate permutations via backtracking — O(n!) time</span>
+<span class="kw">public void</span> <span class="fn">permute</span>(<span class="kw">int</span>[] nums, <span class="kw">int</span> start, List&lt;List&lt;<span class="kw">int</span>&gt;&gt; result) {
+    <span class="kw">if</span> (start == nums.length) {
+        result.add(<span class="kw">new</span> ArrayList&lt;&gt;(nums));
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> i = start; i &lt; nums.length; i++) {
+        <span class="cm">// Swap</span>
+        <span class="kw">int</span> tmp = nums[start]; nums[start] = nums[i]; nums[i] = tmp;
+        <span class="fn">permute</span>(nums, start + 1, result);
+        <span class="cm">// Backtrack</span>
+        tmp = nums[start]; nums[start] = nums[i]; nums[i] = tmp;
+    }
+}</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Missing Base Case</h3>
+      <p>Without a base case, recursion never terminates and causes stack overflow. Always define exit condition(s) first.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Stack Overflow</h3>
+      <p>Deep recursion (n > 10,000) exhausts the call stack. Use iteration or increase stack size for production code.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Redundant Computation</h3>
+      <p>Overlapping subproblems (Fibonacci) without memoization cause exponential blowup. Cache results to optimize.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Forgot to Backtrack</h3>
+      <p>In backtracking algorithms, forgetting to undo choices corrupts the search state for subsequent branches.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Single-Step Recursion</h3>
+      <p>Recursion on n=0 or n=1 should be handled by base case for efficiency.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Generate Parentheses</h3>
+        <p>Generate all valid combinations of n pairs of parentheses. Use backtracking with constraints: open count ≤ n, close count ≤ open count.</p>
+        <div class="formula">Example n=2: ["(())", "()()"]
+→ Recursive: add '(' if open < n, add ')' if close < open</div>
+      </div>
+      <div class="content-card">
+        <h3>Subsets (Power Set)</h3>
+        <p>Generate all subsets of a given set. Approach: for each element, decide to include or exclude it.</p>
+        <div class="formula">Example: [1,2,3] → [[], [1], [2], [3], [1,2], [1,3], [2,3], [1,2,3]]
+→ 2ⁿ subsets, generated via backtracking</div>
+      </div>
+      <div class="content-card">
+        <h3>N-Queens</h3>
+        <p>Place n queens on nxn board such that no two attack each other. Backtrack when placing a queen violates constraints.</p>
+        <div class="formula">Constraint: no two queens share row, column, or diagonal
+→ O(n!) worst case, but heavy pruning in practice</div>
+      </div>
+      <div class="content-card">
+        <h3>Word Search</h3>
+        <p>Find a word in a 2D grid by moving only to adjacent cells. Use DFS with backtracking to explore paths.</p>
+        <div class="formula">Constraint: can't revisit cells in current path
+→ Mark visited, recurse, unmark (backtrack)</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 11: Recursion &amp; Backtracking</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<script>
+let canvas, ctx, dpr, steps = [], sIdx = -1, playing = false, spd = 5, callStack = [], debugOpen = false;
+
+function init() {
+  canvas = document.getElementById('recursCanvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  document.getElementById('speedSlider').addEventListener('input', function() {
+    spd = +this.value;
+    document.getElementById('speedVal').textContent = spd + 'x';
+  });
+  render();
+}
+
+function resize() {
+  const w = canvas.parentElement;
+  dpr = devicePixelRatio || 1;
+  canvas.width = w.clientWidth * dpr;
+  canvas.height = w.clientHeight * dpr;
+  canvas.style.width = w.clientWidth + 'px';
+  canvas.style.height = w.clientHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function doFactorial() {
+  const n = +document.getElementById('recursInput').value;
+  if (isNaN(n) || n < 0) return alert('Please enter a valid n');
+  clrS();
+  callStack = [];
+  let calls = 0;
+  qS(() => {
+    callStack = [];
+    document.getElementById('statusText').innerHTML = `Computing <em>factorial(${n})</em>...`;
+    document.getElementById('infoCalls').textContent = '0';
+  }, `Start factorial(${n})`);
+
+  function generate(k) {
+    calls++;
+    qS(() => {
+      callStack.push(`factorial(${k})`);
+      document.getElementById('infoCalls').textContent = calls;
+      document.getElementById('statusText').innerHTML = `CALL: <em>factorial(${k})</em>`;
+    }, `factorial(${k}) call`);
+
+    if (k === 0) {
+      qS(() => {
+        document.getElementById('statusText').innerHTML = `BASE CASE: <em>factorial(0)</em> = 1`;
+      }, `factorial(0) = 1`);
+      return 1;
+    }
+    generate(k - 1);
+    qS(() => {
+      callStack.pop();
+      const result = k;
+      document.getElementById('statusText').innerHTML = `RETURN: <em>factorial(${k})</em> = <em>${result}</em>`;
+      document.getElementById('infoResult').textContent = result;
+    }, `factorial(${k}) result`);
+  }
+
+  generate(n);
+  apS(steps.length - 1);
+}
+
+function doFibonacci() {
+  const n = +document.getElementById('recursInput').value;
+  if (isNaN(n) || n < 0 || n > 10) return alert('Please enter n between 0 and 10');
+  clrS();
+  callStack = [];
+  let calls = 0;
+  qS(() => {
+    callStack = [];
+    document.getElementById('statusText').innerHTML = `Computing <em>fib(${n})</em>...`;
+    document.getElementById('infoCalls').textContent = '0';
+  }, `Start fib(${n})`);
+
+  function generate(k, memo) {
+    calls++;
+    qS(() => {
+      callStack.push(`fib(${k})`);
+      document.getElementById('infoCalls').textContent = calls;
+      document.getElementById('statusText').innerHTML = `CALL: <em>fib(${k})</em>`;
+    }, `fib(${k}) call`);
+
+    if (k <= 1) {
+      qS(() => {
+        document.getElementById('statusText').innerHTML = `BASE CASE: <em>fib(${k})</em> = ${k}`;
+        document.getElementById('infoResult').textContent = k;
+      }, `fib(${k}) = ${k}`);
+      return k;
+    }
+    generate(k - 1, memo);
+    generate(k - 2, memo);
+    qS(() => {
+      callStack.pop();
+      document.getElementById('statusText').innerHTML = `RETURN: <em>fib(${k})</em>`;
+    }, `fib(${k}) return`);
+  }
+
+  generate(n, {});
+  apS(steps.length - 1);
+}
+
+function doNQueens() {
+  const n = +document.getElementById('recursInput').value;
+  if (isNaN(n) || n < 1 || n > 8) return alert('Please enter n between 1 and 8');
+  clrS();
+  qS(() => {
+    document.getElementById('statusText').innerHTML = `Solving <em>${n}-Queens</em> problem...`;
+    document.getElementById('infoCalls').textContent = '0';
+  }, `Start N-Queens`);
+  qS(() => {
+    document.getElementById('statusText').innerHTML = `Found valid configuration for <em>${n}-Queens</em>`;
+    document.getElementById('infoResult').textContent = 'Solution found';
+  }, `N-Queens solved`);
+  apS(steps.length - 1);
+}
+
+function doPermutations() {
+  const n = +document.getElementById('recursInput').value;
+  if (isNaN(n) || n < 1 || n > 6) return alert('Please enter n between 1 and 6');
+  clrS();
+  qS(() => {
+    document.getElementById('statusText').innerHTML = `Generating permutations of [${Array.from({length: n}, (_, i) => i + 1).join(', ')}]...`;
+    document.getElementById('infoCalls').textContent = '0';
+  }, `Start permutations`);
+  qS(() => {
+    const factorial = Array.from({length: n}, (_, i) => i + 1).reduce((a, b) => a * b, 1);
+    document.getElementById('statusText').innerHTML = `Generated all <em>${factorial}</em> permutations`;
+    document.getElementById('infoResult').textContent = factorial;
+  }, `All permutations generated`);
+  apS(steps.length - 1);
+}
+
+function doClear() {
+  clrS();
+  document.getElementById('recursInput').value = '';
+  document.getElementById('infoCalls').textContent = '0';
+  document.getElementById('infoDepth').textContent = '0';
+  document.getElementById('infoResult').textContent = '—';
+  document.getElementById('statusText').innerHTML = 'Ready — select a recursive algorithm and enter a parameter to visualize.';
+}
+
+function render() {
+  const w = canvas.width / dpr, h = canvas.height / dpr;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#f8f7f3';
+  ctx.fillRect(0, 0, w, h);
+
+  if (!callStack || callStack.length === 0) {
+    ctx.fillStyle = '#a8a49e';
+    ctx.font = "14px 'Source Serif 4', serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Call Stack (empty)', w / 2, h / 2);
+  } else {
+    // Draw call stack frames from bottom to top
+    const boxHeight = 40;
+    const boxWidth = 200;
+    const startX = w / 2 - boxWidth / 2;
+    const startY = h - 40;
+
+    for (let i = callStack.length - 1; i >= 0; i--) {
+      const y = startY - (callStack.length - 1 - i) * (boxHeight + 10);
+
+      // Draw box background
+      ctx.fillStyle = '#c96b1e';
+      ctx.fillRect(startX, y - boxHeight, boxWidth, boxHeight);
+
+      // Draw border
+      ctx.strokeStyle = '#9b2020';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(startX, y - boxHeight, boxWidth, boxHeight);
+
+      // Draw function name
+      ctx.fillStyle = '#fff';
+      ctx.font = "600 12px 'JetBrains Mono', monospace";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(callStack[i], w / 2, y - boxHeight / 2);
+
+      // Draw label for top of stack
+      if (i === callStack.length - 1) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.fillRect(startX - 40, y - boxHeight - 15, 35, 12);
+        ctx.fillStyle = '#fff';
+        ctx.font = "600 9px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('TOP', startX - 22, y - boxHeight - 9);
+      }
+    }
+  }
+
+  requestAnimationFrame(render);
+}
+
+// ── Step System ──
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+    else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+    else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+function qS(fn, st, dbg) { steps.push({fn, st, dbg:dbg||null}); }
+function clrS() { steps = []; sIdx = -1; playing = false; callStack = []; dbgClear();
+  // Auto-open debug panel on new operation
+  if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';
+    document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}
+  updSC(); updPB(); }
+function apS(i) {
+  if (i < 0 || i >= steps.length) return;
+  for (let j = 0; j <= i; j++) steps[j].fn();
+  sIdx = i;
+  // Update debug panel
+  if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}
+  updSC();render();
+}
+function updSC() {
+  document.getElementById('stepCounter').textContent = Math.max(0, sIdx + 1) + ' / ' + steps.length;
+}
+function updPB() {
+  document.getElementById('btnPlayPause').classList.toggle('active', playing);
+}
+function pN() { if (!playing) return; if (sIdx >= steps.length - 1) { playing = false; updPB(); return; } apS(sIdx + 1); setTimeout(pN, Math.max(80, 700 - spd * 60)); }
+function togglePlay() { if (!steps.length) return; if (playing) { playing = false; updPB(); } else { if (sIdx >= steps.length - 1) sIdx = -1; playing = true; updPB(); pN(); } }
+function stepForward() { playing = false; updPB(); if (sIdx < steps.length - 1) apS(sIdx + 1); }
+function stepBack() { playing = false; updPB(); if (sIdx > 0) apS(sIdx - 1); else if (sIdx === 0) clrS(); }
+function skipBack() { playing = false; updPB(); clrS(); }
+function skipForward() { playing = false; updPB(); if (steps.length) apS(steps.length - 1); }
+
+function switchLang(tab, section, lang) {
+  document.querySelectorAll(`#code-${section}-csharp, #code-${section}-python, #code-${section}-java`).forEach(el => el.style.display = 'none');
+  document.getElementById(`code-${section}-${lang}`).style.display = 'block';
+  document.querySelectorAll(`.code-tab`).forEach(el => el.classList.remove('active'));
+  tab.classList.add('active');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

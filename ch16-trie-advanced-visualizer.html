@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 16: Trie & Advanced Trees — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 16 - Trie &amp; Advanced Trees | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar input[type="text"]{width:140px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .viz-toolbar .sep-v{width:1px;height:24px;background:var(--rule);margin:0 4px;}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}.code-body .hl{background:rgba(201,107,30,.15);display:inline-block;width:100%;padding:0 4px;margin:0 -4px;border-radius:3px;}
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+    @media(max-width:700px){.stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}.card-grid{grid-template-columns:1fr;}.canvas-area{height:300px;}.viz-toolbar{flex-direction:column;align-items:stretch;}}
+      .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+    </style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 16 — Trie &amp; Advanced Trees</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+<div class="page">
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 16</em></div>
+    <h1>Trie &amp; Advanced <em>Trees</em></h1>
+    <p class="lead">A trie (prefix tree) is a specialized tree structure optimized for string storage and retrieval. Each node represents a character, and paths from root to leaf form words. Tries enable O(m) search/insert where m is word length, making them ideal for autocomplete, spell checking, IP routing, and applications requiring prefix queries — far more efficient than hash maps for these workloads.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">O(m)</div><div class="label">Search Time</div></div>
+    <div class="stat"><div class="num">O(m)</div><div class="label">Insert Time</div></div>
+    <div class="stat"><div class="num">26-way</div><div class="label">Branch Factor</div></div>
+    <div class="stat"><div class="num">Prefix</div><div class="label">Queries</div></div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive Trie Visualizer</h2>
+    <p class="sec-lead">Build and explore a trie structure in real-time. Insert words, search for prefixes, and visualize character branching. Each operation animates step-by-step through the tree, showing character comparisons and end-of-word markers.</p>
+    <div class="viz-container">
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="text" id="insertWord" placeholder="Word" maxlength="20">
+          <button class="btn btn-primary" onclick="doInsert()">Insert</button>
+        </div>
+        <div class="input-group">
+          <input type="text" id="searchWord" placeholder="Search" maxlength="20">
+          <button class="btn btn-blue" onclick="doSearch()">Find</button>
+        </div>
+        <div class="input-group">
+          <input type="text" id="prefixWord" placeholder="Prefix" maxlength="20">
+          <button class="btn btn-green" onclick="doPrefix()">Autocomplete</button>
+        </div><button class="btn btn-outline btn-sm" onclick="doDelete()">Delete</button>
+        <button class="btn btn-outline btn-sm" onclick="doRandom()">Sample Words</button>
+        <button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+      </div>
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — insert a word to begin building the trie.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+      <div class="canvas-area">
+        <canvas id="trieCanvas"></canvas>
+      </div>
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">⬤</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section"><div class="debug-section-title">Variables</div><div id="debugVars"><span class="debug-empty">waiting…</span></div></div>
+          <div class="debug-section"><div class="debug-section-title">Comparisons</div><div id="debugComps"><span class="debug-empty">no comparisons yet</span></div></div>
+          <div class="debug-section"><div class="debug-section-title">Call Stack / State</div><div id="debugStack"><span class="debug-empty">no active operation</span></div></div>
+        </div>
+      </div>
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Words: <b id="infoWords">0</b></span>
+          <span class="info-pill">Nodes: <b id="infoNodes">0</b></span>
+          <span class="info-pill">Depth: <b id="infoDepth">0</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>How Tries Work</h2>
+    <p class="sec-lead">A trie organizes strings into a tree where each node represents a character. The root node is empty, and each path from root to a leaf spells a word. End-of-word markers flag valid word boundaries, allowing efficient prefix queries and lexicographic ordering.</p>
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Trie Structure</h3>
+        <p>Each TrieNode contains:</p>
+        <ul>
+          <li>A map/array of 26 children (for lowercase English letters)</li>
+          <li>An <strong>isEndOfWord</strong> flag to mark word boundaries</li>
+          <li>Optional value for storing data associated with complete words</li>
+        </ul>
+        <div class="formula">class TrieNode {
+  Map&lt;char, TrieNode&gt; children;
+  boolean isEndOfWord = false;
+}</div>
+      </div>
+      <div class="content-card">
+        <h3>Key Advantages</h3>
+        <ul>
+          <li><strong>Prefix-based operations:</strong> Find all words with a given prefix in O(m)</li>
+          <li><strong>No hash collisions:</strong> Deterministic tree structure</li>
+          <li><strong>Lexicographic ordering:</strong> In-order traversal yields sorted words</li>
+          <li><strong>Autocomplete:</strong> Efficient implementation of search suggestions</li>
+          <li><strong>Spell checking:</strong> Dictionary lookups and corrections</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Operations &amp; Complexity Analysis</h2>
+    <p class="sec-lead">Trie operations depend on word length m and alphabet size α (26 for English). Tries trade space for time, using O(α × N × m) space where N is the number of words, but guaranteeing O(m) operations regardless of data size.</p>
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Operation</th><th>Time</th><th>Space (per node)</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Insert</strong></td><td>O(m)</td><td>O(1) amortized</td><td>m = word length; may create new nodes</td></tr>
+          <tr><td><strong>Search</strong></td><td>O(m)</td><td>O(1)</td><td>No variation with data size</td></tr>
+          <tr><td><strong>Starts With (Prefix)</strong></td><td>O(m)</td><td>O(1)</td><td>Check if prefix path exists</td></tr>
+          <tr><td><strong>Delete</strong></td><td>O(m)</td><td>O(1)</td><td>Mark isEndOfWord = false; may prune empty branches</td></tr>
+          <tr><td><strong>Autocomplete</strong></td><td>O(m + k)</td><td>O(k)</td><td>k = words with prefix m</td></tr>
+          <tr><td><strong>Space Total</strong></td><td>—</td><td>O(α × N × m)</td><td>α = alphabet, N = words, m = avg length</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> Tries are superior to hash maps for prefix queries. Hash maps are O(1) lookup but O(n) prefix search; tries are O(m) for both. Compressed tries (radix trees) reduce space by merging single-child chains.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Rigorous analysis of trie properties and complexity bounds.</p>
+
+    <div class="content-card">
+      <h3>Proof: Trie Search Path Complexity</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-tab active" style="cursor:default;">PROOF — O(M) SEARCH COMPLEXITY</span>
+          <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">Character Descent</span>
+        </div>
+        <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+Trie structure for words: "cat", "car", "dog"
+
+                root
+              /  |  \
+             c   d   ...
+            / \
+           a   ...
+          / \
+         t   r
+
+Search "car" with length m=3:
+
+Step 1: root → 'c'  [1 operation]
+        node exists? yes → continue
+
+Step 2: node(c) → 'a'  [1 operation]
+        node exists? yes → continue
+
+Step 3: node(a) → 'r'  [1 operation]
+        node exists? yes → continue
+
+Is end-of-word? yes → found!
+
+<span style="color:#f5c99a;">Total Operations:</span> <span style="color:#efb8b8;">m</span> (one per character)
+<span style="color:#9fd9bc;">Not dependent on:</span> trie size, alphabet size
+<span style="color:#afc8ef;">Complexity:</span> <span style="color:#efb8b8;">O(m)</span> where m = word length
+</pre>
+        </div>
+      </div>
+    </div>
+  </div><div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Complete trie implementation in multiple languages with detailed line-by-line explanations.</p>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'insert','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-insert-csharp">
+<pre><span class="cm">// Insert a word into the trie</span>
+<span class="kw">public void</span> <span class="fn">Insert</span>(<span class="kw">string</span> word) {
+    TrieNode node = root;
+    <span class="kw">foreach</span> (<span class="kw">char</span> c <span class="kw">in</span> word) {
+        <span class="kw">if</span> (!node.Children.ContainsKey(c))
+            node.Children[c] = <span class="kw">new</span> TrieNode();
+        node = node.Children[c];
+    }
+    node.IsEndOfWord = <span class="kw">true</span>;
+}</pre>
+      </div>
+      <div class="code-body" id="code-insert-python" style="display:none;">
+<pre><span class="cm"># Insert a word into the trie</span>
+<span class="kw">def</span> <span class="fn">insert</span>(self, word: <span class="kw">str</span>) -> <span class="kw">None</span>:
+    node = self.root
+    <span class="kw">for</span> c <span class="kw">in</span> word:
+        <span class="kw">if</span> c <span class="kw">not in</span> node.children:
+            node.children[c] = TrieNode()
+        node = node.children[c]
+    node.is_end_of_word = <span class="kw">True</span></pre>
+      </div>
+      <div class="code-body" id="code-insert-java" style="display:none;">
+<pre><span class="cm">// Insert a word into the trie</span>
+<span class="kw">public void</span> <span class="fn">insert</span>(String word) {
+    TrieNode node = root;
+    <span class="kw">for</span> (<span class="kw">char</span> c : word.toCharArray()) {
+        <span class="kw">if</span> (!node.children.containsKey(c))
+            node.children.put(c, <span class="kw">new</span> TrieNode());
+        node = node.children.get(c);
+    }
+    node.isEndOfWord = <span class="kw">true</span>;
+}</pre>
+      </div>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'search','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'search','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'search','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-search-csharp">
+<pre><span class="cm">// Search for a word in the trie</span>
+<span class="kw">public bool</span> <span class="fn">Search</span>(<span class="kw">string</span> word) {
+    TrieNode node = <span class="fn">FindNode</span>(word);
+    <span class="kw">return</span> node != <span class="kw">null</span> && node.IsEndOfWord;
+}
+
+<span class="kw">private</span> TrieNode <span class="fn">FindNode</span>(<span class="kw">string</span> prefix) {
+    TrieNode node = root;
+    <span class="kw">foreach</span> (<span class="kw">char</span> c <span class="kw">in</span> prefix) {
+        <span class="kw">if</span> (!node.Children.ContainsKey(c))
+            <span class="kw">return null</span>;
+        node = node.Children[c];
+    }
+    <span class="kw">return</span> node;
+}</pre>
+      </div>
+      <div class="code-body" id="code-search-python" style="display:none;">
+<pre><span class="cm"># Search for a word in the trie</span>
+<span class="kw">def</span> <span class="fn">search</span>(self, word: <span class="kw">str</span>) -> <span class="kw">bool</span>:
+    node = self.<span class="fn">_find_node</span>(word)
+    <span class="kw">return</span> node <span class="kw">is not None</span> <span class="kw">and</span> node.is_end_of_word
+
+<span class="kw">def</span> <span class="fn">_find_node</span>(self, prefix: <span class="kw">str</span>):
+    node = self.root
+    <span class="kw">for</span> c <span class="kw">in</span> prefix:
+        <span class="kw">if</span> c <span class="kw">not in</span> node.children:
+            <span class="kw">return None</span>
+        node = node.children[c]
+    <span class="kw">return</span> node</pre>
+      </div>
+      <div class="code-body" id="code-search-java" style="display:none;">
+<pre><span class="cm">// Search for a word in the trie</span>
+<span class="kw">public boolean</span> <span class="fn">search</span>(String word) {
+    TrieNode node = <span class="fn">findNode</span>(word);
+    <span class="kw">return</span> node != <span class="kw">null</span> && node.isEndOfWord;
+}
+
+<span class="kw">private</span> TrieNode <span class="fn">findNode</span>(String prefix) {
+    TrieNode node = root;
+    <span class="kw">for</span> (<span class="kw">char</span> c : prefix.toCharArray()) {
+        <span class="kw">if</span> (!node.children.containsKey(c))
+            <span class="kw">return null</span>;
+        node = node.children.get(c);
+    }
+    <span class="kw">return</span> node;
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Trie Variants &amp; Optimizations</h2>
+    <p class="sec-lead">Several advanced variants optimize tries for specific use cases.</p>
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Radix Tree (Compressed Trie)</h3>
+        <p>Merges single-child chains into edges labeled with strings instead of single characters. Reduces space from O(α × N × m) to O(N) while maintaining O(m) search.</p>
+      </div>
+      <div class="content-card">
+        <h3>Suffix Trees</h3>
+        <p>A compressed trie containing all suffixes of a string. Enables O(m) substring search, pattern matching, and longest repeated substring in O(n) time total.</p>
+        <p><strong>Use case:</strong> DNA sequencing, plagiarism detection, full-text search indices.</p>
+      </div>
+      <div class="content-card">
+        <h3>Ternary Search Trees</h3>
+        <p>Each node has up to 3 children: less-than, equal, greater-than. Similar functionality to tries but with O(log n) average space per node.</p>
+      </div>
+      <div class="content-card">
+        <h3>AC Automaton (Aho-Corasick)</h3>
+        <p>A trie enhanced with failure links, enabling pattern matching of multiple patterns in O(n + m + z) time where z is output size.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+    <p class="sec-lead">These are the scenarios interviewers love to test.</p>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Empty String</h3>
+      <p>Some problems allow empty strings as valid words. Always handle: insert("") marks root as end-of-word. Ensure your deletion logic doesn't prune the root.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Single Character Words</h3>
+      <p>Inserting "a", "b", "c" should create 3 children of root, each marked as end-of-word. Don't confuse single-character insertions with edge creation.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Prefix is Another Word</h3>
+      <p>If "cat" and "category" are both inserted, "cat" is a complete word AND a prefix. When searching "cat", verify isEndOfWord. Autocomplete from "cat" includes both.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Deleting a Non-Existent Word</h3>
+      <p>Attempting to delete a word that was never inserted should fail gracefully. Traversing the trie for deletion should return early if any character path doesn't exist.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Case Sensitivity</h3>
+      <p>Decide upfront: are "Cat" and "cat" the same word? Normalize input (e.g., word.toLower()) or use separate alphabet for uppercase.</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+    <p class="sec-lead">Classic trie problems that appear frequently in technical interviews.</p>
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Implement Trie (Prefix Tree)</h3>
+        <p>Core problem: implement insert, search, and startsWith. Requires solid understanding of trie fundamentals.</p>
+        <div class="formula">Time: O(m) all operations
+Space: O(α × N × m)</div>
+      </div>
+      <div class="content-card">
+        <h3>Word Search II</h3>
+        <p>Given a 2D board and a list of words, find all words on the board. Build a trie of words, then DFS the board checking trie paths.</p>
+      </div>
+      <div class="content-card">
+        <h3>Design Add and Search Words</h3>
+        <p>Support insert and search with wildcard '.' matching any letter. Requires DFS with backtracking through trie to handle wildcards.</p>
+      </div>
+      <div class="content-card">
+        <h3>Replace Words</h3>
+        <p>Given a dictionary and a sentence, replace words with their shortest dictionary root. Insert all dictionary words into trie, then process each sentence word.</p>
+      </div>
+      <div class="content-card">
+        <h3>Maximum XOR of Two Numbers</h3>
+        <p>Find two numbers from an array with maximum XOR. Build a binary trie (bits as branches), then for each number, greedily choose opposite bit at each level.</p>
+      </div>
+      <div class="content-card">
+        <h3>Stream of Characters</h3>
+        <p>Process a stream of characters and check if recent k characters form any word from a dictionary. Use trie with reverse-string matching or circular buffer.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 16: Trie &amp; Advanced Trees</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+<script>
+const NODE_R=18,H_SP=80,V_SP=70,TOP_PAD=40,LERP=.08;const C={fill:'#fff',stroke:'#dedad3',text:'#1c1a17',hl:'#c96b1e',hlFill:'#fdf3eb',found:'#1d6b45',foundFill:'#edf8f2',cmp:'#1a4f8a',cmpFill:'#edf2fb',del:'#9b2020',delFill:'#fdf0f0',edge:'#a8a49e',edgeHl:'#c96b1e'};class TrieNode{constructor(c=''){this.char=c;this.children=new Map();this.isEndOfWord=false;this.x=0;this.y=0;this.tx=0;this.ty=0;this.sc=C.stroke;this.fc=C.fill;this.tc=C.text;this.ec=C.edge;this.glow=0;this.scale=1;this.op=1;this.label='';this.labelColor='#1c1a17';}}let root=null,nodes=[],canvas,ctx,dpr,steps=[],sIdx=-1,playing=false,spd=5;function init(){canvas=document.getElementById('trieCanvas');ctx=canvas.getContext('2d');resize();window.addEventListener('resize',resize);document.getElementById('speedSlider').addEventListener('input',function(){spd=+this.value;document.getElementById('speedVal').textContent=spd+'x';});['insertWord','searchWord','prefixWord'].forEach(id=>{document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){({'insertWord':doInsert,'searchWord':doSearch,'prefixWord':doPrefix})[id]();}});});root=new TrieNode();refresh();render();}function resize(){const w=canvas.parentElement;dpr=devicePixelRatio||1;canvas.width=w.clientWidth*dpr;canvas.height=w.clientHeight*dpr;canvas.style.width=w.clientWidth+'px';canvas.style.height=w.clientHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}function layout(){if(!root)return;const cw=canvas.width/dpr;const visited=new Set();function position(node,x,y){if(visited.has(node))return;visited.add(node);node.tx=x;node.ty=y;const children=Array.from(node.children.values());if(children.length===0)return;const spacing=Math.max(30,200/Math.max(1,children.length));const totalWidth=(children.length-1)*spacing;const startX=x-totalWidth/2;children.forEach((child,i)=>{const childX=startX+i*spacing;const childY=y+V_SP;position(child,childX,childY);});}root.tx=cw/2;root.ty=TOP_PAD;position(root,cw/2,TOP_PAD);}function collect(n,a){if(!n)return;a.push(n);for(const child of n.children.values()){collect(child,a);}}function refresh(){nodes=[];collect(root,nodes);layout();updInfo();}function render(){const w=canvas.width/dpr;const h=canvas.height/dpr;ctx.clearRect(0,0,w,h);const s=LERP*(spd/5);for(const n of nodes){n.x+=(n.tx-n.x)*s;n.y+=(n.ty-n.y)*s;}function edges(n){if(!n)return;for(const[char,child]of n.children){ctx.beginPath();ctx.strokeStyle=child.ec;ctx.lineWidth=2;ctx.moveTo(n.x,n.y+NODE_R);ctx.lineTo(child.x,child.y-NODE_R);ctx.stroke();const mx=(n.x+child.x)/2;const my=(n.y+child.y)/2;ctx.font="500 10px 'JetBrains Mono'";ctx.fillStyle=child.ec;ctx.textAlign='center';ctx.fillText(char,mx,my-4);edges(child);}}edges(root);for(const n of nodes){ctx.save();ctx.globalAlpha=n.op;ctx.translate(n.x,n.y);ctx.scale(n.scale,n.scale);if(n.glow>0){ctx.beginPath();ctx.arc(0,0,NODE_R+n.glow,0,Math.PI*2);ctx.fillStyle=n.sc+'30';ctx.fill();}ctx.shadowColor='rgba(0,0,0,.08)';ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.beginPath();ctx.arc(0,0,NODE_R,0,Math.PI*2);ctx.fillStyle=n.fc;ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=2.5;ctx.strokeStyle=n.sc;ctx.stroke();ctx.font="500 11px 'JetBrains Mono'";ctx.fillStyle=n.tc;ctx.textAlign='center';ctx.textBaseline='middle';const label=n.char===''?'ε':n.char;ctx.fillText(label,0,0);if(n.isEndOfWord){ctx.strokeStyle=n.sc;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,NODE_R-2,0,Math.PI*2);ctx.stroke();}if(n.label){ctx.save();ctx.font="600 10px 'JetBrains Mono'";ctx.fillStyle=n.labelColor;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(n.label,NODE_R+8,-6);ctx.restore();}ctx.restore();}requestAnimationFrame(render);}let debugOpen=false;function toggleDebug(){debugOpen=!debugOpen;document.getElementById('debugBody').style.display=debugOpen?'grid':'none';document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}function dbgVars(vars){const el=document.getElementById('debugVars');if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting…</span>';return;}el.innerHTML=vars.map(v=>{let cls='dv-val';if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';else if(v.val===true||v.val==='true')cls+=' dv-bool-true';else if(v.val===false||v.val==='false')cls+=' dv-bool-false';if(v.hl)cls+=' dv-highlight';return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;}).join('');}function dbgComps(comps){const el=document.getElementById('debugComps');if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}el.innerHTML=comps.map((c,i)=>{const active=i===comps.length-1?'dc-active':'';const resClass=c.result?'dc-true':'dc-false';return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;}).join('');}function dbgStack(stack){const el=document.getElementById('debugStack');if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active operation</span>';return;}el.innerHTML=stack.map(s=>{const cls=s.active?'ds-active':s.done?'ds-done':'';return `<div class="debug-stack-item ${cls}">${s.label}</div>`;}).join('');}function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}function qS(fn,st,dbg){steps.push({fn,st,dbg:dbg||null});}function clrS(){steps=[];sIdx=-1;playing=false;updSC();updPB();dbgClear();if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}}function apS(i){if(i<0||i>=steps.length)return;for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;n.scale=1;n.label='';n.labelColor='#1c1a17';}for(let j=0;j<=i;j++)steps[j].fn();sIdx=i;document.getElementById('statusText').innerHTML=steps[i].st;if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}updSC();}function runS(){if(!steps.length)return;playing=true;updPB();sIdx=-1;pN();}function pN(){if(!playing)return;if(sIdx>=steps.length-1){playing=false;updPB();return;}apS(sIdx+1);setTimeout(pN,Math.max(80,700-spd*60));}function togglePlay(){if(!steps.length)return;if(playing){playing=false;updPB();}else{if(sIdx>=steps.length-1)sIdx=-1;playing=true;updPB();pN();}}function stepForward(){playing=false;updPB();if(sIdx<steps.length-1)apS(sIdx+1);}function stepBack(){playing=false;updPB();if(sIdx>0)apS(sIdx-1);else if(sIdx===0){for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;}sIdx=-1;document.getElementById('statusText').textContent='Stepped back to start.';updSC();}}function skipForward(){playing=false;updPB();if(steps.length)apS(steps.length-1);}function skipBack(){playing=false;updPB();for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;}sIdx=-1;document.getElementById('statusText').textContent='Reset to beginning.';updSC();}function updSC(){document.getElementById('stepCounter').textContent=steps.length?`${sIdx+1} / ${steps.length}`:'0 / 0';}function updPB(){const b=document.getElementById('btnPlayPause');b.classList.toggle('active',playing);document.getElementById('playIcon').innerHTML=playing?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':<'path d="M8 5v14l11-7z"/>';}function findNode(prefix){let node=root;for(const c of prefix){if(!node.children.has(c))return null;node=node.children.get(c);}return node;}function doInsert(){const inp=document.getElementById('insertWord');const word=inp.value.trim().toLowerCase();if(word==='')return;inp.value='';clrS();let node=root;for(let i=0;i<word.length;i++){const c=word[i];const currNode=node;const nextExists=node.children.has(c);if(nextExists){qS(()=>{currNode.label=`Match '${c}'`;currNode.labelColor=C.cmp;currNode.sc=C.cmp;currNode.fc=C.cmpFill;currNode.glow=4;},`Inserting <em>${word}</em>: at '${currNode.char||'root'}', match child '${c}'`);node=node.children.get(c);}else{qS(()=>{currNode.label=`Add '${c}'`;currNode.labelColor=C.found;currNode.sc=C.found;currNode.fc=C.foundFill;currNode.glow=4;},`Inserting <em>${word}</em>: at '${currNode.char||'root'}', create child '${c}'`);const newNode=new TrieNode(c);node.children.set(c,newNode);node=newNode;qS(()=>{refresh();node.label=`Created '${c}'`;node.labelColor=C.found;node.sc=C.found;node.fc=C.foundFill;node.glow=6;},`Node '${c}' created and positioned`);}}const finalNode=node;qS(()=>{finalNode.label='END MARK';finalNode.labelColor=C.found;finalNode.isEndOfWord=true;finalNode.sc=C.found;finalNode.fc=C.foundFill;finalNode.glow=8;finalNode.scale=1.15;refresh();},`Inserted <em>${word}</em> — word end marked`);runS();}function doSearch(){const inp=document.getElementById('searchWord');const word=inp.value.trim().toLowerCase();if(word==='')return;inp.value='';clrS();let node=root;for(let i=0;i<word.length;i++){const c=word[i];const currNode=node;if(!node.children.has(c)){qS(()=>{currNode.label=`Missing '${c}'`;currNode.labelColor=C.del;currNode.sc=C.cmp;currNode.fc=C.cmpFill;currNode.glow=6;},`Searching <em>${word}</em>: at '${currNode.char||'root'}', checking for child '${c}'...`);qS(()=>{currNode.label=`NOT FOUND`;currNode.labelColor=C.del;currNode.sc=C.del;currNode.fc=C.delFill;},`No child '${c}' exists — word <em>${word}</em> not in trie`);runS();return;}const nextNode=node.children.get(c);qS(()=>{currNode.label=`Compare '${c}'`;currNode.labelColor=C.cmp;currNode.sc=C.cmp;currNode.fc=C.cmpFill;currNode.glow=4;},`Searching: at '${currNode.char||'root'}', comparing with '${c}'`);qS(()=>{nextNode.label=`Found '${c}'`;nextNode.labelColor=C.found;nextNode.sc=C.found;nextNode.fc=C.foundFill;nextNode.glow=6;},`Character '${c}' matched — move to next node`);node=nextNode;}if(!node.isEndOfWord){qS(()=>{node.label=`NOT END`;node.labelColor=C.del;node.sc=C.del;node.fc=C.delFill;node.glow=6;},`Traversal complete: <em>${word}</em> is a prefix but not a complete word`);}else{qS(()=>{node.label=`FOUND!`;node.labelColor=C.found;node.sc=C.found;node.fc=C.foundFill;node.glow=8;node.scale=1.15;},`Found <em>${word}</em> — marked as end-of-word!`);}runS();}function doPrefix(){const inp=document.getElementById('prefixWord');const prefix=inp.value.trim().toLowerCase();if(prefix==='')return;inp.value='';clrS();let node=root;for(let i=0;i<prefix.length;i++){const c=prefix[i];if(!node.children.has(c)){qS(()=>{node.label=`Missing '${c}'`;node.labelColor=C.del;node.sc=C.del;node.fc=C.delFill;},`Prefix search <em>${prefix}</em>: no child '${c}' at '${node.char||'root'}'`);runS();return;}const nextNode=node.children.get(c);qS(()=>{nextNode.label=`Prefix '${c}'`;nextNode.labelColor=C.cmp;nextNode.sc=C.cmp;nextNode.fc=C.cmpFill;nextNode.glow=4;},`Traversing prefix: matched '${c}'`);node=nextNode;}const prefixNode=node;const words=[];function dfs(n,current){if(n.isEndOfWord){words.push(current);}for(const[c,child]of n.children){dfs(child,current+c);}}dfs(prefixNode,prefix);qS(()=>{prefixNode.label=`Prefix base`;prefixNode.labelColor=C.found;prefixNode.sc=C.found;prefixNode.fc=C.foundFill;prefixNode.glow=8;},`Prefix <em>${prefix}</em> found. DFS subtree...`);qS(()=>{prefixNode.label=`${words.length} found`;prefixNode.labelColor=C.found;},`Found ${words.length} word(s) with prefix <em>${prefix}</em>: ${words.length?words.join(', '):'none'}`);runS();}function doDelete(){const inp=document.getElementById('insertWord');const word=inp.value.trim().toLowerCase();if(word==='')return;inp.value='';clrS();let node=root;for(let i=0;i<word.length;i++){const c=word[i];if(!node.children.has(c)){qS(()=>{node.label=`Missing '${c}'`;node.labelColor=C.del;node.sc=C.del;node.fc=C.delFill;},`Deleting <em>${word}</em>: path incomplete at '${node.char||'root'}', no child '${c}'`);runS();return;}const nextNode=node.children.get(c);qS(()=>{nextNode.label=`Traverse '${c}'`;nextNode.labelColor=C.cmp;nextNode.sc=C.cmp;nextNode.fc=C.cmpFill;nextNode.glow=4;},`Deleting: traversing to node '${c}'`);node=nextNode;}if(!node.isEndOfWord){qS(()=>{node.label=`Not a word`;node.labelColor=C.del;node.sc=C.del;node.fc=C.delFill;},`Word <em>${word}</em> not marked as end-of-word`);}else{node.isEndOfWord=false;qS(()=>{refresh();node.label=`UNMARK`;node.labelColor=C.del;node.sc=C.del;node.fc=C.delFill;node.glow=6;},`Deleted <em>${word}</em> — removed end-of-word mark`);qS(()=>{node.label=`Removed`;node.labelColor=C.del;},`Word <em>${word}</em> successfully deleted from trie`);}runS();}function doRandom(){const words=['cat','car','card','care','dog','door','zoom'];root=new TrieNode();nodes=[];clrS();words.forEach((w,idx)=>{let node=root;for(let ci=0;ci<w.length;ci++){const c=w[ci];const isNew=!node.children.has(c);qS(()=>{node.label=isNew?`Add '${c}'`:`Match '${c}'`;node.labelColor=isNew?C.found:C.cmp;node.sc=isNew?C.found:C.cmp;node.fc=isNew?C.foundFill:C.cmpFill;node.glow=4;},`[${idx+1}/${words.length}] Inserting <em>${w}</em>: ${isNew?'creating':'matching'} '${c}'`);if(isNew){node.children.set(c,new TrieNode(c));qS(()=>{refresh();},`Node '${c}' created`);}node=node.children.get(c);}node.isEndOfWord=true;qS(()=>{refresh();node.label='END MARK';node.labelColor=C.found;node.sc=C.found;node.fc=C.foundFill;node.glow=8;},`Inserted <em>${w}</em> (${idx+1}/${words.length}) — word end marked`);});qS(()=>{refresh();},`Built trie with all sample words: ${words.join(', ')}`);runS();}function doClear(){root=new TrieNode();nodes=[];clrS();document.getElementById('statusText').textContent='Trie cleared.';updInfo();}function updInfo(){let wordCount=0;function countWords(n){if(n.isEndOfWord)wordCount++;for(const child of n.children.values()){countWords(child);}}countWords(root);function getDepth(n){if(n.children.size===0)return 1;return 1+Math.max(...Array.from(n.children.values()).map(getDepth));}document.getElementById('infoWords').textContent=wordCount;document.getElementById('infoNodes').textContent=nodes.length;document.getElementById('infoDepth').textContent=getDepth(root);}function switchLang(tab,block,lang){const header=tab.parentElement;header.querySelectorAll('.code-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');const parent=header.parentElement;parent.querySelectorAll('.code-body').forEach(b=>b.style.display='none');const target=document.getElementById('code-'+block+'-'+lang);if(target)target.style.display='block';}init();
+</script>
+</body>
+</html>

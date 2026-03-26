@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chapter 06: Trees & BST — Interactive visualizer with Canvas animations, documentation, mathematical proofs, implementations, and edge cases.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Ch. 06 - Trees &amp; BST | DSA Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;--white:#fff;
+      --ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+      --rule:#dedad3;--acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+      --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+      --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+      --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+      --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;height:54px;background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:12px;}
+    nav a.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;}
+    nav .pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.06em;font-weight:600;}
+    nav .sep{color:var(--rule);font-size:14px;}
+    nav .chapter-title{font-size:13px;font-weight:600;color:var(--ink2);}
+    nav .spacer{flex:1;}
+    nav a.back-link{font-size:12px;color:var(--ink3);text-decoration:none;font-weight:500;}
+    nav a.back-link:hover{color:var(--acc);}
+
+    /* ── PAGE LAYOUT ── */
+    .page{max-width:1100px;margin:0 auto;padding:0 2rem;}
+
+    /* ── HERO ── */
+    .hero{padding:52px 0 40px;}
+    .hero .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .hero .eyebrow span{width:28px;height:2px;background:var(--acc);}
+    .hero .eyebrow em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600;}
+    .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+    .hero h1 em{font-style:normal;color:var(--acc);}
+    .hero .lead{font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;color:var(--ink2);line-height:1.78;max-width:700px;}
+
+    /* ── STATS ── */
+    .stats{display:flex;border:1px solid var(--rule);border-radius:12px;background:var(--white);margin-bottom:40px;overflow:hidden;}
+    .stat{flex:1;padding:14px 24px;border-right:1px solid var(--rule);text-align:center;}
+    .stat:last-child{border-right:none;}
+    .stat .num{font-size:22px;font-weight:800;color:var(--ink);}
+    .stat .label{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em;margin-top:2px;}
+
+    /* ── SECTION ── */
+    .section{padding:56px 0 0;}
+    .sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+    .sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);font-weight:500;}
+    .sec-line{flex:1;height:1px;background:var(--rule);}
+    .section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px;}
+    .section .sec-lead{font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);line-height:1.78;max-width:760px;margin-bottom:24px;}
+
+    /* ── VISUALIZER CONTAINER ── */
+    .viz-container{background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+    .viz-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--bg);}
+    .viz-toolbar .input-group{display:flex;gap:6px;align-items:center;}
+    .viz-toolbar .btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+    .viz-toolbar input[type="number"]{width:80px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;
+      font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--white);outline:none;}
+    .viz-toolbar input:focus{border-color:var(--acc);}
+    .btn{padding:7px 14px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+    .btn-sm{padding:5px 10px;font-size:11px;}
+    .btn-primary{background:var(--acc);color:#fff;}.btn-primary:hover{background:#b55e18;}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#155a38;}
+    .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#143f6e;}
+    .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#7a1818;}
+    .btn-outline{background:transparent;border:1px solid var(--rule);color:var(--ink2);}.btn-outline:hover{border-color:var(--ink4);background:var(--bg);}
+
+    /* ── STATUS + PLAYBACK ── */
+    .viz-status{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--rule);gap:12px;background:var(--white);}
+    .status-text{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink2);flex:1;}
+    .status-text em{color:var(--acc);font-style:normal;font-weight:600;}
+    .playback{display:flex;align-items:center;gap:3px;}
+    .playback button{width:32px;height:32px;border:1px solid var(--rule);border-radius:8px;background:var(--white);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--ink2);}
+    .playback button:hover{background:var(--bg);border-color:var(--ink4);}
+    .playback button.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+    .playback button svg{width:14px;height:14px;fill:currentColor;}
+    .step-counter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);min-width:55px;text-align:center;}
+
+    /* ── CANVAS ── */
+    .canvas-area{position:relative;width:100%;height:420px;background:var(--bg);overflow:hidden;}
+    .canvas-area canvas{display:block;width:100%;height:100%;}
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel{border-top:1px solid var(--rule);background:var(--white);overflow:hidden;transition:max-height .3s ease;}
+    .debug-panel.collapsed .debug-body{display:none;}
+    .debug-header{display:flex;align-items:center;gap:10px;padding:8px 20px;background:#1c1a17;cursor:pointer;user-select:none;}
+    .debug-header:hover{background:#2a2824;}
+    .debug-header .debug-icon{color:var(--acc);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+    .debug-header .debug-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;font-weight:500;letter-spacing:.04em;}
+    .debug-header .debug-toggle{margin-left:auto;font-size:10px;color:#6b6760;font-family:'JetBrains Mono',monospace;}
+    .debug-body{display:grid;grid-template-columns:1fr 1fr 1fr;background:#1c1a17;max-height:220px;overflow-y:auto;}
+    .debug-section{padding:10px 16px;border-right:1px solid #2a2824;}
+    .debug-section:last-child{border-right:none;}
+    .debug-section-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+      color:#6b6760;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2824;}
+    .debug-var{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .debug-var .dv-name{color:#9fd9bc;}
+    .debug-var .dv-val{color:#f5c99a;font-weight:500;}
+    .debug-var .dv-val.dv-null{color:#6b6760;font-style:italic;}
+    .debug-var .dv-val.dv-bool-true{color:#9fd9bc;}
+    .debug-var .dv-val.dv-bool-false{color:#efb8b8;}
+    .debug-var .dv-val.dv-highlight{color:#fff;background:rgba(201,107,30,.3);padding:1px 6px;border-radius:3px;}
+    .debug-cmp{padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;}
+    .debug-cmp .dc-op{color:#f5c99a;}.debug-cmp .dc-res{font-weight:600;}
+    .debug-cmp .dc-true{color:#9fd9bc;}.debug-cmp .dc-false{color:#efb8b8;}
+    .debug-cmp .dc-arrow{color:#6b6760;}
+    .debug-cmp.dc-active{background:rgba(201,107,30,.12);border-radius:3px;padding:3px 6px;}
+    .debug-stack-item{padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8a49e;
+      border-left:2px solid #2a2824;margin-bottom:2px;}
+    .debug-stack-item.ds-active{border-left-color:var(--acc);color:#f5c99a;background:rgba(201,107,30,.08);border-radius:0 3px 3px 0;}
+    .debug-stack-item.ds-done{border-left-color:#1d6b45;color:#9fd9bc;}
+    .debug-empty{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d3a34;font-style:italic;}
+    @media(max-width:700px){
+      .debug-body{grid-template-columns:1fr;max-height:300px;}
+      .debug-section{border-right:none;border-bottom:1px solid #2a2824;}
+    }
+
+    /* ── SPEED SLIDER ── */
+    .viz-footer{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:11px;color:var(--ink4);}
+    .viz-footer input[type="range"]{width:120px;accent-color:var(--acc);}
+    .viz-footer .info-pills{margin-left:auto;display:flex;gap:12px;}
+    .viz-footer .info-pill{font-family:'JetBrains Mono',monospace;font-size:11px;}
+    .viz-footer .info-pill b{color:var(--ink2);}
+
+    /* ── CODE BLOCK ── */
+    .code-block{background:#1c1a17;border-radius:12px;overflow:hidden;margin:20px 0;}
+    .code-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #2a2824;gap:8px;}
+    .code-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;
+      color:var(--ink4);border:1px solid transparent;transition:all .15s;}
+    .code-tab.active{background:#2a2824;color:#f5c99a;border-color:#3a3630;}
+    .code-tab:hover:not(.active){color:#dedad3;}
+    .code-body{padding:16px 20px;overflow-x:auto;}
+    .code-body pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#a8a49e;margin:0;}
+    .code-body .kw{color:#f5c99a;}.code-body .fn{color:#9fd9bc;}.code-body .cm{color:#6b6760;font-style:italic;}
+    .code-body .str{color:#afc8ef;}.code-body .num{color:#efb8b8;}.code-body .hl{background:rgba(201,107,30,.15);display:inline-block;width:100%;padding:0 4px;margin:0 -4px;border-radius:3px;}
+
+    /* ── CONTENT CARDS ── */
+    .content-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:28px;margin-bottom:20px;}
+    .content-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .content-card p,.content-card li{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink2);line-height:1.78;}
+    .content-card ul,.content-card ol{padding-left:20px;margin:10px 0;}
+    .content-card li{margin-bottom:6px;}
+    .content-card .formula{font-family:'JetBrains Mono',monospace;font-size:14px;background:var(--bg);padding:12px 18px;border-radius:8px;border:1px solid var(--rule);margin:14px 0;display:block;color:var(--ink);overflow-x:auto;}
+    .content-card .highlight{background:var(--acc-l);border-left:3px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;}
+    .content-card .highlight p{margin:0;font-size:14px;}
+
+    /* ── GRID ── */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px;}
+
+    /* ── COMPLEXITY TABLE ── */
+    .complexity-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+    .complexity-table th{background:var(--acc-l);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;
+      text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--acc-b);}
+    .complexity-table td{padding:10px 14px;border-bottom:1px solid var(--rule);}
+    .complexity-table td:not(:first-child){font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center;}
+    .complexity-table tr:hover td{background:var(--acc-l);}
+
+    /* ── EDGE CASE BADGES ── */
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+      padding:3px 8px;border-radius:4px;margin-right:6px;}
+    .edge-badge.warn{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b);}
+    .edge-badge.err{background:var(--red-l);color:var(--red);border:1px solid var(--red-b);}
+    .edge-badge.tip{background:var(--green-l);color:var(--green);border:1px solid var(--green-b);}
+
+    /* ── FOOTER ── */
+    footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--rule);background:var(--bg2);}
+    footer .inner{max-width:1100px;margin:0 auto;padding:0 2rem;text-align:center;}
+    footer p{font-size:13px;color:var(--ink3);}
+    footer p.sm{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){
+      .stats{flex-wrap:wrap;}.stat{flex:1 1 50%;border-bottom:1px solid var(--rule);}
+      .card-grid{grid-template-columns:1fr;}
+      .canvas-area{height:300px;}
+      .viz-toolbar{flex-direction:column;align-items:stretch;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="brand">DSA Visualizer</a>
+  <span class="pill">Interactive</span>
+  <span class="sep">/</span>
+  <span class="chapter-title">Chapter 06 — Trees &amp; BST</span>
+  <span class="spacer"></span>
+  <a href="index.html" class="back-link">&larr; All Chapters</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow"><span></span><em>Chapter 06</em></div>
+    <h1>Binary Search <em>Trees</em></h1>
+    <p class="lead">A binary search tree (BST) is a rooted binary tree where each node's left subtree contains only values less than the node, and the right subtree only values greater. This ordering property enables O(log n) average-case search, insert, and delete — making BSTs foundational to efficient data retrieval, symbol tables, databases, and file systems.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">4</div><div class="label">Operations</div></div>
+    <div class="stat"><div class="num">O(log n)</div><div class="label">Avg. Time</div></div>
+    <div class="stat"><div class="num">4</div><div class="label">Traversals</div></div>
+    <div class="stat"><div class="num">O(n)</div><div class="label">Space</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 01 — Interactive Visualizer              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>Interactive BST Visualizer</h2>
+    <p class="sec-lead">Build, search, and traverse a binary search tree in real-time. Each operation is animated step-by-step with narration — use the playback controls to inspect every comparison and pointer update.</p>
+
+    <div class="viz-container">
+      <!-- TOOLBAR -->
+      <div class="viz-toolbar">
+        <div class="input-group">
+          <input type="number" id="insertVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-primary" onclick="doInsert()">Insert</button>
+        </div>
+        <div class="input-group">
+          <input type="number" id="deleteVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-red" onclick="doDelete()">Delete</button>
+        </div>
+        <div class="input-group">
+          <input type="number" id="findVal" placeholder="Value" min="0" max="999">
+          <button class="btn btn-blue" onclick="doFind()">Find</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="doTraversal('inorder')">In-Order</button>
+          <button class="btn btn-outline btn-sm" onclick="doTraversal('preorder')">Pre-Order</button>
+          <button class="btn btn-outline btn-sm" onclick="doTraversal('postorder')">Post-Order</button>
+          <button class="btn btn-outline btn-sm" onclick="doTraversal('levelorder')">Level-Order</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-green btn-sm" onclick="doRandom()">Random Tree</button>
+          <button class="btn btn-outline btn-sm" onclick="doClear()">Clear</button>
+        </div>
+      </div>
+
+      <!-- STATUS + PLAYBACK -->
+      <div class="viz-status">
+        <div class="status-text" id="statusText">Ready — insert a value or generate a random tree to begin.</div>
+        <div class="playback">
+          <button title="Skip to start" onclick="skipBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button title="Step back" onclick="stepBack()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Play / Pause" id="btnPlayPause" onclick="togglePlay()"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button title="Step forward" onclick="stepForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+          <button title="Skip to end" onclick="skipForward()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-3.5 6L4 6v12z"/></svg></button>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-area">
+        <canvas id="treeCanvas"></canvas>
+      </div>
+
+      <!-- DEBUG PANEL -->
+      <div class="debug-panel" id="debugPanel">
+        <div class="debug-header" onclick="toggleDebug()">
+          <span class="debug-icon">⬤</span>
+          <span class="debug-title">DEBUG — Variable Inspector</span>
+          <span class="debug-toggle" id="debugToggle">▼ EXPAND</span>
+        </div>
+        <div class="debug-body" id="debugBody" style="display:none;">
+          <div class="debug-section">
+            <div class="debug-section-title">Variables</div>
+            <div id="debugVars"><span class="debug-empty">waiting for operation…</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Comparisons</div>
+            <div id="debugComps"><span class="debug-empty">no comparisons yet</span></div>
+          </div>
+          <div class="debug-section">
+            <div class="debug-section-title">Traversal Path / Call Stack</div>
+            <div id="debugStack"><span class="debug-empty">no active traversal</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER BAR -->
+      <div class="viz-footer">
+        <span>Speed:</span>
+        <input type="range" id="speedSlider" min="1" max="10" value="5">
+        <span id="speedVal">5x</span>
+        <div class="info-pills">
+          <span class="info-pill">Nodes: <b id="infoNodes">0</b></span>
+          <span class="info-pill">Height: <b id="infoHeight">0</b></span>
+          <span class="info-pill">Min: <b id="infoMin">—</b></span>
+          <span class="info-pill">Max: <b id="infoMax">—</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 02 — How BST Works                      -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>How Binary Search Trees Work</h2>
+    <p class="sec-lead">The BST invariant ensures that for every node, all values in the left subtree are strictly less and all values in the right subtree are strictly greater. This recursive property gives us the ability to halve the search space at each step.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>The BST Property</h3>
+        <p>For every node <strong>x</strong> in a BST:</p>
+        <ul>
+          <li>All keys in the <strong>left subtree</strong> of x are less than x.key</li>
+          <li>All keys in the <strong>right subtree</strong> of x are greater than x.key</li>
+          <li>Both left and right subtrees are themselves valid BSTs</li>
+        </ul>
+        <div class="formula">For node x: ∀y ∈ Left(x): y.key &lt; x.key  ∧  ∀z ∈ Right(x): z.key &gt; x.key</div>
+      </div>
+
+      <div class="content-card">
+        <h3>Node Structure</h3>
+        <p>Each BST node stores a key (value) and pointers to its left and right children. Optionally, a parent pointer can be maintained for efficient successor/predecessor queries.</p>
+        <div class="formula">class Node {
+  int key;
+  Node* left;    // → smaller values
+  Node* right;   // → larger values
+  Node* parent;  // optional
+}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 03 — Operations & Complexity             -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>Operations &amp; Complexity Analysis</h2>
+    <p class="sec-lead">BST operations follow paths from root to leaf. Their performance depends on the tree height h, which ranges from O(log n) for balanced trees to O(n) for degenerate (skewed) trees.</p>
+
+    <div class="content-card">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Operation</th><th>Average Case</th><th>Worst Case</th><th>Best Case</th><th>Space</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Search</strong></td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(h) recursive / O(1) iterative</td></tr>
+          <tr><td><strong>Insert</strong></td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(h) recursive / O(1) iterative</td></tr>
+          <tr><td><strong>Delete</strong></td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(h) recursive / O(1) iterative</td></tr>
+          <tr><td><strong>Min / Max</strong></td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td><strong>In-Order Traversal</strong></td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(h)</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        <p><strong>Key insight:</strong> The worst case O(n) occurs when elements are inserted in sorted order, creating a degenerate (linked-list-like) tree. Self-balancing BSTs (AVL, Red-Black) guarantee h = O(log n) by rebalancing after mutations.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 04 — Mathematical Proofs                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Mathematical Proofs</h2>
+    <p class="sec-lead">Rigorous analysis of BST properties provides the theoretical foundation for understanding their performance characteristics.</p>
+
+    <!-- PROOF 1: In-Order Traversal -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — IN-ORDER TRAVERSAL PRODUCES SORTED OUTPUT</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">structural induction</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">Claim:</span> In-order traversal of a BST visits nodes in ascending order.
+
+<span style="color:#f5c99a;">Base case:</span>  n = 0 or n = 1
+  Empty tree → empty output (trivially sorted)  ✓
+  Single node → one element (trivially sorted)  ✓
+
+<span style="color:#f5c99a;">Inductive step:</span>  Assume true for all BSTs with &lt; n nodes.
+
+  Consider BST T with n nodes:
+
+                  <span style="color:#9fd9bc;">┌─── r ───┐</span>
+                  <span style="color:#9fd9bc;">│         │</span>
+              <span style="color:#afc8ef;">Left(L)</span>    <span style="color:#efb8b8;">Right(R)</span>
+
+  BST property:  <span style="color:#afc8ef;">∀x ∈ L: x &lt; r</span>   and   <span style="color:#efb8b8;">∀y ∈ R: r &lt; y</span>
+
+  In-order visits:  <span style="color:#afc8ef;">InOrder(L)</span> , <span style="color:#9fd9bc;">r</span> , <span style="color:#efb8b8;">InOrder(R)</span>
+
+  By induction:     <span style="color:#afc8ef;">InOrder(L) is sorted ✓</span>
+                    <span style="color:#efb8b8;">InOrder(R) is sorted ✓</span>
+
+  Since <span style="color:#afc8ef;">max(L)</span> &lt; <span style="color:#9fd9bc;">r</span> &lt; <span style="color:#efb8b8;">min(R)</span> :
+
+  <span style="color:#afc8ef;">[sorted L]</span> ++ <span style="color:#9fd9bc;">[r]</span> ++ <span style="color:#efb8b8;">[sorted R]</span>  →  <span style="color:#9fd9bc;">sorted output  ∎</span>
+</pre>
+      </div>
+    </div>
+
+    <!-- PROOF 2: BST Search is O(log n) with visual tree -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — BST SEARCH IS O(h) WHERE h = HEIGHT</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">path from root to leaf</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">Searching for value 23 in BST:</span>
+
+  <span style="color:#9fd9bc;">Step 1</span>   Compare with root         <span style="color:#f5c99a;">50</span>            23 &lt; 50 → go left
+                                     ╱    ╲
+  <span style="color:#9fd9bc;">Step 2</span>   Compare with node       <span style="color:#f5c99a;">30</span>       70        23 &lt; 30 → go left
+                                  ╱    ╲
+  <span style="color:#9fd9bc;">Step 3</span>   Compare with node     <span style="color:#f5c99a;">20</span>     35           23 &gt; 20 → go right
+                                   ╲
+  <span style="color:#9fd9bc;">Step 4</span>   Compare with node      <span style="color:#9fd9bc;">23</span>              23 = 23 → <span style="color:#9fd9bc;">FOUND ✓</span>
+
+  ────────────────────────────────────────────────────────
+
+  Comparisons = <span style="color:#f5c99a;">4</span> = height of path from root to target
+
+  <span style="color:#f5c99a;">Balanced tree (n nodes):</span>    h = ⌊log₂(n)⌋        →  <span style="color:#9fd9bc;">O(log n)</span>
+  <span style="color:#efb8b8;">Skewed tree (n nodes):</span>     h = n - 1             →  <span style="color:#efb8b8;">O(n)</span>
+
+  <span style="color:#f5c99a;">Expected height (random BST):</span>  E[h] ≈ 4.311 × ln(n) →  <span style="color:#9fd9bc;">Θ(log n)</span>
+</pre>
+      </div>
+    </div>
+
+    <!-- PROOF 3: Catalan Numbers -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" style="cursor:default;">PROOF — NUMBER OF BST SHAPES (CATALAN NUMBERS)</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b6760;">combinatorics</span>
+      </div>
+      <div class="code-body">
+<pre style="color:#a8a49e;line-height:1.9;">
+<span style="color:#f5c99a;">n = 3 nodes {1, 2, 3} → C(3) = 5 distinct BST shapes:</span>
+
+  <span style="color:#9fd9bc;">1</span>          <span style="color:#9fd9bc;">1</span>         <span style="color:#9fd9bc;">2</span>          <span style="color:#9fd9bc;">3</span>         <span style="color:#9fd9bc;">3</span>
+   ╲          ╲       ╱  ╲       ╱          ╱
+    <span style="color:#afc8ef;">2</span>          <span style="color:#afc8ef;">3</span>     <span style="color:#afc8ef;">1</span>    <span style="color:#afc8ef;">3</span>    <span style="color:#afc8ef;">1</span>          <span style="color:#afc8ef;">2</span>
+     ╲        ╱                    ╲       ╱
+      <span style="color:#efb8b8;">3</span>     <span style="color:#efb8b8;">2</span>                      <span style="color:#efb8b8;">2</span>     <span style="color:#efb8b8;">1</span>
+
+  ────────────────────────────────────────────────────────
+
+  <span style="color:#f5c99a;">Recurrence:</span>  C(n) = Σᵢ₌₀ⁿ⁻¹ C(i) × C(n-1-i)
+
+               Root has rank k → <span style="color:#afc8ef;">C(k-1)</span> left shapes × <span style="color:#efb8b8;">C(n-k)</span> right shapes
+
+  <span style="color:#f5c99a;">Closed form:</span>  C(n) = <span style="color:#9fd9bc;">(2n)! / ((n+1)! × n!)</span>  =  <span style="color:#9fd9bc;">1/(n+1) × C(2n, n)</span>
+
+  n :     1    2    3    4     5      6       7
+  C(n):   <span style="color:#9fd9bc;">1</span>    <span style="color:#9fd9bc;">2</span>    <span style="color:#9fd9bc;">5</span>   <span style="color:#9fd9bc;">14</span>    <span style="color:#9fd9bc;">42</span>    <span style="color:#9fd9bc;">132</span>     <span style="color:#9fd9bc;">429</span>
+
+  <span style="color:#f5c99a;">Growth:</span>  C(n) ∈ Θ(4ⁿ / n^(3/2))  →  most shapes are roughly balanced
+  └── This is why random BSTs have <span style="color:#9fd9bc;">expected height O(log n)</span>
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 05 — Implementation                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">05</span><span class="sec-line"></span></div>
+    <h2>Implementation</h2>
+    <p class="sec-lead">Complete BST implementation in multiple languages with detailed line-by-line explanations.</p>
+
+    <!-- INSERT -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'insert','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'insert','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-insert-csharp">
+<pre><span class="cm">// Insert a value into the BST (recursive)</span>
+<span class="kw">public</span> Node <span class="fn">Insert</span>(Node root, <span class="kw">int</span> val) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>)                  <span class="cm">// Base: empty spot found</span>
+        <span class="kw">return new</span> Node(val);           <span class="cm">// Create and return new node</span>
+
+    <span class="kw">if</span> (val &lt; root.Val)                <span class="cm">// Go left for smaller values</span>
+        root.Left = <span class="fn">Insert</span>(root.Left, val);
+    <span class="kw">else if</span> (val &gt; root.Val)           <span class="cm">// Go right for larger values</span>
+        root.Right = <span class="fn">Insert</span>(root.Right, val);
+    <span class="cm">// if val == root.Val → duplicate, do nothing</span>
+
+    <span class="kw">return</span> root;                       <span class="cm">// Return unchanged node pointer</span>
+}</pre>
+      </div>
+      <div class="code-body" id="code-insert-python" style="display:none;">
+<pre><span class="cm"># Insert a value into the BST (recursive)</span>
+<span class="kw">def</span> <span class="fn">insert</span>(root, val):
+    <span class="kw">if</span> root <span class="kw">is None</span>:                 <span class="cm"># Base: empty spot found</span>
+        <span class="kw">return</span> Node(val)               <span class="cm"># Create and return new node</span>
+
+    <span class="kw">if</span> val &lt; root.val:                <span class="cm"># Go left for smaller values</span>
+        root.left = <span class="fn">insert</span>(root.left, val)
+    <span class="kw">elif</span> val &gt; root.val:              <span class="cm"># Go right for larger values</span>
+        root.right = <span class="fn">insert</span>(root.right, val)
+
+    <span class="kw">return</span> root                       <span class="cm"># Return unchanged node pointer</span></pre>
+      </div>
+      <div class="code-body" id="code-insert-java" style="display:none;">
+<pre><span class="cm">// Insert a value into the BST (recursive)</span>
+<span class="kw">public</span> Node <span class="fn">insert</span>(Node root, <span class="kw">int</span> val) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>)                  <span class="cm">// Base: empty spot found</span>
+        <span class="kw">return new</span> Node(val);           <span class="cm">// Create and return new node</span>
+
+    <span class="kw">if</span> (val &lt; root.val)                <span class="cm">// Go left for smaller values</span>
+        root.left = <span class="fn">insert</span>(root.left, val);
+    <span class="kw">else if</span> (val &gt; root.val)           <span class="cm">// Go right for larger values</span>
+        root.right = <span class="fn">insert</span>(root.right, val);
+
+    <span class="kw">return</span> root;                       <span class="cm">// Return unchanged node pointer</span>
+}</pre>
+      </div>
+    </div>
+
+    <!-- DELETE -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'delete','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'delete','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'delete','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-delete-csharp">
+<pre><span class="cm">// Delete a value from BST — handles 3 cases</span>
+<span class="kw">public</span> Node <span class="fn">Delete</span>(Node root, <span class="kw">int</span> val) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return null</span>;     <span class="cm">// Value not found</span>
+
+    <span class="kw">if</span> (val &lt; root.Val)                <span class="cm">// Search left subtree</span>
+        root.Left = <span class="fn">Delete</span>(root.Left, val);
+    <span class="kw">else if</span> (val &gt; root.Val)           <span class="cm">// Search right subtree</span>
+        root.Right = <span class="fn">Delete</span>(root.Right, val);
+    <span class="kw">else</span> {                             <span class="cm">// Found the node to delete</span>
+<span class="hl">        <span class="cm">// Case 1: No left child → replace with right</span></span>
+        <span class="kw">if</span> (root.Left == <span class="kw">null</span>) <span class="kw">return</span> root.Right;
+<span class="hl">        <span class="cm">// Case 2: No right child → replace with left</span></span>
+        <span class="kw">if</span> (root.Right == <span class="kw">null</span>) <span class="kw">return</span> root.Left;
+<span class="hl">        <span class="cm">// Case 3: Two children → replace with in-order successor</span></span>
+        Node succ = <span class="fn">FindMin</span>(root.Right);
+        root.Val = succ.Val;           <span class="cm">// Copy successor value</span>
+        root.Right = <span class="fn">Delete</span>(root.Right, succ.Val); <span class="cm">// Delete successor</span>
+    }
+    <span class="kw">return</span> root;
+}</pre>
+      </div>
+      <div class="code-body" id="code-delete-python" style="display:none;">
+<pre><span class="cm"># Delete a value from BST — handles 3 cases</span>
+<span class="kw">def</span> <span class="fn">delete</span>(root, val):
+    <span class="kw">if</span> root <span class="kw">is None</span>:                  <span class="cm"># Value not found</span>
+        <span class="kw">return None</span>
+
+    <span class="kw">if</span> val &lt; root.val:                <span class="cm"># Search left subtree</span>
+        root.left = <span class="fn">delete</span>(root.left, val)
+    <span class="kw">elif</span> val &gt; root.val:              <span class="cm"># Search right subtree</span>
+        root.right = <span class="fn">delete</span>(root.right, val)
+    <span class="kw">else</span>:                              <span class="cm"># Found the node</span>
+        <span class="kw">if not</span> root.left:              <span class="cm"># Case 1: no left child</span>
+            <span class="kw">return</span> root.right
+        <span class="kw">if not</span> root.right:             <span class="cm"># Case 2: no right child</span>
+            <span class="kw">return</span> root.left
+        <span class="cm"># Case 3: two children — in-order successor</span>
+        succ = <span class="fn">find_min</span>(root.right)
+        root.val = succ.val
+        root.right = <span class="fn">delete</span>(root.right, succ.val)
+
+    <span class="kw">return</span> root</pre>
+      </div>
+      <div class="code-body" id="code-delete-java" style="display:none;">
+<pre><span class="cm">// Delete a value from BST — handles 3 cases</span>
+<span class="kw">public</span> Node <span class="fn">delete</span>(Node root, <span class="kw">int</span> val) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return null</span>;
+
+    <span class="kw">if</span> (val &lt; root.val)
+        root.left = <span class="fn">delete</span>(root.left, val);
+    <span class="kw">else if</span> (val &gt; root.val)
+        root.right = <span class="fn">delete</span>(root.right, val);
+    <span class="kw">else</span> {
+        <span class="kw">if</span> (root.left == <span class="kw">null</span>) <span class="kw">return</span> root.right;
+        <span class="kw">if</span> (root.right == <span class="kw">null</span>) <span class="kw">return</span> root.left;
+        Node succ = <span class="fn">findMin</span>(root.right);
+        root.val = succ.val;
+        root.right = <span class="fn">delete</span>(root.right, succ.val);
+    }
+    <span class="kw">return</span> root;
+}</pre>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-tab active" onclick="switchLang(this,'search','csharp')">C#</span>
+        <span class="code-tab" onclick="switchLang(this,'search','python')">Python</span>
+        <span class="code-tab" onclick="switchLang(this,'search','java')">Java</span>
+      </div>
+      <div class="code-body" id="code-search-csharp">
+<pre><span class="cm">// Iterative search — O(1) space</span>
+<span class="kw">public bool</span> <span class="fn">Search</span>(Node root, <span class="kw">int</span> val) {
+    Node curr = root;
+    <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+        <span class="kw">if</span> (val == curr.Val) <span class="kw">return true</span>;   <span class="cm">// Found!</span>
+        curr = val &lt; curr.Val ? curr.Left : curr.Right;
+    }
+    <span class="kw">return false</span>;                       <span class="cm">// Not found</span>
+}</pre>
+      </div>
+      <div class="code-body" id="code-search-python" style="display:none;">
+<pre><span class="cm"># Iterative search — O(1) space</span>
+<span class="kw">def</span> <span class="fn">search</span>(root, val):
+    curr = root
+    <span class="kw">while</span> curr:
+        <span class="kw">if</span> val == curr.val:
+            <span class="kw">return True</span>
+        curr = curr.left <span class="kw">if</span> val &lt; curr.val <span class="kw">else</span> curr.right
+    <span class="kw">return False</span></pre>
+      </div>
+      <div class="code-body" id="code-search-java" style="display:none;">
+<pre><span class="cm">// Iterative search — O(1) space</span>
+<span class="kw">public boolean</span> <span class="fn">search</span>(Node root, <span class="kw">int</span> val) {
+    Node curr = root;
+    <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+        <span class="kw">if</span> (val == curr.val) <span class="kw">return true</span>;
+        curr = val &lt; curr.val ? curr.left : curr.right;
+    }
+    <span class="kw">return false</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 06 — Traversals                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">06</span><span class="sec-line"></span></div>
+    <h2>Tree Traversals</h2>
+    <p class="sec-lead">There are four standard ways to visit every node in a tree. Each has distinct applications and produces a different ordering of nodes.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>In-Order (Left → Root → Right)</h3>
+        <p>Visits nodes in ascending sorted order. Used for printing sorted data, validating BST property, and computing rank statistics.</p>
+        <div class="formula">inOrder(node):
+  if node == null: return
+  inOrder(node.left)
+  visit(node)          // ← sorted position
+  inOrder(node.right)</div>
+      </div>
+      <div class="content-card">
+        <h3>Pre-Order (Root → Left → Right)</h3>
+        <p>Visits root before children. Used for tree serialization, creating copies of the tree, and expression tree prefix notation.</p>
+        <div class="formula">preOrder(node):
+  if node == null: return
+  visit(node)          // ← root first
+  preOrder(node.left)
+  preOrder(node.right)</div>
+      </div>
+      <div class="content-card">
+        <h3>Post-Order (Left → Right → Root)</h3>
+        <p>Visits root after children. Used for tree deletion (delete children before parent), expression evaluation, and calculating directory sizes.</p>
+        <div class="formula">postOrder(node):
+  if node == null: return
+  postOrder(node.left)
+  postOrder(node.right)
+  visit(node)          // ← root last</div>
+      </div>
+      <div class="content-card">
+        <h3>Level-Order (BFS)</h3>
+        <p>Visits nodes level by level using a queue. Used for finding shortest path in unweighted trees, level-wise operations, and zigzag traversal.</p>
+        <div class="formula">levelOrder(root):
+  queue = [root]
+  while queue not empty:
+    node = queue.dequeue()
+    visit(node)
+    if node.left: queue.enqueue(node.left)
+    if node.right: queue.enqueue(node.right)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 07 — Edge Cases                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">07</span><span class="sec-line"></span></div>
+    <h2>Edge Cases &amp; Common Pitfalls</h2>
+    <p class="sec-lead">These are the scenarios interviewers love to test. Make sure your implementation handles each one correctly.</p>
+
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Degenerate / Skewed Trees</h3>
+      <p>Inserting sorted data (1, 2, 3, 4, 5) creates a linked list. All operations degrade from O(log n) to O(n). Solution: use self-balancing BSTs (AVL, Red-Black) or randomize insertion order.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Deleting Node with Two Children</h3>
+      <p>You must replace the deleted node with either its in-order successor (smallest in right subtree) or in-order predecessor (largest in left subtree). Forgetting to recursively delete the successor from its original position is a common bug that creates duplicate nodes.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge warn">Warning</span> Empty Tree Operations</h3>
+      <p>Always check for null root before operations. Deleting from an empty tree, finding min/max in an empty tree, and traversing null roots must all be handled gracefully — return null/empty rather than throwing exceptions.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge err">Critical</span> Duplicate Keys</h3>
+      <p>Standard BST definition assumes unique keys. If duplicates are allowed, you must decide a consistent policy: store in left subtree, right subtree, or in the node itself (via a count field). Inconsistency breaks the BST invariant and causes incorrect search/delete.</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Integer Overflow in Validation</h3>
+      <p>When validating BST with min/max bounds, use Long.MIN_VALUE / Long.MAX_VALUE (not Integer) to avoid overflow. Better yet, use nullable bounds: isValidBST(node, min=null, max=null).</p>
+    </div>
+    <div class="content-card">
+      <h3><span class="edge-badge tip">Tip</span> Recursive Stack Overflow</h3>
+      <p>Deep recursive calls on skewed trees with n > 10,000 nodes can overflow the call stack. For production code, prefer iterative implementations using an explicit stack.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 08 — Interview Problems                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="sec-num">08</span><span class="sec-line"></span></div>
+    <h2>Common Interview Problems</h2>
+    <p class="sec-lead">Classic BST problems that appear frequently in technical interviews, with solution approaches and key insights.</p>
+
+    <div class="card-grid">
+      <div class="content-card">
+        <h3>Validate BST</h3>
+        <p>Check if a binary tree satisfies the BST property. Approach: pass min/max constraints recursively, or verify in-order traversal is strictly increasing.</p>
+        <div class="formula">isValid(node, min, max):
+  if node == null: return true
+  if node.val &lt;= min or node.val &gt;= max: return false
+  return isValid(node.left, min, node.val)
+     AND isValid(node.right, node.val, max)</div>
+      </div>
+      <div class="content-card">
+        <h3>Lowest Common Ancestor</h3>
+        <p>Find the LCA of two nodes p and q. In a BST, if both p and q are less than root → go left. Both greater → go right. Otherwise root is the LCA.</p>
+        <div class="formula">LCA(root, p, q):
+  if p.val &lt; root.val AND q.val &lt; root.val:
+    return LCA(root.left, p, q)
+  if p.val &gt; root.val AND q.val &gt; root.val:
+    return LCA(root.right, p, q)
+  return root  // split point = LCA</div>
+      </div>
+      <div class="content-card">
+        <h3>Kth Smallest Element</h3>
+        <p>Find the kth smallest element in BST. Approach: in-order traversal counting visits, or augment nodes with subtree sizes for O(h) solution.</p>
+        <div class="formula">kthSmallest(node, k):
+  stack = []
+  while node or stack:
+    while node:
+      stack.push(node); node = node.left
+    node = stack.pop(); k -= 1
+    if k == 0: return node.val
+    node = node.right</div>
+      </div>
+      <div class="content-card">
+        <h3>BST from Sorted Array</h3>
+        <p>Build a balanced BST from a sorted array. Pick the middle element as root, recursively build left and right subtrees from the two halves.</p>
+        <div class="formula">buildBST(arr, lo, hi):
+  if lo &gt; hi: return null
+  mid = (lo + hi) / 2
+  node = new Node(arr[mid])
+  node.left  = buildBST(arr, lo, mid - 1)
+  node.right = buildBST(arr, mid + 1, hi)
+  return node</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="inner">
+    <p><strong>DSA Visualizer</strong> — Chapter 06: Trees &amp; Binary Search Trees</p>
+    <p class="sm">Part of the DSA Complete Visualization Book by yousafzainasir9</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT — Canvas BST Visualizer Engine                   -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+const NODE_R = 22, H_SP = 52, V_SP = 64, TOP_PAD = 50, LERP = .08;
+const C = {
+  fill:'#fff',stroke:'#dedad3',text:'#1c1a17',
+  hl:'#c96b1e',hlFill:'#fdf3eb',
+  found:'#1d6b45',foundFill:'#edf8f2',
+  cmp:'#1a4f8a',cmpFill:'#edf2fb',
+  del:'#9b2020',delFill:'#fdf0f0',
+  edge:'#a8a49e',edgeHl:'#c96b1e'
+};
+
+class N{constructor(v){this.v=v;this.l=null;this.r=null;this.x=0;this.y=0;this.tx=0;this.ty=0;
+  this.sc=C.stroke;this.fc=C.fill;this.tc=C.text;this.ec=C.edge;this.glow=0;this.scale=1;this.op=1;
+  this.label='';this.labelColor='';}}
+
+let root=null,nodes=[],canvas,ctx,dpr,steps=[],sIdx=-1,playing=false,spd=5;
+// overlay labels drawn on canvas during animation
+let overlayLabels=[];
+
+function init(){
+  canvas=document.getElementById('treeCanvas');ctx=canvas.getContext('2d');
+  resize();window.addEventListener('resize',resize);
+  document.getElementById('speedSlider').addEventListener('input',function(){
+    spd=+this.value;document.getElementById('speedVal').textContent=spd+'x';});
+  ['insertVal','deleteVal','findVal'].forEach(id=>{
+    document.getElementById(id).addEventListener('keydown',e=>{
+      if(e.key==='Enter'){({insertVal:doInsert,deleteVal:doDelete,findVal:doFind})[id]();}});});
+  render();
+}
+
+function resize(){
+  const w=canvas.parentElement;dpr=devicePixelRatio||1;
+  canvas.width=w.clientWidth*dpr;canvas.height=w.clientHeight*dpr;
+  canvas.style.width=w.clientWidth+'px';canvas.style.height=w.clientHeight+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function layout(){
+  if(!root)return;let i=0;const cw=canvas.width/dpr;
+  function ino(n){if(!n)return;ino(n.l);n._i=i++;ino(n.r);}ino(root);
+  const t=i,uw=Math.min(cw-60,t*H_SP),sx=(cw-uw)/2;
+  function sp(n,d){if(!n)return;n.tx=sx+(n._i/Math.max(t-1,1))*uw;n.ty=TOP_PAD+d*V_SP;sp(n.l,d+1);sp(n.r,d+1);}
+  sp(root,0);
+}
+
+function collect(n,a){if(!n)return;a.push(n);collect(n.l,a);collect(n.r,a);}
+function refresh(){nodes=[];collect(root,nodes);layout();updInfo();}
+
+function render(){
+  const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
+  const s=LERP*(spd/5);
+  for(const n of nodes){n.x+=(n.tx-n.x)*s;n.y+=(n.ty-n.y)*s;}
+  // draw edges
+  function edges(n){if(!n)return;
+    [n.l,n.r].forEach(c=>{if(!c)return;ctx.beginPath();ctx.strokeStyle=c.ec;ctx.lineWidth=c.ec===C.edge?2:3;
+      ctx.moveTo(n.x,n.y+NODE_R);ctx.lineTo(c.x,c.y-NODE_R);ctx.stroke();
+      // draw highlighted edge arrow
+      if(c.ec!==C.edge){const dx=c.x-n.x,dy=(c.y-NODE_R)-(n.y+NODE_R),len=Math.sqrt(dx*dx+dy*dy);
+        if(len>0){const ux=dx/len,uy=dy/len,ax=c.x-ux*12,ay=c.y-NODE_R-uy*12;
+          ctx.beginPath();ctx.moveTo(ax-uy*5-ux*8,ay+ux*5-uy*8);ctx.lineTo(ax,ay);
+          ctx.lineTo(ax+uy*5-ux*8,ay-ux*5-uy*8);ctx.strokeStyle=c.ec;ctx.lineWidth=2;ctx.stroke();}}});
+    edges(n.l);edges(n.r);}
+  edges(root);
+  // draw nodes
+  for(const n of nodes){
+    ctx.save();ctx.globalAlpha=n.op;ctx.translate(n.x,n.y);ctx.scale(n.scale,n.scale);
+    if(n.glow>0){ctx.beginPath();ctx.arc(0,0,NODE_R+n.glow,0,Math.PI*2);ctx.fillStyle=n.sc+'30';ctx.fill();}
+    ctx.shadowColor='rgba(0,0,0,.08)';ctx.shadowBlur=8;ctx.shadowOffsetY=2;
+    ctx.beginPath();ctx.arc(0,0,NODE_R,0,Math.PI*2);ctx.fillStyle=n.fc;ctx.fill();
+    ctx.shadowColor='transparent';ctx.lineWidth=2.5;ctx.strokeStyle=n.sc;ctx.stroke();
+    ctx.font="600 14px 'JetBrains Mono',monospace";ctx.fillStyle=n.tc;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(n.v,0,1);
+    // draw comparison label badge next to node
+    if(n.label){
+      ctx.font="600 11px 'Outfit',sans-serif";
+      const tw=ctx.measureText(n.label).width+12;
+      const lx=NODE_R+8,ly=-NODE_R+4;
+      ctx.fillStyle=n.labelColor||C.hl;
+      ctx.beginPath();
+      const rr=4;ctx.moveTo(lx+rr,ly);ctx.lineTo(lx+tw-rr,ly);ctx.quadraticCurveTo(lx+tw,ly,lx+tw,ly+rr);
+      ctx.lineTo(lx+tw,ly+18-rr);ctx.quadraticCurveTo(lx+tw,ly+18,lx+tw-rr,ly+18);
+      ctx.lineTo(lx+rr,ly+18);ctx.quadraticCurveTo(lx,ly+18,lx,ly+18-rr);
+      ctx.lineTo(lx,ly+rr);ctx.quadraticCurveTo(lx,ly,lx+rr,ly);ctx.fill();
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
+      ctx.fillText(n.label,lx+6,ly+9);
+    }
+    ctx.restore();}
+  // draw overlay labels (for new node indicators etc.)
+  for(const ol of overlayLabels){
+    ctx.save();ctx.font="bold 12px 'Outfit',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=ol.bg;ctx.beginPath();const tw=ctx.measureText(ol.text).width+16;
+    const rx=ol.x-tw/2,ry=ol.y-11;
+    ctx.beginPath();ctx.moveTo(rx+4,ry);ctx.lineTo(rx+tw-4,ry);ctx.quadraticCurveTo(rx+tw,ry,rx+tw,ry+4);
+    ctx.lineTo(rx+tw,ry+18);ctx.quadraticCurveTo(rx+tw,ry+22,rx+tw-4,ry+22);
+    ctx.lineTo(rx+4,ry+22);ctx.quadraticCurveTo(rx,ry+22,rx,ry+18);
+    ctx.lineTo(rx,ry+4);ctx.quadraticCurveTo(rx,ry,rx+4,ry);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillText(ol.text,ol.x,ol.y);ctx.restore();}
+  requestAnimationFrame(render);
+}
+
+// ── Debug Panel ──
+let debugOpen=false;
+function toggleDebug(){debugOpen=!debugOpen;
+  document.getElementById('debugBody').style.display=debugOpen?'grid':'none';
+  document.getElementById('debugToggle').textContent=debugOpen?'▲ COLLAPSE':'▼ EXPAND';
+  document.querySelector('.debug-icon').style.color=debugOpen?'#9fd9bc':'var(--acc)';}
+function dbgVars(vars){const el=document.getElementById('debugVars');
+  if(!vars||!vars.length){el.innerHTML='<span class="debug-empty">waiting for operation…</span>';return;}
+  el.innerHTML=vars.map(v=>{
+    let cls='dv-val';
+    if(v.val===null||v.val===undefined||v.val==='null')cls+=' dv-null';
+    else if(v.val===true||v.val==='true')cls+=' dv-bool-true';
+    else if(v.val===false||v.val==='false')cls+=' dv-bool-false';
+    if(v.hl)cls+=' dv-highlight';
+    return `<div class="debug-var"><span class="dv-name">${v.name}</span><span class="${cls}">${v.val===null?'null':v.val===undefined?'undefined':v.val}</span></div>`;
+  }).join('');}
+function dbgComps(comps){const el=document.getElementById('debugComps');
+  if(!comps||!comps.length){el.innerHTML='<span class="debug-empty">no comparisons yet</span>';return;}
+  el.innerHTML=comps.map((c,i)=>{
+    const active=i===comps.length-1?'dc-active':'';
+    const resClass=c.result?'dc-true':'dc-false';
+    return `<div class="debug-cmp ${active}"><span class="dc-op">${c.left} ${c.op} ${c.right}</span> <span class="dc-arrow">→</span> <span class="dc-res ${resClass}">${c.result?c.action:'false'}</span></div>`;
+  }).join('');}
+function dbgStack(stack){const el=document.getElementById('debugStack');
+  if(!stack||!stack.length){el.innerHTML='<span class="debug-empty">no active traversal</span>';return;}
+  el.innerHTML=stack.map(s=>{
+    const cls=s.active?'ds-active':s.done?'ds-done':'';
+    return `<div class="debug-stack-item ${cls}">${s.label}</div>`;
+  }).join('');}
+function dbgClear(){dbgVars(null);dbgComps(null);dbgStack(null);}
+
+// ── Step System ──
+function qS(fn,st,dbg){steps.push({fn,st,dbg:dbg||null});}
+function clrS(){steps=[];sIdx=-1;playing=false;overlayLabels=[];dbgClear();
+  for(const n of nodes){n.label='';n.labelColor='';}updSC();updPB();
+  // Auto-open debug panel on new operation
+  if(!debugOpen){debugOpen=true;document.getElementById('debugBody').style.display='grid';
+    document.getElementById('debugToggle').textContent='▲ COLLAPSE';document.querySelector('.debug-icon').style.color='#9fd9bc';}}
+function apS(i){if(i<0||i>=steps.length)return;
+  overlayLabels=[];
+  for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;n.scale=1;n.label='';n.labelColor='';}
+  for(let j=0;j<=i;j++)steps[j].fn();sIdx=i;
+  document.getElementById('statusText').innerHTML=steps[i].st;
+  // Update debug panel
+  if(steps[i].dbg){const d=steps[i].dbg;dbgVars(d.vars);dbgComps(d.comps);dbgStack(d.stack);}
+  updSC();}
+function runS(){if(!steps.length)return;playing=true;updPB();sIdx=-1;pN();}
+function pN(){if(!playing)return;if(sIdx>=steps.length-1){playing=false;updPB();return;}
+  apS(sIdx+1);setTimeout(pN,Math.max(80,700-spd*60));}
+function togglePlay(){if(!steps.length)return;if(playing){playing=false;updPB();}
+  else{if(sIdx>=steps.length-1)sIdx=-1;playing=true;updPB();pN();}}
+function stepForward(){playing=false;updPB();if(sIdx<steps.length-1)apS(sIdx+1);}
+function stepBack(){playing=false;updPB();if(sIdx>0)apS(sIdx-1);
+  else if(sIdx===0){overlayLabels=[];for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;n.label='';n.labelColor='';}
+    sIdx=-1;document.getElementById('statusText').textContent='Stepped back to start.';updSC();}}
+function skipForward(){playing=false;updPB();if(steps.length)apS(steps.length-1);}
+function skipBack(){playing=false;updPB();overlayLabels=[];for(const n of nodes){n.sc=C.stroke;n.fc=C.fill;n.tc=C.text;n.ec=C.edge;n.glow=0;n.label='';n.labelColor='';}
+  sIdx=-1;document.getElementById('statusText').textContent='Reset to beginning.';updSC();}
+function updSC(){document.getElementById('stepCounter').textContent=steps.length?`${sIdx+1} / ${steps.length}`:'0 / 0';}
+function updPB(){const b=document.getElementById('btnPlayPause');b.classList.toggle('active',playing);
+  document.getElementById('playIcon').innerHTML=playing
+    ?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    :'<path d="M8 5v14l11-7z"/>';}
+
+// ── BST ops ──
+function ins(val){
+  function r(n){if(!n){const nn=new N(val);nn.x=canvas.width/dpr/2;nn.y=-30;return nn;}
+    if(val<n.v)n.l=r(n.l);else if(val>n.v)n.r=r(n.r);return n;}
+  root=r(root);refresh();}
+function del(val){
+  function fm(n){while(n.l)n=n.l;return n;}
+  function r(n,v){if(!n)return null;if(v<n.v){n.l=r(n.l,v);return n;}if(v>n.v){n.r=r(n.r,v);return n;}
+    if(!n.l)return n.r;if(!n.r)return n.l;const s=fm(n.r);n.v=s.v;n.r=r(n.r,s.v);return n;}
+  root=r(root,val);refresh();}
+function find(n,v){if(!n)return null;if(v===n.v)return n;return v<n.v?find(n.l,v):find(n.r,v);}
+function path(val){const p=[];let n=root;while(n){p.push(n);if(val===n.v)break;n=val<n.v?n.l:n.r;}return p;}
+function th(n){return n?1+Math.max(th(n.l),th(n.r)):0;}
+function tMin(n){if(!n)return null;while(n.l)n=n.l;return n.v;}
+function tMax(n){if(!n)return null;while(n.r)n=n.r;return n.v;}
+
+function doInsert(){const inp=document.getElementById('insertVal'),val=+inp.value;if(isNaN(val)||inp.value==='')return;inp.value='';
+  clrS();const p=path(val),ex=p.length&&p[p.length-1].v===val;
+  const allComps=[];
+  if(ex){
+    p.forEach((n,i)=>{const pathSoFar=[...p.slice(0,i+1)];
+      const cmpOp=val<n.v?'<':val>n.v?'>':'=';const d=val<n.v?'left':val>n.v?'right':'equal';
+      allComps.push({left:val,op:cmpOp,right:n.v,result:cmpOp==='=',action:d});
+      const compSnap=[...allComps];
+      qS(()=>{
+        pathSoFar.forEach((pn,j)=>{
+          const isCurr=j===pathSoFar.length-1;
+          pn.sc=isCurr?C.hl:C.cmp;pn.fc=isCurr?C.hlFill:C.cmpFill;
+          pn.glow=isCurr?8:0;pn.ec=C.edgeHl;
+          if(isCurr){pn.label=val+' = '+pn.v;pn.labelColor=C.hl;}
+        });
+      },`<em>${val}</em> = <em>${n.v}</em> — value already exists in the tree.`,
+      {vars:[
+        {name:'operation',val:'INSERT'},
+        {name:'target',val:val,hl:true},
+        {name:'currentNode',val:n.v,hl:true},
+        {name:'depth',val:i},
+        {name:'direction',val:'DUPLICATE'},
+        {name:'result',val:'already exists'}
+      ],comps:compSnap,stack:pathSoFar.map((pn,j)=>({label:`node(${pn.v})${j===pathSoFar.length-1?' ← current':''}`,active:j===pathSoFar.length-1,done:j<pathSoFar.length-1}))});
+    });
+  } else {
+    p.forEach((n,i)=>{const d=val<n.v?'left':'right';const cmpOp=val<n.v?'<':'>';
+      const pathSoFar=[...p.slice(0,i+1)];
+      allComps.push({left:val,op:cmpOp,right:n.v,result:true,action:'go '+d});
+      const compSnap=[...allComps];
+      qS(()=>{
+        pathSoFar.forEach((pn,j)=>{
+          const isCurr=j===pathSoFar.length-1;
+          pn.sc=isCurr?C.cmp:C.hl;pn.fc=isCurr?C.cmpFill:C.hlFill;
+          pn.glow=isCurr?8:0;pn.ec=C.edgeHl;
+          if(isCurr){pn.label=val+' '+cmpOp+' '+pn.v+' → '+d;pn.labelColor=C.cmp;}
+          else{pn.label='✓';pn.labelColor=C.hl;}
+        });
+      },`Comparing <em>${val}</em> ${cmpOp} <em>${n.v}</em> — go <em>${d}</em>`,
+      {vars:[
+        {name:'operation',val:'INSERT'},
+        {name:'target',val:val,hl:true},
+        {name:'currentNode',val:n.v,hl:true},
+        {name:'comparison',val:`${val} ${cmpOp} ${n.v}`},
+        {name:'result',val:cmpOp==='<'?'less than':'greater than'},
+        {name:'direction',val:d,hl:true},
+        {name:'depth',val:i},
+        {name:'left child',val:n.l?n.l.v:'null'},
+        {name:'right child',val:n.r?n.r.v:'null'}
+      ],comps:compSnap,stack:pathSoFar.map((pn,j)=>({label:`node(${pn.v}) → ${j<pathSoFar.length-1?'✓ passed':'comparing…'}`,active:j===pathSoFar.length-1,done:j<pathSoFar.length-1}))});
+    });
+    qS(()=>{
+      ins(val);const nn=find(root,val);
+      if(nn){nn.sc=C.found;nn.fc=C.foundFill;nn.tc=C.found;nn.glow=10;nn.scale=1.2;nn.label='NEW';nn.labelColor=C.found;}
+      p.forEach(pn=>{pn.ec=C.edgeHl;pn.sc=C.hl;pn.fc=C.hlFill;pn.label='✓';pn.labelColor=C.hl;});
+    },`Inserted <em>${val}</em> into the tree.`,
+    {vars:[
+      {name:'operation',val:'INSERT COMPLETE'},
+      {name:'inserted',val:val,hl:true},
+      {name:'depth',val:p.length},
+      {name:'treeHeight',val:th(root)+1},
+      {name:'totalNodes',val:nodes.length+1},
+      {name:'parent',val:p.length?p[p.length-1].v:'null (root)'}
+    ],comps:allComps,stack:[...p.map(pn=>({label:`node(${pn.v}) ✓`,done:true})),{label:`node(${val}) ★ NEW`,active:true}]});
+  }
+  runS();}
+
+function doDelete(){const inp=document.getElementById('deleteVal'),val=+inp.value;if(isNaN(val)||inp.value==='')return;inp.value='';
+  clrS();const p=path(val),f=p.length&&p[p.length-1].v===val;const allComps=[];
+  if(!f){
+    p.forEach((n,i)=>{const d=val<n.v?'left':'right';const cmpOp=val<n.v?'<':'>';const pathSoFar=[...p.slice(0,i+1)];
+      allComps.push({left:val,op:cmpOp,right:n.v,result:true,action:'go '+d});const compSnap=[...allComps];
+      qS(()=>{pathSoFar.forEach((pn,j)=>{const isCurr=j===pathSoFar.length-1;
+        pn.sc=isCurr?C.cmp:C.del;pn.fc=isCurr?C.cmpFill:C.delFill;pn.ec=C.edgeHl;pn.glow=isCurr?6:0;
+        if(isCurr){pn.label=val+' '+cmpOp+' '+pn.v+' → '+d;pn.labelColor=C.cmp;}
+      });},`Searching for <em>${val}</em>: <em>${val}</em> ${cmpOp} <em>${n.v}</em> → go ${d}`,
+      {vars:[{name:'operation',val:'DELETE'},{name:'target',val:val,hl:true},{name:'currentNode',val:n.v,hl:true},{name:'comparison',val:`${val} ${cmpOp} ${n.v}`},{name:'direction',val:d},{name:'depth',val:i},{name:'found',val:false}],comps:compSnap,
+       stack:pathSoFar.map((pn,j)=>({label:`node(${pn.v})${j===pathSoFar.length-1?' ← checking':''}`,active:j===pathSoFar.length-1,done:j<pathSoFar.length-1}))});});
+    qS(()=>{},`Value <em>${val}</em> not found in the tree.`,
+    {vars:[{name:'operation',val:'DELETE'},{name:'target',val:val},{name:'result',val:'NOT FOUND'},{name:'comparisons',val:allComps.length}],comps:allComps,stack:[]});
+  } else {
+    p.forEach((n,i)=>{const t=i===p.length-1;const d=val<n.v?'left':'right';const cmpOp=val<n.v?'<':val>n.v?'>':'=';
+      const pathSoFar=[...p.slice(0,i+1)];
+      allComps.push({left:val,op:cmpOp,right:n.v,result:true,action:t?'FOUND':('go '+d)});const compSnap=[...allComps];
+      const target=p[p.length-1];const hasL=!!target.l,hasR=!!target.r;
+      qS(()=>{pathSoFar.forEach((pn,j)=>{const isCurr=j===pathSoFar.length-1;
+        pn.sc=isCurr?(t?C.del:C.cmp):C.hl;pn.fc=isCurr?(t?C.delFill:C.cmpFill):C.hlFill;pn.ec=C.edgeHl;
+        pn.glow=isCurr?8:0;
+        if(isCurr&&t){pn.label='FOUND → DELETE';pn.labelColor=C.del;}
+        else if(isCurr){pn.label=val+' '+cmpOp+' '+pn.v+' → '+d;pn.labelColor=C.cmp;}
+        else{pn.label='✓';pn.labelColor=C.hl;}
+      });},t?`Found <em>${val}</em> — deleting node.`:`Searching: <em>${val}</em> ${cmpOp} <em>${n.v}</em> → go ${d}`,
+      {vars:[{name:'operation',val:'DELETE'},{name:'target',val:val,hl:true},{name:'currentNode',val:n.v,hl:true},
+        {name:'comparison',val:`${val} ${cmpOp} ${n.v}`},{name:'direction',val:t?'FOUND':d,hl:t},
+        {name:'depth',val:i},{name:'found',val:t},{name:'hasLeftChild',val:hasL},{name:'hasRightChild',val:hasR},
+        ...(t?[{name:'deleteCase',val:!hasL&&!hasR?'leaf (no children)':hasL&&hasR?'two children (find successor)':'one child (replace)'}]:[])
+      ],comps:compSnap,stack:pathSoFar.map((pn,j)=>({label:`node(${pn.v})${j===pathSoFar.length-1?(t?' ✗ DELETE':' ← checking'):''}`,active:j===pathSoFar.length-1,done:j<pathSoFar.length-1}))});});
+    qS(()=>{del(val);},`Deleted <em>${val}</em>. Tree restructured.`,
+    {vars:[{name:'operation',val:'DELETE COMPLETE'},{name:'deleted',val:val,hl:true},{name:'treeHeight',val:Math.max(0,th(root)-1)},{name:'remainingNodes',val:Math.max(0,nodes.length-1)}],comps:allComps,stack:[]});
+  }
+  runS();}
+
+function doFind(){const inp=document.getElementById('findVal'),val=+inp.value;if(isNaN(val)||inp.value==='')return;inp.value='';
+  clrS();const p=path(val),f=p.length&&p[p.length-1].v===val;const allComps=[];
+  p.forEach((n,i)=>{const t=i===p.length-1&&f;const d=val<n.v?'left':'right';const cmpOp=val<n.v?'<':val>n.v?'>':'=';
+    const pathSoFar=[...p.slice(0,i+1)];
+    allComps.push({left:val,op:cmpOp,right:n.v,result:true,action:t?'FOUND':('go '+d)});const compSnap=[...allComps];
+    qS(()=>{pathSoFar.forEach((pn,j)=>{const isCurr=j===pathSoFar.length-1;
+      pn.sc=isCurr?(t?C.found:C.cmp):C.hl;pn.fc=isCurr?(t?C.foundFill:C.cmpFill):C.hlFill;
+      pn.ec=C.edgeHl;pn.glow=isCurr?(t?10:6):0;
+      if(isCurr&&t){pn.label='FOUND ✓';pn.labelColor=C.found;}
+      else if(isCurr){pn.label=val+' '+cmpOp+' '+pn.v+' → '+d;pn.labelColor=C.cmp;}
+      else{pn.label='✓';pn.labelColor=C.hl;}
+    });},t?`Found <em>${val}</em>!`:`Comparing: <em>${val}</em> ${cmpOp} <em>${n.v}</em> → go <em>${d}</em>`,
+    {vars:[{name:'operation',val:'FIND'},{name:'target',val:val,hl:true},{name:'currentNode',val:n.v,hl:true},
+      {name:'comparison',val:`${val} ${cmpOp} ${n.v}`},{name:'result',val:t?'FOUND ✓':(cmpOp==='<'?'less than':'greater than')},
+      {name:'direction',val:t?'MATCH':d,hl:t},{name:'depth',val:i},
+      {name:'nodesChecked',val:i+1},{name:'left child',val:n.l?n.l.v:'null'},{name:'right child',val:n.r?n.r.v:'null'}
+    ],comps:compSnap,stack:pathSoFar.map((pn,j)=>({label:`node(${pn.v})${j===pathSoFar.length-1?(t?' ✓ FOUND':' ← checking'):''}`,active:j===pathSoFar.length-1&&!t,done:j<pathSoFar.length-1||(j===pathSoFar.length-1&&t)}))});});
+  if(!f)qS(()=>{},`Value <em>${val}</em> not found in the tree.`,
+    {vars:[{name:'operation',val:'FIND'},{name:'target',val:val},{name:'result',val:'NOT FOUND'},{name:'nodesChecked',val:p.length},{name:'treeHeight',val:th(root)}],comps:allComps,stack:[]});
+  runS();}
+
+function doTraversal(type){clrS();
+  if(!root){qS(()=>{},`Tree is empty — nothing to traverse.`);runS();return;}
+  const lbl={inorder:'In-Order (L → Root → R)',preorder:'Pre-Order (Root → L → R)',postorder:'Post-Order (L → R → Root)',levelorder:'Level-Order (BFS)'};
+  const order={inorder:'L → Node → R',preorder:'Node → L → R',postorder:'L → R → Node',levelorder:'BFS Queue'};
+  const visited=[];let visitNum=0;const callStack=[];
+
+  function markVisited(){visited.forEach(({node,num})=>{node.sc=C.found;node.fc=C.foundFill;node.glow=0;node.label='#'+num;node.labelColor=C.found;});}
+  function mkDbg(action,n,depth,extra){
+    return {vars:[
+      {name:'traversal',val:lbl[type]},{name:'order',val:order[type]},
+      {name:'currentNode',val:n?n.v:'—',hl:true},{name:'action',val:action,hl:true},
+      {name:'depth',val:depth},{name:'visited',val:visited.length+'/'+nodes.length},
+      {name:'output',val:'['+visited.map(v=>v.node.v).join(',')+']'},
+      ...(extra||[])
+    ],comps:[],stack:[...callStack]};}
+
+  function ino(n,depth){
+    if(!n)return;
+    callStack.push({label:`ino(${n.v}) depth=${depth}`,active:true});
+    qS(()=>{markVisited();n.sc=C.cmp;n.fc=C.cmpFill;n.glow=6;n.label='CHECK';n.labelColor=C.cmp;},
+      `${lbl[type]}: arrive at <em>${n.v}</em>${n.l?' — has left child, go left first':' — no left child'}`,
+      mkDbg('CHECK',n,depth,[{name:'hasLeft',val:!!n.l},{name:'hasRight',val:!!n.r},{name:'nextStep',val:n.l?'recurse left':'visit this node'}]));
+    if(n.l){
+      qS(()=>{markVisited();n.sc=C.hl;n.fc=C.hlFill;n.glow=0;n.label='L→';n.labelColor=C.cmp;
+        n.l.sc=C.cmp;n.l.fc=C.cmpFill;n.l.glow=6;n.l.ec=C.edgeHl;},
+        `${lbl[type]}: from <em>${n.v}</em> → go <strong>left</strong> to <em>${n.l.v}</em>`,
+        mkDbg('GO LEFT',n,depth,[{name:'moveTo',val:n.l.v,hl:true}]));
+      ino(n.l,depth+1);
+    }
+    visitNum++;const vn=visitNum;const vCopy=[...visited,{node:n,num:vn}];
+    visited.push({node:n,num:vn});
+    const csSnap=[...callStack.map(s=>({...s,active:false,done:false}))];csSnap[csSnap.length-1]={label:`ino(${n.v}) VISIT #${vn}`,active:true};
+    qS(()=>{vCopy.forEach(({node:nd,num})=>{nd.sc=C.found;nd.fc=C.foundFill;nd.glow=0;nd.label='#'+num;nd.labelColor=C.found;});
+      n.sc=C.hl;n.fc=C.hlFill;n.glow=10;n.label='VISIT #'+vn;n.labelColor=C.hl;},
+      `${lbl[type]}: <strong>visit</strong> <em>${n.v}</em> (visit #${vn}) — output: [${vCopy.map(v=>v.node.v).join(', ')}]`,
+      {vars:[{name:'traversal',val:lbl[type]},{name:'order',val:order[type]},{name:'currentNode',val:n.v,hl:true},
+        {name:'action',val:'VISIT #'+vn,hl:true},{name:'depth',val:depth},{name:'visited',val:vCopy.length+'/'+nodes.length},
+        {name:'output',val:'['+vCopy.map(v=>v.node.v).join(',')+']',hl:true}],comps:[],stack:csSnap});
+    if(n.r){
+      qS(()=>{markVisited();n.sc=C.found;n.fc=C.foundFill;n.glow=0;n.label='#'+vn;n.labelColor=C.found;
+        n.r.sc=C.cmp;n.r.fc=C.cmpFill;n.r.glow=6;n.r.ec=C.edgeHl;n.label='→R';n.labelColor=C.cmp;},
+        `${lbl[type]}: from <em>${n.v}</em> → go <strong>right</strong> to <em>${n.r.v}</em>`,
+        mkDbg('GO RIGHT',n,depth,[{name:'moveTo',val:n.r.v,hl:true}]));
+      ino(n.r,depth+1);
+    }
+    callStack[callStack.length-1]={label:`ino(${n.v}) ✓ done`,done:true};
+  }
+
+  function pre(n,depth){
+    if(!n)return;
+    callStack.push({label:`pre(${n.v}) depth=${depth}`,active:true});
+    visitNum++;const vn=visitNum;const vCopy=[...visited,{node:n,num:vn}];
+    visited.push({node:n,num:vn});
+    const csSnap=[...callStack.map(s=>({...s}))];csSnap[csSnap.length-1]={label:`pre(${n.v}) VISIT #${vn}`,active:true};
+    qS(()=>{vCopy.forEach(({node:nd,num})=>{nd.sc=C.found;nd.fc=C.foundFill;nd.glow=0;nd.label='#'+num;nd.labelColor=C.found;});
+      n.sc=C.hl;n.fc=C.hlFill;n.glow=10;n.label='VISIT #'+vn;n.labelColor=C.hl;},
+      `${lbl[type]}: <strong>visit</strong> <em>${n.v}</em> first (visit #${vn}) — output: [${vCopy.map(v=>v.node.v).join(', ')}]`,
+      {vars:[{name:'traversal',val:lbl[type]},{name:'order',val:order[type]},{name:'currentNode',val:n.v,hl:true},
+        {name:'action',val:'VISIT #'+vn,hl:true},{name:'depth',val:depth},{name:'visited',val:vCopy.length+'/'+nodes.length},
+        {name:'output',val:'['+vCopy.map(v=>v.node.v).join(',')+']',hl:true},{name:'hasLeft',val:!!n.l},{name:'hasRight',val:!!n.r}],comps:[],stack:csSnap});
+    if(n.l){
+      qS(()=>{markVisited();n.l.sc=C.cmp;n.l.fc=C.cmpFill;n.l.glow=6;n.l.ec=C.edgeHl;},
+        `${lbl[type]}: from <em>${n.v}</em> → go <strong>left</strong> to <em>${n.l.v}</em>`,
+        mkDbg('GO LEFT',n,depth,[{name:'moveTo',val:n.l.v,hl:true}]));
+      pre(n.l,depth+1);
+    }
+    if(n.r){
+      qS(()=>{markVisited();n.r.sc=C.cmp;n.r.fc=C.cmpFill;n.r.glow=6;n.r.ec=C.edgeHl;},
+        `${lbl[type]}: from <em>${n.v}</em> → go <strong>right</strong> to <em>${n.r.v}</em>`,
+        mkDbg('GO RIGHT',n,depth,[{name:'moveTo',val:n.r.v,hl:true}]));
+      pre(n.r,depth+1);
+    }
+    callStack[callStack.length-1]={label:`pre(${n.v}) ✓ done`,done:true};
+  }
+
+  function post(n,depth){
+    if(!n)return;
+    callStack.push({label:`post(${n.v}) depth=${depth}`,active:true});
+    qS(()=>{markVisited();n.sc=C.cmp;n.fc=C.cmpFill;n.glow=6;n.label='CHECK';n.labelColor=C.cmp;},
+      `${lbl[type]}: arrive at <em>${n.v}</em> — must process children first`,
+      mkDbg('CHECK',n,depth,[{name:'hasLeft',val:!!n.l},{name:'hasRight',val:!!n.r},{name:'nextStep',val:'process children first'}]));
+    if(n.l){
+      qS(()=>{markVisited();n.sc=C.hl;n.fc=C.hlFill;n.glow=0;n.label='L→';n.labelColor=C.cmp;
+        n.l.sc=C.cmp;n.l.fc=C.cmpFill;n.l.glow=6;n.l.ec=C.edgeHl;},
+        `${lbl[type]}: from <em>${n.v}</em> → go <strong>left</strong> to <em>${n.l.v}</em>`,
+        mkDbg('GO LEFT',n,depth,[{name:'moveTo',val:n.l.v,hl:true}]));
+      post(n.l,depth+1);
+    }
+    if(n.r){
+      qS(()=>{markVisited();n.sc=C.hl;n.fc=C.hlFill;n.glow=0;n.label='→R';n.labelColor=C.cmp;
+        n.r.sc=C.cmp;n.r.fc=C.cmpFill;n.r.glow=6;n.r.ec=C.edgeHl;},
+        `${lbl[type]}: from <em>${n.v}</em> → go <strong>right</strong> to <em>${n.r.v}</em>`,
+        mkDbg('GO RIGHT',n,depth,[{name:'moveTo',val:n.r.v,hl:true}]));
+      post(n.r,depth+1);
+    }
+    visitNum++;const vn=visitNum;const vCopy=[...visited,{node:n,num:vn}];
+    visited.push({node:n,num:vn});
+    const csSnap=[...callStack.map(s=>({...s,active:false}))];csSnap[csSnap.length-1]={label:`post(${n.v}) VISIT #${vn}`,active:true};
+    qS(()=>{vCopy.forEach(({node:nd,num})=>{nd.sc=C.found;nd.fc=C.foundFill;nd.glow=0;nd.label='#'+num;nd.labelColor=C.found;});
+      n.sc=C.hl;n.fc=C.hlFill;n.glow=10;n.label='VISIT #'+vn;n.labelColor=C.hl;},
+      `${lbl[type]}: children done — <strong>visit</strong> <em>${n.v}</em> (visit #${vn}) — output: [${vCopy.map(v=>v.node.v).join(', ')}]`,
+      {vars:[{name:'traversal',val:lbl[type]},{name:'order',val:order[type]},{name:'currentNode',val:n.v,hl:true},
+        {name:'action',val:'VISIT #'+vn,hl:true},{name:'depth',val:depth},{name:'visited',val:vCopy.length+'/'+nodes.length},
+        {name:'output',val:'['+vCopy.map(v=>v.node.v).join(',')+']',hl:true}],comps:[],stack:csSnap});
+    callStack[callStack.length-1]={label:`post(${n.v}) ✓ done`,done:true};
+  }
+
+  function lvl(n){
+    if(!n)return;const queue=[n];
+    qS(()=>{markVisited();n.sc=C.cmp;n.fc=C.cmpFill;n.glow=6;n.label='ENQUEUE';n.labelColor=C.cmp;},
+      `${lbl[type]}: enqueue root <em>${n.v}</em> — queue: [${n.v}]`,
+      {vars:[{name:'traversal',val:lbl[type]},{name:'action',val:'ENQUEUE ROOT',hl:true},{name:'currentNode',val:n.v,hl:true},
+        {name:'queue',val:'['+n.v+']',hl:true},{name:'visited',val:'0/'+nodes.length},{name:'output',val:'[]'}],comps:[],
+       stack:[{label:`queue: [${n.v}]`,active:true}]});
+    while(queue.length){
+      const curr=queue.shift();
+      visitNum++;const vn=visitNum;const vCopy=[...visited,{node:curr,num:vn}];
+      visited.push({node:curr,num:vn});
+      const qVals=[...queue.map(q=>q.v)];
+      qS(()=>{vCopy.forEach(({node:nd,num})=>{nd.sc=C.found;nd.fc=C.foundFill;nd.glow=0;nd.label='#'+num;nd.labelColor=C.found;});
+        curr.sc=C.hl;curr.fc=C.hlFill;curr.glow=10;curr.label='VISIT #'+vn;curr.labelColor=C.hl;
+        queue.forEach(q=>{q.sc=C.cmp;q.fc=C.cmpFill;q.label='QUEUED';q.labelColor=C.cmp;});},
+        `${lbl[type]}: dequeue & <strong>visit</strong> <em>${curr.v}</em> (visit #${vn}) — queue: [${qVals.join(', ')||'empty'}]`,
+        {vars:[{name:'traversal',val:lbl[type]},{name:'action',val:'DEQUEUE & VISIT',hl:true},{name:'currentNode',val:curr.v,hl:true},
+          {name:'visitOrder',val:'#'+vn},{name:'queue',val:'['+qVals.join(',')+']'||'[]'},
+          {name:'hasLeft',val:!!curr.l},{name:'hasRight',val:!!curr.r},
+          {name:'visited',val:vCopy.length+'/'+nodes.length},{name:'output',val:'['+vCopy.map(v=>v.node.v).join(',')+']',hl:true}],comps:[],
+         stack:[{label:`dequeued: ${curr.v}`,active:true},...qVals.map(v=>({label:`queued: ${v}`}))]});
+      if(curr.l){queue.push(curr.l);const qv2=[...queue.map(q=>q.v)];
+        qS(()=>{markVisited();queue.forEach(q=>{q.sc=C.cmp;q.fc=C.cmpFill;q.label='QUEUED';q.labelColor=C.cmp;});
+          curr.l.label='ENQUEUE';curr.l.labelColor=C.hl;curr.l.glow=6;},
+          `${lbl[type]}: enqueue left child <em>${curr.l.v}</em> — queue: [${qv2.join(', ')}]`,
+          {vars:[{name:'traversal',val:lbl[type]},{name:'action',val:'ENQUEUE LEFT',hl:true},{name:'parent',val:curr.v},
+            {name:'leftChild',val:curr.l.v,hl:true},{name:'queue',val:'['+qv2.join(',')+']',hl:true}],comps:[],
+           stack:qv2.map((v,i)=>({label:`queued: ${v}`,active:i===qv2.length-1}))});}
+      if(curr.r){queue.push(curr.r);const qv3=[...queue.map(q=>q.v)];
+        qS(()=>{markVisited();queue.forEach(q=>{q.sc=C.cmp;q.fc=C.cmpFill;q.label='QUEUED';q.labelColor=C.cmp;});
+          curr.r.label='ENQUEUE';curr.r.labelColor=C.hl;curr.r.glow=6;},
+          `${lbl[type]}: enqueue right child <em>${curr.r.v}</em> — queue: [${qv3.join(', ')}]`,
+          {vars:[{name:'traversal',val:lbl[type]},{name:'action',val:'ENQUEUE RIGHT',hl:true},{name:'parent',val:curr.v},
+            {name:'rightChild',val:curr.r.v,hl:true},{name:'queue',val:'['+qv3.join(',')+']',hl:true}],comps:[],
+           stack:qv3.map((v,i)=>({label:`queued: ${v}`,active:i===qv3.length-1}))});}
+    }
+  }
+
+  ({inorder:()=>ino(root,0),preorder:()=>pre(root,0),postorder:()=>post(root,0),levelorder:()=>lvl(root)})[type]();
+  qS(()=>{visited.forEach(({node:nd,num})=>{nd.sc=C.found;nd.fc=C.foundFill;nd.glow=0;nd.label='#'+num;nd.labelColor=C.found;});},
+    `${lbl[type]} complete! Result: [${visited.map(v=>v.node.v).join(', ')}] — ${visited.length} nodes visited`,
+    {vars:[{name:'traversal',val:lbl[type]},{name:'status',val:'COMPLETE',hl:true},{name:'totalVisited',val:visited.length},
+      {name:'totalNodes',val:nodes.length},{name:'output',val:'['+visited.map(v=>v.node.v).join(',')+']',hl:true}],comps:[],
+     stack:visited.map(({node,num})=>({label:`#${num}: ${node.v}`,done:true}))});
+  runS();}
+
+function doRandom(){root=null;nodes=[];clrS();const cnt=7,vals=new Set();
+  while(vals.size<cnt)vals.add(Math.floor(Math.random()*100));const arr=[...vals];
+  arr.forEach((v,i)=>{qS(()=>{ins(v);const nn=find(root,v);if(nn){nn.sc=C.found;nn.fc=C.foundFill;nn.glow=6;}},
+    `Inserting <em>${v}</em> (${i+1}/${arr.length})`);});
+  qS(()=>{refresh();},`Random tree with <em>${arr.length}</em> nodes: [${arr.join(', ')}]`);runS();}
+
+function doClear(){root=null;nodes=[];clrS();document.getElementById('statusText').textContent='Tree cleared.';updInfo();}
+
+function updInfo(){
+  document.getElementById('infoNodes').textContent=nodes.length;
+  document.getElementById('infoHeight').textContent=th(root);
+  document.getElementById('infoMin').textContent=root?tMin(root):'—';
+  document.getElementById('infoMax').textContent=root?tMax(root):'—';}
+
+// ── Code Language Switcher ──
+function switchLang(tab, block, lang) {
+  const header = tab.parentElement;
+  header.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const parent = header.parentElement;
+  parent.querySelectorAll('.code-body').forEach(b => b.style.display = 'none');
+  const target = document.getElementById('code-' + block + '-' + lang);
+  if (target) target.style.display = 'block';
+}
+
+init();
+</script>
+</body>
+</html>

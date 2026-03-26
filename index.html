@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Visualizer — Interactive Algorithm Animations &amp; Data Structure Visualization</title>
+<meta name="description" content="Master data structures and algorithms through interactive visualizations. Watch trees rotate, stacks grow, graphs traverse, and sorting algorithms race — all with step-by-step animations showing memory, pointers, and internal state.">
+<meta name="keywords" content="DSA visualizer, algorithm animation, data structure visualization, binary tree animation, sorting visualization, graph traversal animation, interactive algorithms, learn DSA visually, React algorithm visualizer, heap visualization, stack memory visualization">
+<meta name="author" content="yousafzainasir9">
+<link rel="canonical" href="https://yousafzainasir9.github.io/DSA-Visualizer/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="DSA Visualizer — See Algorithms Come Alive">
+<meta property="og:description" content="Interactive React-powered visualizations for every major data structure and algorithm. Watch insertions, rotations, traversals, and sorting in real-time with memory and call-stack views.">
+<meta property="og:url" content="https://yousafzainasir9.github.io/DSA-Visualizer/">
+<meta property="og:site_name" content="DSA Visualizer">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DSA Visualizer — See Algorithms Come Alive">
+<meta name="twitter:description" content="Interactive React-powered visualizations for every major data structure and algorithm. Step-by-step animations with memory views.">
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "DSA Visualizer",
+  "description": "Interactive algorithm and data structure visualization with step-by-step animations, memory views, and React-powered interactivity.",
+  "url": "https://yousafzainasir9.github.io/DSA-Visualizer/",
+  "author": {
+    "@type": "Person",
+    "name": "yousafzainasir9",
+    "url": "https://github.com/yousafzainasir9"
+  },
+  "datePublished": "2026-03-26",
+  "inLanguage": "en"
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ── Reset ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+/* ── Palette ── */
+:root{
+  --bg:#f8f7f3;--bg2:#f0ede6;--bg3:#e8e4db;
+  --white:#ffffff;--ink:#1c1a17;--ink2:#3d3a34;--ink3:#6b6760;--ink4:#a8a49e;
+  --rule:#dedad3;
+  --acc:#c96b1e;--acc-l:#fdf3eb;--acc-b:#f5c99a;
+  --green:#1d6b45;--green-l:#edf8f2;--green-b:#9fd9bc;
+  --blue:#1a4f8a;--blue-l:#edf2fb;--blue-b:#afc8ef;
+  --red:#9b2020;--red-l:#fdf0f0;--red-b:#efb8b8;
+  --amber:#7a5200;--amber-l:#fdf8ec;--amber-b:#e8d08a;
+  --purple:#6b21a8;--purple-l:#f5f0ff;--purple-b:#c4a8ef;
+}
+
+body{
+  font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;line-height:1.6;
+}
+
+/* ── Layout ── */
+.wrap{max-width:960px;margin:0 auto;padding:0 2rem}
+
+/* ── Nav ── */
+nav{
+  position:sticky;top:0;z-index:100;height:54px;
+  background:rgba(248,247,243,.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--rule);display:flex;align-items:center;
+}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;width:100%}
+.brand{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none;display:flex;align-items:center;gap:8px}
+.pill{font-size:10px;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.04em;font-weight:600}
+.nav-gh{font-size:13px;color:var(--ink3);text-decoration:none;font-weight:500;transition:color .2s}
+.nav-gh:hover{color:var(--acc)}
+
+/* ── Hero ── */
+.hero{padding:72px 0 52px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.eyebrow-line{width:28px;height:2px;background:var(--acc)}
+.eyebrow-text{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);font-weight:600}
+.hero h1{
+  font-size:clamp(38px,5.5vw,62px);font-weight:800;letter-spacing:-.03em;
+  line-height:1.08;margin-bottom:20px;color:var(--ink);
+}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero-sub{
+  font-family:'Source Serif 4',serif;font-size:17px;font-weight:300;
+  color:var(--ink2);line-height:1.78;max-width:640px;margin-bottom:32px;
+}
+
+/* ── Stats ── */
+.stats{
+  display:flex;border:1px solid var(--rule);border-radius:12px;
+  background:var(--white);overflow:hidden;flex-wrap:wrap;
+}
+.stat{padding:14px 26px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat:not(:last-child){border-right:1px solid var(--rule)}
+.stat-n{font-size:22px;font-weight:800;color:var(--ink)}
+.stat-l{font-size:10px;text-transform:uppercase;font-weight:600;color:var(--ink4);letter-spacing:.06em}
+
+/* ── Section Shared ── */
+.section{padding-top:72px}
+.sec-tag{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink4);white-space:nowrap}
+.sec-line{flex:1;height:1px;background:var(--rule)}
+.section h2{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-bottom:10px}
+.sec-lead{
+  font-family:'Source Serif 4',serif;font-size:16px;color:var(--ink2);
+  line-height:1.78;max-width:760px;margin-bottom:28px;
+}
+
+/* ── Visual Demo Banner ── */
+.demo-banner{
+  background:var(--ink);border-radius:16px;padding:40px 32px;
+  margin-bottom:32px;position:relative;overflow:hidden;
+}
+.demo-banner::before{
+  content:'';position:absolute;top:-50%;right:-20%;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(201,107,30,.15),transparent 70%);
+  border-radius:50%;
+}
+.demo-banner-inner{display:flex;align-items:center;gap:32px;position:relative;z-index:1}
+.demo-visual{
+  flex-shrink:0;width:200px;height:140px;border-radius:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.tree-svg{width:180px;height:120px}
+.tree-svg circle{fill:var(--acc);opacity:.9}
+.tree-svg line{stroke:rgba(255,255,255,.3);stroke-width:2}
+.tree-svg text{fill:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;text-anchor:middle;dominant-baseline:central}
+.demo-text h3{color:#fff;font-size:20px;font-weight:700;margin-bottom:8px}
+.demo-text p{color:rgba(255,255,255,.6);font-size:14px;line-height:1.7;max-width:420px}
+
+/* tree node pulse animation */
+@keyframes nodePulse{0%,100%{r:14}50%{r:17}}
+.tree-svg .pulse{animation:nodePulse 2s ease-in-out infinite}
+
+/* ── Study Path ── */
+.path-box{
+  background:var(--white);border:1px solid var(--rule);border-radius:12px;
+  padding:32px;margin-bottom:28px;
+}
+.phase-label{
+  font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.1em;
+  color:var(--acc);margin-bottom:10px;
+}
+.phase-items{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.phase-items:last-child{margin-bottom:0}
+.phase-item{
+  font-size:13px;background:var(--bg);padding:6px 12px;border-radius:6px;
+  color:var(--ink2);white-space:nowrap;
+}
+
+/* ── Card Grid ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+
+/* Chapter cards */
+.card{
+  background:var(--white);border:1px solid var(--rule);border-radius:12px;
+  padding:24px;position:relative;overflow:hidden;text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.08)}
+.card.orange::before{background:var(--acc)}
+.card.green::before{background:var(--green)}
+.card.blue::before{background:var(--blue)}
+.card.amber::before{background:var(--amber)}
+.card-num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink4);margin-bottom:8px}
+.card-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.card-desc{font-size:13px;color:var(--ink2);line-height:1.65;flex:1;margin-bottom:14px}
+.card-foot{
+  font-size:12px;color:var(--ink3);padding-top:12px;
+  border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;
+}
+.card-vis-tag{
+  font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;
+  padding:3px 8px;border-radius:4px;
+}
+.card.orange .card-vis-tag{background:var(--acc-l);color:var(--acc)}
+.card.green .card-vis-tag{background:var(--green-l);color:var(--green)}
+.card.blue .card-vis-tag{background:var(--blue-l);color:var(--blue)}
+.card.amber .card-vis-tag{background:var(--amber-l);color:var(--amber)}
+
+/* ── Features Grid ── */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.feature-card{
+  background:var(--white);border:1px solid var(--rule);border-radius:12px;
+  padding:24px;text-align:center;
+}
+.feature-icon{font-size:32px;margin-bottom:12px}
+.feature-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.feature-desc{font-size:13px;color:var(--ink2);line-height:1.65}
+
+/* ── Quick Start ── */
+.qs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.qs-card{
+  border-radius:12px;padding:28px;text-align:center;text-decoration:none;
+  color:inherit;transition:transform .25s,box-shadow .25s;
+}
+.qs-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.06)}
+.qs-card.green{border:2px solid var(--green);background:var(--green-l)}
+.qs-card.blue{border:2px solid var(--blue);background:var(--blue-l)}
+.qs-card.orange{border:2px solid var(--acc);background:var(--acc-l)}
+.qs-title{font-size:17px;font-weight:700;margin-bottom:8px}
+.qs-desc{font-size:13px;color:var(--ink2);line-height:1.65;margin-bottom:16px}
+.qs-cta{
+  display:inline-block;padding:8px 16px;border-radius:6px;
+  font-size:12px;text-transform:uppercase;font-weight:600;letter-spacing:.04em;
+  color:#fff;text-decoration:none;
+}
+.qs-card.green .qs-cta{background:var(--green)}
+.qs-card.blue .qs-cta{background:var(--blue)}
+.qs-card.orange .qs-cta{background:var(--acc)}
+
+/* ── Footer ── */
+footer{
+  margin-top:100px;padding:40px 0;border-top:1px solid var(--rule);
+  background:var(--bg2);
+}
+.foot-title{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.foot-desc{font-size:12px;color:var(--ink3);margin-bottom:2px}
+.foot-tag{font-size:12px;color:var(--ink4);font-style:italic;margin-top:10px}
+
+/* ── Responsive ── */
+@media(max-width:700px){
+  .card-grid,.feature-grid,.qs-grid{grid-template-columns:1fr}
+  .stats{flex-direction:column}
+  .stat:not(:last-child){border-right:none;border-bottom:1px solid var(--rule)}
+  .demo-banner-inner{flex-direction:column;text-align:center}
+  .demo-visual{width:100%;height:120px}
+  .demo-text p{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">DSA Visualizer <span class="pill">Interactive</span></a>
+    <a class="nav-gh" href="https://github.com/yousafzainasir9" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span class="eyebrow-line"></span>
+      <span class="eyebrow-text">Visual Learning</span>
+    </div>
+    <h1>See Algorithms<br><em>Come Alive</em></h1>
+    <p class="hero-sub">
+      Stop memorizing — start understanding. Interactive React-powered visualizations that show you
+      exactly how every data structure and algorithm works internally. Watch trees rotate, stacks grow,
+      graphs traverse, and sorting algorithms race, with real-time memory, pointer, and call-stack views.
+    </p>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-n">22</span><span class="stat-l">Chapters</span></div>
+      <div class="stat"><span class="stat-n">80+</span><span class="stat-l">Visualizations</span></div>
+      <div class="stat"><span class="stat-n">React</span><span class="stat-l">Powered</span></div>
+      <div class="stat"><span class="stat-n">✦</span><span class="stat-l">Step-by-Step</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ LIVE DEMO BANNER ═══ -->
+<div class="wrap">
+  <div class="demo-banner">
+    <div class="demo-banner-inner">
+      <div class="demo-visual">
+        <svg class="tree-svg" viewBox="0 0 180 120">
+          <!-- BST visual -->
+          <line x1="90" y1="25" x2="50" y2="60"/>
+          <line x1="90" y1="25" x2="130" y2="60"/>
+          <line x1="50" y1="60" x2="30" y2="95"/>
+          <line x1="50" y1="60" x2="70" y2="95"/>
+          <line x1="130" y1="60" x2="150" y2="95"/>
+          <circle cx="90" cy="25" r="14"/><text x="90" y="25">42</text>
+          <circle cx="50" cy="60" r="14"/><text x="50" y="60">21</text>
+          <circle cx="130" cy="60" r="14"/><text x="130" y="60">67</text>
+          <circle cx="30" cy="95" r="14"/><text x="30" y="95">11</text>
+          <circle cx="70" cy="95" r="14" class="pulse"/><text x="70" y="95">33</text>
+          <circle cx="150" cy="95" r="14"/><text x="150" y="95">89</text>
+        </svg>
+      </div>
+      <div class="demo-text">
+        <h3>Every Chapter is a Playground</h3>
+        <p>Each visualization lets you insert, delete, search, and step through algorithms frame-by-frame.
+           See memory allocation, pointer changes, recursive call stacks, and complexity in action — not just on paper.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 01 — WHAT YOU'LL VISUALIZE ═══ -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="sec-tag"><span class="sec-num">01</span><span class="sec-line"></span></div>
+    <h2>What You'll Visualize</h2>
+    <p class="sec-lead">
+      Every chapter pairs theory with live, interactive visualizations. You don't just read about algorithms —
+      you watch them execute, pause them mid-step, and inspect every pointer, node, and memory address.
+    </p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🌳</div>
+        <div class="feature-title">Tree Operations</div>
+        <div class="feature-desc">Watch BST insertions, AVL rotations, red-black recoloring, and heap bubbling with animated node movement and pointer updates.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Sorting Races</div>
+        <div class="feature-desc">Run quicksort, mergesort, heapsort and more side-by-side. See comparisons, swaps, and partitions happen in real-time with bar charts.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Memory &amp; Call Stack</div>
+        <div class="feature-desc">Visualize stack frames, heap allocations, pointer references, and garbage collection as algorithms execute step-by-step.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">Graph Traversals</div>
+        <div class="feature-desc">Watch BFS and DFS explore nodes live. See the queue/stack, visited set, and shortest path build in real-time on interactive graphs.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Complexity Curves</div>
+        <div class="feature-desc">Interactive charts plotting O(1) to O(n!) with adjustable input sizes. See Big O, Big Theta, and Big Omega — all three notations visualized.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎮</div>
+        <div class="feature-title">Step-by-Step Controls</div>
+        <div class="feature-desc">Play, pause, step forward/back, and adjust speed on every visualization. Full control to learn at your own pace.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 02 — STUDY PATH ═══ -->
+<section class="section" id="study-path">
+  <div class="wrap">
+    <div class="sec-tag"><span class="sec-num">02</span><span class="sec-line"></span></div>
+    <h2>Recommended Study Path</h2>
+    <p class="sec-lead">
+      Follow this visual learning journey from foundations to advanced algorithms. Each phase builds
+      on the previous, and every concept comes with interactive animations you can experiment with.
+    </p>
+
+    <div class="path-box">
+      <div class="phase-label">Phase 1 — Foundations &amp; Complexity</div>
+      <div class="phase-items">
+        <span class="phase-item">Ch 1: Big O, Θ, Ω Visualizer</span>
+        <span class="phase-item">Ch 2: Arrays &amp; Strings</span>
+        <span class="phase-item">Ch 3: Linked Lists</span>
+        <span class="phase-item">Ch 4: Stacks &amp; Queues</span>
+        <span class="phase-item">Ch 5: Hash Tables</span>
+      </div>
+
+      <div class="phase-label">Phase 2 — Core Structures</div>
+      <div class="phase-items">
+        <span class="phase-item">Ch 6: Trees &amp; BST</span>
+        <span class="phase-item">Ch 7: Heaps &amp; Priority Queues</span>
+        <span class="phase-item">Ch 8: Graphs</span>
+        <span class="phase-item">Ch 22: Self-Balancing Trees</span>
+      </div>
+
+      <div class="phase-label">Phase 3 — Algorithm Paradigms</div>
+      <div class="phase-items">
+        <span class="phase-item">Ch 9: Sorting Algorithms</span>
+        <span class="phase-item">Ch 10: Searching</span>
+        <span class="phase-item">Ch 11: Recursion &amp; Backtracking</span>
+        <span class="phase-item">Ch 12: Dynamic Programming</span>
+        <span class="phase-item">Ch 13: Greedy Algorithms</span>
+        <span class="phase-item">Ch 14: Divide &amp; Conquer</span>
+      </div>
+
+      <div class="phase-label">Phase 4 — Advanced Techniques</div>
+      <div class="phase-items">
+        <span class="phase-item">Ch 15: Two Pointers &amp; Sliding Window</span>
+        <span class="phase-item">Ch 16: Trie &amp; Advanced DS</span>
+        <span class="phase-item">Ch 17: Bit Manipulation</span>
+        <span class="phase-item">Ch 19: Prefix Sums &amp; Techniques</span>
+        <span class="phase-item">Ch 20: String Algorithms</span>
+        <span class="phase-item">Ch 21: Math &amp; Number Theory</span>
+      </div>
+
+      <div class="phase-label">Phase 5 — Mastery</div>
+      <div class="phase-items">
+        <span class="phase-item">Ch 18: Patterns &amp; Problem Solving</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 03 — ALL CHAPTERS ═══ -->
+<section class="section" id="chapters">
+  <div class="wrap">
+    <div class="sec-tag"><span class="sec-num">03</span><span class="sec-line"></span></div>
+    <h2>All 22 Visual Chapters</h2>
+    <p class="sec-lead">
+      Each chapter is a fully interactive playground. Click any card to explore live visualizations
+      with step-by-step controls, memory views, and animated algorithm execution.
+    </p>
+
+    <div class="card-grid">
+
+      <!-- Ch 01 -->
+      <a class="card orange" href="ch01-big-o-visualizer.html">
+        <span class="card-num">Chapter 01</span>
+        <span class="card-title">Big O, Θ &amp; Ω Complexity</span>
+        <span class="card-desc">Interactive growth-rate curves for all complexity classes. Adjust input size n and watch O(1) to O(n!) plotted live. Includes Big Theta &amp; Big Omega visualizations.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Charts</span>
+        </span>
+      </a>
+
+      <!-- Ch 02 -->
+      <a class="card green" href="ch02-arrays-strings-visualizer.html">
+        <span class="card-num">Chapter 02</span>
+        <span class="card-title">Arrays &amp; Strings</span>
+        <span class="card-desc">Watch array insertions shift elements, see memory layout, string operations with pointer movement, and dynamic resizing animations.</span>
+        <span class="card-foot">
+          <span>6 visualizations</span>
+          <span class="card-vis-tag">Memory</span>
+        </span>
+      </a>
+
+      <!-- Ch 03 -->
+      <a class="card blue" href="ch03-linked-lists-visualizer.html">
+        <span class="card-num">Chapter 03</span>
+        <span class="card-title">Linked Lists</span>
+        <span class="card-desc">Animated node insertion, deletion, and reversal. See pointer rewiring in real-time for singly, doubly, and circular linked lists with heap memory view.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Pointers</span>
+        </span>
+      </a>
+
+      <!-- Ch 04 -->
+      <a class="card amber" href="ch04-stacks-queues-visualizer.html">
+        <span class="card-num">Chapter 04</span>
+        <span class="card-title">Stacks &amp; Queues</span>
+        <span class="card-desc">Push, pop, enqueue, dequeue with animated stack frames. See LIFO vs FIFO in action, call stack visualization, and expression evaluation.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Stack</span>
+        </span>
+      </a>
+
+      <!-- Ch 05 -->
+      <a class="card orange" href="ch05-hash-tables-visualizer.html">
+        <span class="card-num">Chapter 05</span>
+        <span class="card-title">Hash Tables</span>
+        <span class="card-desc">Watch hash functions map keys to buckets. See collision resolution via chaining and open addressing with animated probing sequences.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">Hashing</span>
+        </span>
+      </a>
+
+      <!-- Ch 06 -->
+      <a class="card green" href="ch06-trees-bst-visualizer.html">
+        <span class="card-num">Chapter 06</span>
+        <span class="card-title">Trees &amp; BST</span>
+        <span class="card-desc">Insert nodes and watch the tree rebalance. AVL rotations, red-black recoloring, and all traversal orders animated with call-stack and memory views.</span>
+        <span class="card-foot">
+          <span>8 visualizations</span>
+          <span class="card-vis-tag">Animation</span>
+        </span>
+      </a>
+
+      <!-- Ch 07 -->
+      <a class="card blue" href="ch07-heaps-visualizer.html">
+        <span class="card-num">Chapter 07</span>
+        <span class="card-title">Heaps &amp; Priority Queues</span>
+        <span class="card-desc">Watch heap insertions bubble up and extractions trickle down. See the array-to-tree mapping, heapify process, and priority queue operations.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Heap</span>
+        </span>
+      </a>
+
+      <!-- Ch 08 -->
+      <a class="card amber" href="ch08-graphs-visualizer.html">
+        <span class="card-num">Chapter 08</span>
+        <span class="card-title">Graphs</span>
+        <span class="card-desc">Interactive graph editor with animated BFS, DFS, Dijkstra, and topological sort. See visited sets, queues, stacks, and shortest paths build live.</span>
+        <span class="card-foot">
+          <span>7 visualizations</span>
+          <span class="card-vis-tag">Graph</span>
+        </span>
+      </a>
+
+      <!-- Ch 09 -->
+      <a class="card orange" href="ch09-sorting-visualizer.html">
+        <span class="card-num">Chapter 09</span>
+        <span class="card-title">Sorting Algorithms</span>
+        <span class="card-desc">Racing bar charts for quicksort, mergesort, heapsort, bubble sort and more. Compare algorithms side-by-side with swap counters and partitioning views.</span>
+        <span class="card-foot">
+          <span>8 visualizations</span>
+          <span class="card-vis-tag">Race</span>
+        </span>
+      </a>
+
+      <!-- Ch 10 -->
+      <a class="card green" href="ch10-searching-visualizer.html">
+        <span class="card-num">Chapter 10</span>
+        <span class="card-title">Searching Algorithms</span>
+        <span class="card-desc">Watch binary search narrow the window, linear search scan, and interpolation search estimate. See the search space shrink step-by-step.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">Search</span>
+        </span>
+      </a>
+
+      <!-- Ch 11 -->
+      <a class="card blue" href="ch11-recursion-visualizer.html">
+        <span class="card-num">Chapter 11</span>
+        <span class="card-title">Recursion &amp; Backtracking</span>
+        <span class="card-desc">See the recursion tree grow and unwind. Animated call stack frames, N-Queens board, Sudoku solver, and maze backtracking with decision tree views.</span>
+        <span class="card-foot">
+          <span>6 visualizations</span>
+          <span class="card-vis-tag">Recursive</span>
+        </span>
+      </a>
+
+      <!-- Ch 12 -->
+      <a class="card amber" href="ch12-dynamic-programming-visualizer.html">
+        <span class="card-num">Chapter 12</span>
+        <span class="card-title">Dynamic Programming</span>
+        <span class="card-desc">Watch DP tables fill cell-by-cell. See memoization vs tabulation, overlapping subproblems highlighted, and optimal substructure in the recursion tree.</span>
+        <span class="card-foot">
+          <span>7 visualizations</span>
+          <span class="card-vis-tag">Table</span>
+        </span>
+      </a>
+
+      <!-- Ch 13 -->
+      <a class="card orange" href="ch13-greedy-visualizer.html">
+        <span class="card-num">Chapter 13</span>
+        <span class="card-title">Greedy Algorithms</span>
+        <span class="card-desc">Animated activity selection, Huffman tree building, and coin change. See the greedy choice at each step and why it leads to global optimum.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">Greedy</span>
+        </span>
+      </a>
+
+      <!-- Ch 14 -->
+      <a class="card green" href="ch14-divide-conquer-visualizer.html">
+        <span class="card-num">Chapter 14</span>
+        <span class="card-title">Divide &amp; Conquer</span>
+        <span class="card-desc">See problems split into subproblems and merge back. Animated merge sort decomposition, karatsuba multiplication, and closest pair of points.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">Split</span>
+        </span>
+      </a>
+
+      <!-- Ch 15 -->
+      <a class="card blue" href="ch15-two-pointers-visualizer.html">
+        <span class="card-num">Chapter 15</span>
+        <span class="card-title">Two Pointers &amp; Sliding Window</span>
+        <span class="card-desc">Watch left and right pointers converge and windows slide across arrays. See the window contents, running calculations, and pointer movement logic.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Window</span>
+        </span>
+      </a>
+
+      <!-- Ch 16 -->
+      <a class="card amber" href="ch16-trie-advanced-visualizer.html">
+        <span class="card-num">Chapter 16</span>
+        <span class="card-title">Trie &amp; Advanced DS</span>
+        <span class="card-desc">Type words and watch the trie grow character by character. Includes segment tree range queries and suffix array construction animations.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Trie</span>
+        </span>
+      </a>
+
+      <!-- Ch 17 -->
+      <a class="card orange" href="ch17-bit-manipulation-visualizer.html">
+        <span class="card-num">Chapter 17</span>
+        <span class="card-title">Bit Manipulation</span>
+        <span class="card-desc">See binary representations light up as AND, OR, XOR, shifts execute bit by bit. Interactive bit boards, mask operations, and power-of-2 checks.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">Binary</span>
+        </span>
+      </a>
+
+      <!-- Ch 18 -->
+      <a class="card green" href="ch18-patterns-visualizer.html">
+        <span class="card-num">Chapter 18</span>
+        <span class="card-title">Patterns &amp; Problem Solving</span>
+        <span class="card-desc">Meta-pattern recognition with visual decision trees. See how to identify which pattern fits a problem and watch the solution strategy unfold.</span>
+        <span class="card-foot">
+          <span>3 visualizations</span>
+          <span class="card-vis-tag">Patterns</span>
+        </span>
+      </a>
+
+      <!-- Ch 19 -->
+      <a class="card blue" href="ch19-prefix-sums-visualizer.html">
+        <span class="card-num">Chapter 19</span>
+        <span class="card-title">Prefix Sums &amp; Techniques</span>
+        <span class="card-desc">Watch prefix sum arrays build, Kadane's algorithm track maximum subarrays, and monotonic stacks process elements with animated accumulator views.</span>
+        <span class="card-foot">
+          <span>5 visualizations</span>
+          <span class="card-vis-tag">Prefix</span>
+        </span>
+      </a>
+
+      <!-- Ch 20 -->
+      <a class="card amber" href="ch20-string-algorithms-visualizer.html">
+        <span class="card-num">Chapter 20</span>
+        <span class="card-title">String Algorithms</span>
+        <span class="card-desc">KMP failure function building, Rabin-Karp rolling hash, and Z-array construction — all animated character by character with pattern matching highlights.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">String</span>
+        </span>
+      </a>
+
+      <!-- Ch 21 -->
+      <a class="card orange" href="ch21-math-visualizer.html">
+        <span class="card-num">Chapter 21</span>
+        <span class="card-title">Math &amp; Number Theory</span>
+        <span class="card-desc">Euclid's GCD algorithm stepping through divisions, Sieve of Eratosthenes crossing out composites, and modular arithmetic on number circles.</span>
+        <span class="card-foot">
+          <span>4 visualizations</span>
+          <span class="card-vis-tag">Math</span>
+        </span>
+      </a>
+
+      <!-- Ch 22 -->
+      <a class="card green" href="ch22-self-balancing-trees-visualizer.html">
+        <span class="card-num">Chapter 22</span>
+        <span class="card-title">Self-Balancing Trees</span>
+        <span class="card-desc">AVL tree rotations with balance factors, Red-Black tree recoloring, and visual proof of O(log n) guaranteed height. Watch LL, RR, LR, RL rotations animate step by step.</span>
+        <span class="card-foot">
+          <span>4 tree types</span>
+          <span class="card-vis-tag">Trees</span>
+        </span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 04 — QUICK START ═══ -->
+<section class="section" id="quickstart">
+  <div class="wrap">
+    <div class="sec-tag"><span class="sec-num">04</span><span class="sec-line"></span></div>
+    <h2>Quick Start</h2>
+    <p class="sec-lead">Jump in wherever suits your level. Every chapter works as a standalone visual playground.</p>
+
+    <div class="qs-grid">
+      <a class="qs-card green" href="ch01-big-o-visualizer.html">
+        <div class="qs-title">New to DSA?</div>
+        <div class="qs-desc">Start with complexity curves and array basics. Build visual intuition for how algorithms scale before diving into data structures.</div>
+        <span class="qs-cta">Start with Big O →</span>
+      </a>
+      <a class="qs-card blue" href="ch06-trees-bst-visualizer.html">
+        <div class="qs-title">Know the Basics?</div>
+        <div class="qs-desc">Jump to Trees &amp; BST — the most visually rich chapter. Watch insertions, rotations, and traversals with full memory and call-stack views.</div>
+        <span class="qs-cta">Explore Trees →</span>
+      </a>
+      <a class="qs-card orange" href="ch09-sorting-visualizer.html">
+        <div class="qs-title">Want the Fun Stuff?</div>
+        <div class="qs-desc">Race sorting algorithms head-to-head with animated bar charts. See quicksort partition, mergesort merge, and heapsort bubble — all at once.</div>
+        <span class="qs-cta">Race Sorting →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-title">DSA Visualizer — Interactive Algorithm &amp; Data Structure Animations</div>
+    <div class="foot-desc">21 chapters of React-powered visualizations with step-by-step controls, memory views, and animated execution traces.</div>
+    <div class="foot-tag">Understanding beats memorization. See it, then know it.</div>
+  </div>
+</footer>
+
+</body>
+</html>
